@@ -1,0 +1,7 @@
+[
+{
+  "directory": "/home/sammiu/code/smart/build",
+  "command": "/usr/bin/g++   -g -o CMakeFiles/smart_home_service.dir/main.cpp.o -c /home/sammiu/code/smart/main.cpp",
+  "file": "/home/sammiu/code/smart/main.cpp"
+}
+]
