@@ -7,10 +7,7 @@ void thread_pool::init()
 {
     for (int i = 0; i < thread_count_; i++)
     {
-        std::cout << "create thread befor" << std::endl;
-
-        thread *thr = new thread();
-        std::cout << "create thread after" << std::endl;
+        thread *thr = new thread(this->callable_);
         this->threads_.push_back(thr);
     }
 }

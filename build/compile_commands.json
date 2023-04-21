@@ -1,7 +1,12 @@
 [
 {
   "directory": "/home/sammiu/code/smart/build",
-  "command": "/usr/bin/g++   -g -o CMakeFiles/smart_home_service.dir/main.cpp.o -c /home/sammiu/code/smart/main.cpp",
+  "command": "/usr/bin/g++  -I/home/sammiu/code/smart/include -g -o CMakeFiles/smart_home_service.dir/main.cpp.o -c /home/sammiu/code/smart/main.cpp",
   "file": "/home/sammiu/code/smart/main.cpp"
+},
+{
+  "directory": "/home/sammiu/code/smart/build",
+  "command": "/usr/bin/g++  -I/home/sammiu/code/smart/include -g -o CMakeFiles/smart_home_service.dir/src/pool/thread_pool.cpp.o -c /home/sammiu/code/smart/src/pool/thread_pool.cpp",
+  "file": "/home/sammiu/code/smart/src/pool/thread_pool.cpp"
 }
 ]

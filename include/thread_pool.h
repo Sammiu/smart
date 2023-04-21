@@ -13,18 +13,17 @@ class thread_pool
 {
 
 private:
+    std::function<void()> callable_;
     unsigned int thread_count_;
     vector<thread *> threads_;
-    // task_work *worker_;
     void init();
 
 public:
-    explicit thread_pool(unsigned int &count)
+    explicit thread_pool(unsigned int &count, std::function<void()> callable)
     {
-        cout << "thread_pool" << endl;
         this->thread_count_ = count;
         this->threads_.reserve(count);
-        // this->callable_ = cb;
+        this->callable_ = callable;
         this->init();
     };
 
