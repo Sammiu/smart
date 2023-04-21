@@ -1,11 +1,11 @@
+#pragma once
+
 #include <iostream>
 #include <thread>
 #include <mutex>
 #include <vector>
 #include <functional>
 #include "task_work.h"
-// #include "src/work/task_work.h"
-// #include "/src/work/task_work.h"
 
 using namespace std;
 

@@ -4,9 +4,15 @@ project(SMART)
 
 set(CMAKE_BUILD_TYPE Debug)
 
-include_directories(${CMAKE_SOURCE_DIR}/include)
+include_directories(
+    ${CMAKE_SOURCE_DIR}/include 
+    ${CMAKE_SOURCE_DIR}/src/pool
+    ${CMAKE_SOURCE_DIR}/src/task
+    ${CMAKE_SOURCE_DIR}/src/work
+)
 
 add_executable(smart_home_service 
 main.cpp
+src/task/task_queue.cpp
 src/pool/thread_pool.cpp
 )
