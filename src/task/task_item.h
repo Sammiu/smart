@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iostream>
 #include <unistd.h>
 #include <cstdint>
 
@@ -15,7 +16,26 @@ private:
     uint32_t suspend_count;
 
 public:
-    task_item(){};
-    bool operator<(const task_item<T> &item1) { return this->priority < item1.priority; };
-    bool operator>(const task_item<T> &item1) { return this->priority > item1.priority; };
+    task_item(T d) : data(d)
+    {
+        cout << "task item " << data << " constructor" << endl;
+    };
+    ~task_item()
+    {
+        cout << "task item " << data << " destructor " << endl;
+    }
+
+    bool operator<(const task_item<T> &item1)
+    {
+        cout << "task item operator <" << endl;
+        return this->priority < item1.priority;
+    };
+
+    bool operator>(const task_item<T> &item1)
+    {
+        cout << "task item operator >" << endl;
+        return this->priority > item1.priority;
+    };
+
+    T getData() { return data; }
 };

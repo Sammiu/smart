@@ -14,10 +14,14 @@ void thread_pool::init()
 
 void thread_pool::shutdown()
 {
+    cout << "thread join 1" << endl;
+    worker->set_shutdown(true);
     for (thread *thr : this->threads_)
     {
+        cout << "thread join 2" << endl;
         if (thr->joinable())
         {
+            cout << "thread join 3" << endl;
             thr->join();
         }
     }

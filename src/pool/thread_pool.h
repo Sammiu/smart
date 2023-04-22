@@ -13,19 +13,36 @@ class thread_pool
 {
 
 private:
+    int thread_count_;
+    task_work *worker;
     std::function<void()> callable_;
-    unsigned int thread_count_;
     vector<thread *> threads_;
     void init();
 
 public:
-    explicit thread_pool(unsigned int &count, std::function<void()> callable)
+    explicit thread_pool(int &&count, task_work *worker, std::function<void()> callable)
+        : thread_count_(count), worker(worker), callable_(callable)
     {
-        this->thread_count_ = count;
         this->threads_.reserve(count);
-        this->callable_ = callable;
         this->init();
     };
+
+    ~thread_pool()
+    {
+        if (!worker)
+        {
+            delete worker;
+            worker = nullptr;
+        }
+
+        for (int i = 0; i < thread_count_; i++)
+        {
+            thread *thr = threads_[i];
+            delete thr;
+            thr = nullptr;
+        }
+        cout << "thread pool destructor" << endl;
+    }
 
     void shutdown();
 };
