@@ -4,7 +4,6 @@
 #include <queue>
 #include <vector>
 #include <mutex>
-#include <condition_variable>
 
 using namespace std;
 
@@ -12,7 +11,7 @@ template <typename T>
 class task_queue
 {
 private:
-    condition_variable cond_var_;
+    bool _shutdown;
     mutex mutex_;
     priority_queue<T, vector<T>, greater<T>> task_queue_;
 
@@ -27,43 +26,40 @@ public:
         cout << "task queue destructor" << endl;
     };
 
-    bool empty() const;
-    T try_top();
+    bool empty();
+    bool try_top(T &task);
     void enqueue(T task);
     void dequeue();
 };
 
 template <typename T>
-bool task_queue<T>::empty() const
+bool task_queue<T>::empty()
 {
-    std::unique_lock<std::mutex> locker(mutex_);
+    std::lock_guard<std::mutex> locker(mutex_);
     return this->task_queue_.empty();
 }
 
 template <typename T>
-T task_queue<T>::try_top()
+bool task_queue<T>::try_top(T &item)
 {
-    std::unique_lock<std::mutex> locker;
+    std::unique_lock<std::mutex> locker(mutex_);
+
     if (task_queue_.empty())
     {
-        cond_var_.wait(locker);
+        return false;
     }
-    auto item = task_queue_.top();
+
+    item = std::move(task_queue_.top());
     task_queue_.pop();
 
-    cout << "task queue size = " << task_queue_.size() << endl;
-
-    return item;
+    return true;
 }
 
 template <typename T>
 void task_queue<T>::enqueue(T task)
 {
-    {
-        std::unique_lock<std::mutex> locker(mutex_);
-        this->task_queue_.push(task);
-    }
-    cond_var_.notify_one();
+    std::unique_lock<std::mutex> locker(mutex_);
+    this->task_queue_.push(task);
 }
 
 template <typename T>

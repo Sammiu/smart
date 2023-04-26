@@ -5,24 +5,20 @@
 
 void thread_pool::init()
 {
-    for (int i = 0; i < thread_count_; i++)
+    for (int i = 0; i < _thread_count; i++)
     {
-        thread *thr = new thread(this->callable_);
-        this->threads_.push_back(thr);
+        this->_threads[i] = thread(this->_callable);
     }
 }
 
 void thread_pool::shutdown()
 {
-    cout << "thread join 1" << endl;
-    worker->set_shutdown(true);
-    for (thread *thr : this->threads_)
+    _worker->set_shutdown(true);
+    for (thread &thr : this->_threads)
     {
-        cout << "thread join 2" << endl;
-        if (thr->joinable())
+        if (thr.joinable())
         {
-            cout << "thread join 3" << endl;
-            thr->join();
+            thr.join();
         }
     }
 }

@@ -2,6 +2,7 @@
 #include <memory>
 #include <thread>
 #include <chrono>
+#include <signal.h>
 #include "thread_pool.h"
 #include "task_work.h"
 #include "task_queue.h"
@@ -15,7 +16,7 @@ using m_queue_task = task_queue<shared_ptr<task>>;
 void sleep()
 {
     // sleep for 60 seconds
-    std::this_thread::sleep_for(std::chrono::seconds(60));
+    std::this_thread::sleep_for(std::chrono::seconds(2));
 }
 
 int main()
@@ -45,10 +46,12 @@ int main()
 
     task_work worker(ptr_queue);
     std::function<void()> func = std::bind(&task_work::start_work, &worker);
-    thread_pool pool(8, &worker, func);
+    thread_pool pool(2, &worker, func);
 
-    // sleep();
+    sleep();
     pool.shutdown();
+
+    cout << "执行完毕" << endl;
 
     return 0;
 }
