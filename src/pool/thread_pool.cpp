@@ -14,11 +14,11 @@ void thread_pool::init()
 void thread_pool::shutdown()
 {
     _worker->set_shutdown(true);
-    for (thread &thr : this->_threads)
+    for (int i = 0; i < _thread_count; i++)
     {
-        if (thr.joinable())
+        if (this->_threads[i].joinable())
         {
-            thr.join();
+            this->_threads[i].join();
         }
     }
 }

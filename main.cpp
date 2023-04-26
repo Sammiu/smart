@@ -46,7 +46,7 @@ int main()
 
     task_work worker(ptr_queue);
     std::function<void()> func = std::bind(&task_work::start_work, &worker);
-    thread_pool pool(2, &worker, func);
+    thread_pool pool(8, &worker, func);
 
     sleep();
     pool.shutdown();

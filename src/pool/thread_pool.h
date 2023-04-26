@@ -16,14 +16,13 @@ private:
     int _thread_count;
     task_work *_worker;
     std::function<void()> _callable;
-    vector<thread> _threads;
+    thread *_threads;
     void init();
 
 public:
     explicit thread_pool(int &&count, task_work *worker, std::function<void()> callable)
-        : _thread_count(count), _worker(worker), _callable(callable)
+        : _thread_count(count), _worker(worker), _callable(callable),_threads(new thread[count])
     {
-        this->_threads.reserve(count);
         this->init();
     };
 

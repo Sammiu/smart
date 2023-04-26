@@ -38,7 +38,7 @@ public:
         {
             {
                 std::unique_lock<mutex> locker(_mtx);
-                if (_queue->empty())
+                while (!_is_shudown && _queue->empty())
                 {
                     cout << "wait" << endl;
                     _condi_var.wait(locker);
