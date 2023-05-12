@@ -1,55 +1,86 @@
+#include <atomic>
 #include <iostream>
 #include <memory>
 #include <thread>
 #include <chrono>
 #include <signal.h>
+#include <functional>
 #include "thread_pool.h"
-#include "task_work.h"
-#include "task_queue.h"
-#include "task_item.h"
+#include "lock_free_queue.h"
+#include "safe_queue.h"
 
 using namespace std;
 
-using task = task_item<int>;
-using m_queue_task = task_queue<shared_ptr<task>>;
-
-void sleep()
+void sleep(const int seconds)
 {
     // sleep for 60 seconds
-    std::this_thread::sleep_for(std::chrono::seconds(2));
+    std::this_thread::sleep_for(std::chrono::seconds(seconds));
+}
+
+void sleep_for_milliseconds(const int milliseconds)
+{
+    // sleep for 60 seconds
+    std::this_thread::sleep_for(std::chrono::milliseconds(milliseconds));
+}
+
+void sum(const int a, const int b)
+{
+    cout << "a=" << a << " b=" << b << " a+b=" << a + b << endl;
 }
 
 int main()
 {
-    shared_ptr<m_queue_task> ptr_queue = make_shared<m_queue_task>();
-    shared_ptr<task> item = make_shared<task>(1);
-    shared_ptr<task> item2 = make_shared<task>(2);
-    shared_ptr<task> item3 = make_shared<task>(3);
-    shared_ptr<task> item4 = make_shared<task>(4);
-    shared_ptr<task> item5 = make_shared<task>(5);
-    shared_ptr<task> item6 = make_shared<task>(6);
-    shared_ptr<task> item7 = make_shared<task>(7);
-    shared_ptr<task> item8 = make_shared<task>(8);
-    shared_ptr<task> item9 = make_shared<task>(9);
-    shared_ptr<task> item10 = make_shared<task>(10);
 
-    ptr_queue->enqueue(item);
-    ptr_queue->enqueue(item2);
-    ptr_queue->enqueue(item3);
-    ptr_queue->enqueue(item4);
-    ptr_queue->enqueue(item5);
-    ptr_queue->enqueue(item6);
-    ptr_queue->enqueue(item7);
-    ptr_queue->enqueue(item8);
-    ptr_queue->enqueue(item9);
-    ptr_queue->enqueue(item10);
+    std::atomic<int> read_count{0};
+    lock_free_queue<int> queue;
 
-    task_work worker(ptr_queue);
-    std::function<void()> func = std::bind(&task_work::start_work, &worker);
-    thread_pool pool(8, &worker, func);
+    std::function<void(int, int)> func = [&queue](int satrtNum, int endNum)
+    {
+        for (size_t i = satrtNum; i <= endNum; i++)
+        {
+            queue.enqueue(i);
+        }
+    };
 
-    sleep();
-    pool.shutdown();
+    thread thr1(func, 1, 500000);
+    thread thr2(func, 500001, 1000000);
+
+    std::function<void()> read_func = [&queue, &read_count]()
+    {
+        while (!queue.empty())
+        {
+            int value;
+            bool dequeued = queue.dequeue(value);
+
+            if (dequeued)
+            {
+                read_count.fetch_add(1);
+            }
+        }
+    };
+
+    thread thr3(read_func);
+    thread thr4(read_func);
+
+    thr3.join();
+    thr4.join();
+
+    thr1.join();
+    thr2.join();
+
+    cout << " write_count =  1000000" << endl;
+    cout << " read_count =  " << read_count.load() << endl;
+
+    // std::atomic<int> atmInt1(0);
+    // std::atomic<int> atmInt2(0);
+    // bool equal = atmInt1 == atmInt2;
+
+    // thread_pool pool(2);
+    // pool.init();
+    // pool.submit(sum, 10, 20);
+
+    // sleep(10);
+    // pool.shutdown();
 
     cout << "执行完毕" << endl;
 

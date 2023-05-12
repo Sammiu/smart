@@ -3,39 +3,34 @@
 #include <iostream>
 #include <unistd.h>
 #include <cstdint>
+#include <functional>
 
 using namespace std;
-
-template <typename T>
 class task_item
 {
-private:
-    T data;
-    uint32_t priority;
-    uint32_t state;
-    uint32_t suspend_count;
+    using work_func = std::function<void()>;
 
 public:
-    task_item(T d) : data(d)
+    work_func _func;
+    uint32_t _priority;
+    uint32_t _state;
+    uint32_t _suspend_count;
+
+    task_item(){};
+    task_item(work_func &&func) : _func(func)
     {
-        cout << "task item " << data << " constructor" << endl;
+
+        cout << "task item " << _priority << " constructor" << endl;
     };
+
     ~task_item()
     {
-        cout << "task item " << data << " destructor " << endl;
+        cout << "task item " << _priority << " destructor " << endl;
     }
 
-    bool operator<(const task_item<T> &item1)
+    bool operator()(task_item item1, task_item item2)
     {
         cout << "task item operator <" << endl;
-        return this->priority < item1.priority;
+        return item1._priority < item2._priority;
     };
-
-    bool operator>(const task_item<T> &item1)
-    {
-        cout << "task item operator >" << endl;
-        return this->priority > item1.priority;
-    };
-
-    T getData() { return data; }
 };

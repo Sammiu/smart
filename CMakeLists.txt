@@ -12,7 +12,7 @@ include_directories(
 )
 
 add_executable(smart_home_service 
-src/task/task_queue.cpp
+# src/task/task_item.cpp
 src/pool/thread_pool.cpp
 main.cpp
 )
