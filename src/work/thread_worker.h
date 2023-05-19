@@ -5,66 +5,31 @@
 #include <thread>
 #include <mutex>
 #include <condition_variable>
-#include "safe_queue.h"
-#include "task_item.h"
+#include "lock_free_queue.h"
 #include "thread_pool.h"
 
 using namespace std;
 
+using task_func = std::function<void()>;
+class thread_pool;
+
 class thread_worker
 {
 private:
-    bool _shutdown;
-    safe_queue<task_item *> *_queue;
+    int _queue_index;
+    weak_ptr<thread_pool> _pool;
     mutex _mtx;
     condition_variable _condi_var;
 
 public:
-    thread_worker(safe_queue<task_item *> *queue) : _shutdown(false), _queue(queue) {}
+    thread_worker(int &index, weak_ptr<thread_pool> pool) : _queue_index(index), _pool(pool) {}
 
     ~thread_worker()
     {
         cout << "thread_worker destructor" << endl;
-        if (this->_queue)
-        {
-            this->_queue = nullptr;
-        }
     }
 
-    void notify_one()
-    {
-        _condi_var.notify_one();
-    }
-
-    void shutdown()
-    {
-        _shutdown = true;
-        _condi_var.notify_one();
-    }
-
-    void run()
-    {
-        bool dequeued;
-        task_item *task_item_ptr;
-        while (!_shutdown)
-        {
-            if (_queue->empty())
-            {
-                cout << "thread worker run -- 1" << endl;
-                std::unique_lock<mutex> locker(_mtx);
-                _condi_var.wait(locker);
-            }
-
-            cout << "thread worker run -- 2" << endl;
-
-            dequeued = _queue->dequeue(task_item_ptr);
-
-            if (dequeued)
-            {
-                cout << "queue dequeued" << endl;
-                task_item_ptr->_func();
-                delete task_item_ptr;
-            }
-        }
-    }
+    void notify_all();
+    void notify_one();
+    void run();
 };
