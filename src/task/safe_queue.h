@@ -1,7 +1,7 @@
 #pragma once
 
 #include <iostream>
-#include <queue>
+#include <deque>
 #include <vector>
 #include <mutex>
 
@@ -11,11 +11,13 @@ template <typename T>
 class safe_queue
 {
 private:
+    int _capacity;
     mutex _mutex;
-    queue<T> _queue;
+    deque<T> _queue;
 
 public:
-    safe_queue()
+    safe_queue() : _capacity(1000000) {}
+    safe_queue(int &&capacity) : _capacity(capacity)
     {
         cout << "task queue constructor" << endl;
     }
@@ -27,8 +29,10 @@ public:
 
     bool empty();
     bool dequeue(T &task);
-    void enqueue(T task);
+    bool enqueue(T &task);
+    bool pop_back(T &task);
     int size();
+    int capacity();
 };
 
 template <typename T>
@@ -49,16 +53,36 @@ bool safe_queue<T>::dequeue(T &item)
     }
 
     item = std::move(_queue.front());
-    _queue.pop();
+    _queue.pop_front();
 
     return true;
 }
 
 template <typename T>
-void safe_queue<T>::enqueue(T task)
+bool safe_queue<T>::enqueue(T &task)
 {
+    {
+        std::unique_lock<std::mutex> locker(_mutex);
+        if (_queue.size() >= _capacity)
+        {
+            return false;
+        }
+        this->_queue.push_back(task);
+    }
+    return true;
+}
+
+template <typename T>
+bool safe_queue<T>::pop_back(T &task)
+{
+
     std::unique_lock<std::mutex> locker(_mutex);
-    this->_queue.push(task);
+    if (_queue.empty())
+    {
+        return false;
+    }
+    task = std::move(_queue.back());
+    _queue.pop_back();
 }
 
 template <typename T>
@@ -66,4 +90,10 @@ int safe_queue<T>::size()
 {
     std::unique_lock<std::mutex> locker(_mutex);
     return _queue.size();
+}
+
+template <typename T>
+int safe_queue<T>::capacity()
+{
+    return _capacity;
 }

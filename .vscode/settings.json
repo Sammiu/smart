@@ -53,6 +53,7 @@
         "thread": "cpp",
         "typeinfo": "cpp",
         "future": "cpp",
-        "list": "cpp"
+        "list": "cpp",
+        "sstream": "cpp"
     }
 }

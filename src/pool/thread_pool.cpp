@@ -4,74 +4,21 @@
 #include "thread_worker.h"
 #include "lock_free_queue.h"
 
-void thread_pool::enqueue(const int &queue_index, task_func &task)
+void thread_pool::advance_run_state(const int &state)
 {
-    lock_free_queue<task_func> &queue = _queues.at(queue_index);
-    queue.enqueue(task);
-}
+    int old_state = _state.load();
+    if (state <= old_state)
+        return;
 
-void thread_pool::increment_queue_size(atomic<int> &queue_size)
-{
-    int size = queue_size.load();
-    while (!queue_size.compare_exchange_weak(size, size + 1,
-                                             std::memory_order_release,
-                                             std::memory_order_relaxed))
+    while (!_state.compare_exchange_weak(
+        old_state,
+        state,
+        std::memory_order_release,
+        std::memory_order_relaxed))
         ;
 }
 
-void thread_pool::decrement_queue_size(atomic<int> &queue_size)
-{
-    int size = queue_size.load();
-    while (!queue_size.compare_exchange_weak(size, size - 1,
-                                             std::memory_order_release,
-                                             std::memory_order_relaxed))
-        ;
-}
-
-void thread_pool::advanceRunState(const int &state)
-{
-    if (state < pool_run_state::tidying)
-    {
-        int old_state = _state.load();
-        while (!_state.compare_exchange_weak(
-            old_state,
-            state,
-            std::memory_order_release,
-            std::memory_order_relaxed))
-            ;
-    }
-}
-
-void thread_pool::init()
-{
-    shared_ptr<thread_pool> pool_ptr = std::static_pointer_cast<thread_pool>(shared_from_this());
-    for (int i = 0; i < _size; i++)
-    {
-        thread_worker *worker = new thread_worker(i, pool_ptr);
-        this->_workers[i] = worker;
-        this->_threads[i] = std::thread(std::bind(&thread_worker::run, worker));
-    }
-}
-
-void thread_pool::shutdown()
-{
-    if (_state.load() < pool_run_state::shutdown)
-    {
-        advanceRunState(pool_run_state::shutdown);
-        setWorkersJoinable();
-    }
-}
-
-void thread_pool::shutdownNow()
-{
-    if (_state.load() < pool_run_state::stop)
-    {
-        advanceRunState(pool_run_state::stop);
-        setWorkersJoinable();
-    }
-}
-
-void thread_pool::setWorkersJoinable()
+void thread_pool::set_workers_joinable()
 {
     for (int i = 0; i < _size; i++)
     {
@@ -79,5 +26,66 @@ void thread_pool::setWorkersJoinable()
         {
             this->_threads[i].join();
         }
+    }
+}
+
+int thread_pool::schedule_id()
+{
+    if (_order == enqueue_policy_order::polling)
+    {
+        int currIndex = _polling.load(std::memory_order_relaxed);
+        while (!_polling.compare_exchange_weak(currIndex, (currIndex + 1) % _size,
+                                               std::memory_order_release,
+                                               std::memory_order_relaxed))
+            ;
+        return currIndex;
+    }
+    else
+    {
+        int index = 0;
+        for (size_t i = 0; i < _size - 1; i++)
+            if (_workers[i]->task_size() < _workers[i + 1]->task_size())
+                index = i;
+
+        return index;
+    }
+}
+
+void thread_pool::wakeup_all_worker()
+{
+    for (auto *worker : _workers)
+    {
+        worker->notify_all();
+    }
+}
+
+void thread_pool::init()
+{
+    shared_ptr<thread_pool> pool_ptr = shared_from_this();
+    for (int i = 0; i < _size; i++)
+    {
+        thread_worker *worker = new thread_worker(pool_ptr);
+        this->_workers[i] = worker;
+        this->_threads[i] = std::thread(std::bind(&thread_worker::run, worker));
+    }
+}
+
+void thread_pool::shutdown()
+{
+    if (_state.load() < pool_state::shutdown)
+    {
+        advance_run_state(pool_state::shutdown);
+        wakeup_all_worker();
+        set_workers_joinable();
+    }
+}
+
+void thread_pool::shutdownNow()
+{
+    if (_state.load() < pool_state::stop)
+    {
+        advance_run_state(pool_state::stop);
+        wakeup_all_worker();
+        set_workers_joinable();
     }
 }

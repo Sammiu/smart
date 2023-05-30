@@ -1,31 +1,31 @@
 #pragma once
 
 #include <atomic>
+#include <future>
+#include <functional>
 #include <iostream>
 #include <thread>
 #include <mutex>
-#include <memory>
 #include <vector>
-#include <functional>
-#include <future>
 #include <condition_variable>
-#include "lock_free_queue.h"
+#include "safe_queue.h"
 #include "thread_worker.h"
 
 using namespace std;
 
-enum pool_run_state
+enum enqueue_policy_order
+{
+    polling = 1,
+    least = 3
+};
+
+enum pool_state
 {
     running = 1,
     shutdown = 2,
     stop = 3,
     tidying = 4,
     terminated = 5
-};
-
-enum pool_order
-{
-
 };
 
 class thread_pool : public enable_shared_from_this<thread_pool>
@@ -36,27 +36,32 @@ public:
 
 private:
     int _size;
+    enqueue_policy_order _order;
+    atomic<int> _polling;
     atomic<int> _state;
     vector<thread> _threads;
-    vector<lock_free_queue<task_func>> _queues;
-    vector<atomic<int>> _queue_size_array;
     vector<thread_worker *> _workers;
+    safe_queue<task_func> _queue;
 
-    void advanceRunState(const int &state);
-    void setWorkersJoinable();
-    void enqueue(const int &queue_index, task_func &task);
-    void increment_queue_size(atomic<int> &queue_size);
-    void decrement_queue_size(atomic<int> &queue_size);
+    void advance_run_state(const int &state);
+    void set_workers_joinable();
+    int schedule_id();
+    void wakeup_all_worker();
 
 public:
-    thread_pool(int &&poolSize) : _size(poolSize),
-                                  _state(pool_run_state::running),
+    thread_pool(int &&poolSize) : _size(poolSize < 1 ? 1 : poolSize),
+                                  _order(enqueue_policy_order::polling),
+                                  _polling(0),
+                                  _state(pool_state::running),
                                   _threads(vector<thread>(poolSize)),
-                                  _queues(vector<lock_free_queue<task_func>>(poolSize)),
-                                  _queue_size_array(vector<atomic<int>>(poolSize)),
-                                  _workers(vector<thread_worker *>(poolSize))
-    {
-    }
+                                  _workers(vector<thread_worker *>(poolSize)) {}
+
+    thread_pool(int &&poolSize, enqueue_policy_order &&order) : _size(poolSize < 1 ? 1 : poolSize),
+                                                                _order(order),
+                                                                _polling(0),
+                                                                _state(pool_state::running),
+                                                                _threads(vector<thread>(poolSize)),
+                                                                _workers(vector<thread_worker *>(poolSize)) {}
 
     ~thread_pool()
     {
@@ -81,30 +86,49 @@ public:
     void shutdown();
     void shutdownNow();
 
-    template <typename F, typename... Args>
-    auto submit(F &&f, Args &&...args) -> std::future<decltype(f(args...))>
+    template <typename F, typename... Args, typename ResultType>
+    bool enqueue(std::future<ResultType> &__future, F &&f, Args &&...args)
     {
-        // if (_state < pool_run_state::shutdown)
-        // {
-        //     return;
-        // }
+        if (_state > pool_state::running)
+        {
+            return false;
+        }
 
         auto func = std::bind(std::forward<F>(f), std::forward<Args>(args)...);
         auto task_ptr = std::make_shared<std::packaged_task<decltype(f(args...))()>>(func);
         task_func _task_func = [task_ptr]()
         { (*task_ptr)(); };
 
-        int queue_index = 0;
+        int worker_index = schedule_id();
 
-        enqueue(queue_index, _task_func);
-        increment_queue_size(_queue_size_array.at(queue_index));
-
-        auto *worker = _workers.at(0);
-        if (worker)
+        if (_workers[worker_index]->enqueue(_task_func) || _queue.enqueue(_task_func))
         {
-            worker->notify_all();
+            __future = task_ptr->get_future();
+            wakeup_all_worker();
+            return true;
+        }
+        return false;
+    }
+
+    template <typename F, typename... Args>
+    bool enqueue(F &&f, Args &&...args)
+    {
+        if (_state > pool_state::running)
+        {
+            return false;
         }
 
-        return task_ptr->get_future();
+        auto func = std::bind(std::forward<F>(f), std::forward<Args>(args)...);
+        task_func _task_func = [func]()
+        { func(); };
+
+        int worker_index = schedule_id();
+        if (_workers[worker_index]->enqueue(_task_func) || _queue.enqueue(_task_func))
+        {
+            wakeup_all_worker();
+            return true;
+        }
+
+        return false;
     }
 };

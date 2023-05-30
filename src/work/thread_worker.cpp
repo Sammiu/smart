@@ -4,6 +4,11 @@
 
 using namespace std;
 
+bool thread_worker::enqueue(task_func &func)
+{
+    return _queue.enqueue(func);
+}
+
 void thread_worker::notify_all()
 {
     _condi_var.notify_all();
@@ -22,26 +27,35 @@ void thread_worker::run()
     while ((pool_ptr = _pool.lock()))
     {
         state = pool_ptr->_state.load();
-        if (state >= pool_run_state::stop)
+        if (state >= pool_state::stop)
         {
-            return;
+            break;
         }
 
-        lock_free_queue<task_func> &queue = pool_ptr->_queues.at(_queue_index);
-        if (queue.empty())
+        if (_queue.empty())
         {
-            if (state >= pool_run_state::shutdown)
+            if (pool_ptr->_queue.dequeue(func))
             {
-                return;
+                func();
+                continue;
             }
-            std::unique_lock<mutex> locker(_mtx);
-            _condi_var.wait(locker);
+            else if (state >= pool_state::shutdown)
+                break;
+            else
+            {
+                std::unique_lock<mutex> locker(_mtx);
+                _condi_var.wait(locker);
+            }
         }
 
-        if (queue.dequeue(func))
+        if (_queue.dequeue(func))
         {
             func();
-            pool_ptr->decrement_queue_size(pool_ptr->_queue_size_array[_queue_index]);
         }
     }
+}
+
+int thread_worker::task_size()
+{
+    return _queue.size();
 }
