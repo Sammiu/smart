@@ -9,6 +9,11 @@ bool thread_worker::enqueue(task_func &func)
     return _queue.enqueue(func);
 }
 
+bool thread_worker::try_steal(task_func &func)
+{
+    return _queue.pop_back(func);
+}
+
 void thread_worker::notify_all()
 {
     _condi_var.notify_all();
@@ -34,7 +39,7 @@ void thread_worker::run()
 
         if (_queue.empty())
         {
-            if (pool_ptr->_queue.dequeue(func))
+            if (pool_ptr->_queue.dequeue(func) || pool_ptr->work_steal(_index, func))
             {
                 func();
                 continue;

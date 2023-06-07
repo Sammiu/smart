@@ -13,6 +13,8 @@
 
 using namespace std;
 
+const unsigned int MAX_TASK_STEAL_RANGE = 1;
+
 enum enqueue_policy_order
 {
     polling = 1,
@@ -85,9 +87,10 @@ public:
     void init();
     void shutdown();
     void shutdownNow();
+    bool work_steal(const int &thread_index, task_func &task);
 
     template <typename F, typename... Args, typename ResultType>
-    bool enqueue(std::future<ResultType> &__future, F &&f, Args &&...args)
+    bool commit(std::future<ResultType> &__future, F &&f, Args &&...args)
     {
         if (_state > pool_state::running)
         {
@@ -111,7 +114,7 @@ public:
     }
 
     template <typename F, typename... Args>
-    bool enqueue(F &&f, Args &&...args)
+    bool commit(F &&f, Args &&...args)
     {
         if (_state > pool_state::running)
         {

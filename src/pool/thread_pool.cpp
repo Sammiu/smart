@@ -64,7 +64,7 @@ void thread_pool::init()
     shared_ptr<thread_pool> pool_ptr = shared_from_this();
     for (int i = 0; i < _size; i++)
     {
-        thread_worker *worker = new thread_worker(pool_ptr);
+        thread_worker *worker = new thread_worker(i, pool_ptr);
         this->_workers[i] = worker;
         this->_threads[i] = std::thread(std::bind(&thread_worker::run, worker));
     }
@@ -88,4 +88,26 @@ void thread_pool::shutdownNow()
         wakeup_all_worker();
         set_workers_joinable();
     }
+}
+
+bool thread_pool::work_steal(const int &thread_index, task_func &task)
+{
+    if (_state.load(std::memory_order_relaxed) > pool_state::shutdown)
+    {
+        return false;
+    }
+
+    int range = MAX_TASK_STEAL_RANGE % _size;
+
+    for (int i = 0; i < range; i++)
+    {
+        int currentIndex = (range + thread_index + 1) % _size;
+        auto *worker = _workers.at(currentIndex);
+        if (worker && worker->try_steal(task))
+        {
+            return true;
+        }
+    }
+
+    return false;
 }
