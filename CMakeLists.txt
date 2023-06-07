@@ -3,6 +3,8 @@ add_subdirectory(./backward-cpp)
 
 project(SMART)
 
+set(CMAKE_CXX_FLAGS "-g -Wall")
+
 set(CMAKE_BUILD_TYPE Debug)
 
 include_directories(
