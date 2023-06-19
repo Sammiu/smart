@@ -15,15 +15,14 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/include 
     ${CMAKE_SOURCE_DIR}/src/sqlite
     ${CMAKE_SOURCE_DIR}/src/pool
-    ${CMAKE_SOURCE_DIR}/src/task
-    ${CMAKE_SOURCE_DIR}/src/work
+    ${CMAKE_SOURCE_DIR}/src/queue
 )
 
 add_compile_options(-l sqlite)
 
 add_executable(smart_home_service 
-src/work/thread_worker.cpp
-src/pool/thread_pool.cpp
+src/pool/ThreadWorker.cpp
+src/pool/ThreadPool.cpp
 src/sqlite/Column.cpp
 src/sqlite/Exception.cpp
 src/sqlite/Statement.cpp

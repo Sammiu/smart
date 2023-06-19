@@ -1,10 +1,11 @@
 #pragma once
+
 #include <iostream>
 
 using namespace std;
 
 template <typename T>
-class lock_free_statck
+class LockFreeStack
 {
 private:
     struct node;
@@ -27,8 +28,8 @@ private:
     void increase_head_count(counted_node_ptr &olad_counter);
 
 public:
-    lock_free_statck(){};
-    ~lock_free_statck()
+    LockFreeStack(){};
+    ~LockFreeStack()
     {
         while (pop())
             ;
@@ -39,7 +40,7 @@ public:
 };
 
 template <typename T>
-void lock_free_statck<T>::increase_head_count(counted_node_ptr &old_counter)
+void LockFreeStack<T>::increase_head_count(counted_node_ptr &old_counter)
 {
     counted_node_ptr new_counter;
 
@@ -55,7 +56,7 @@ void lock_free_statck<T>::increase_head_count(counted_node_ptr &old_counter)
 }
 
 template <typename T>
-void lock_free_statck<T>::push(T const &data)
+void LockFreeStack<T>::push(T const &data)
 {
     counted_node_ptr new_counter;
     new_counter.ptr = new node(data);
@@ -68,7 +69,7 @@ void lock_free_statck<T>::push(T const &data)
 }
 
 template <typename T>
-std::shared_ptr<T> lock_free_statck<T>::pop()
+std::shared_ptr<T> LockFreeStack<T>::pop()
 {
     counted_node_ptr old_head = head.load(std::memory_order_relaxed);
     for (;;)

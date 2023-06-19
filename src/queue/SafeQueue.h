@@ -8,7 +8,7 @@
 using namespace std;
 
 template <typename T>
-class safe_queue
+class SafeQueue
 {
 private:
     size_t _capacity;
@@ -16,13 +16,13 @@ private:
     deque<T> _queue;
 
 public:
-    safe_queue() : _capacity(1000000) {}
-    safe_queue(size_t &&capacity) : _capacity(capacity)
+    SafeQueue() : _capacity(1000000) {}
+    SafeQueue(size_t &&capacity) : _capacity(capacity)
     {
         cout << "task queue constructor" << endl;
     }
 
-    ~safe_queue()
+    ~SafeQueue()
     {
         cout << "task queue destructor" << endl;
     }
@@ -36,14 +36,14 @@ public:
 };
 
 template <typename T>
-bool safe_queue<T>::empty()
+bool SafeQueue<T>::empty()
 {
     std::lock_guard<std::mutex> locker(_mutex);
     return this->_queue.empty();
 }
 
 template <typename T>
-bool safe_queue<T>::dequeue(T &item)
+bool SafeQueue<T>::dequeue(T &item)
 {
     std::unique_lock<std::mutex> locker(_mutex);
 
@@ -59,7 +59,7 @@ bool safe_queue<T>::dequeue(T &item)
 }
 
 template <typename T>
-bool safe_queue<T>::enqueue(T &task)
+bool SafeQueue<T>::enqueue(T &task)
 {
     {
         std::unique_lock<std::mutex> locker(_mutex);
@@ -73,7 +73,7 @@ bool safe_queue<T>::enqueue(T &task)
 }
 
 template <typename T>
-bool safe_queue<T>::pop_back(T &task)
+bool SafeQueue<T>::pop_back(T &task)
 {
 
     std::unique_lock<std::mutex> locker(_mutex);
@@ -87,14 +87,14 @@ bool safe_queue<T>::pop_back(T &task)
 }
 
 template <typename T>
-size_t safe_queue<T>::size()
+size_t SafeQueue<T>::size()
 {
     std::unique_lock<std::mutex> locker(_mutex);
     return _queue.size();
 }
 
 template <typename T>
-size_t safe_queue<T>::capacity()
+size_t SafeQueue<T>::capacity()
 {
     return _capacity;
 }

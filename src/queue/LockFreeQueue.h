@@ -5,7 +5,7 @@
 
 const int max_queue_size = 5000;
 template <typename T>
-class lock_free_queue
+class LockFreeQueue
 {
 private:
     struct node
@@ -24,9 +24,9 @@ private:
     int _capacity;
 
 public:
-    lock_free_queue();
-    lock_free_queue(int &&capacity);
-    ~lock_free_queue();
+    LockFreeQueue();
+    LockFreeQueue(int &&capacity);
+    ~LockFreeQueue();
     bool enqueue(T &data);
     bool dequeue(T &data);
     bool empty(void);
@@ -35,7 +35,7 @@ public:
 };
 
 template <typename T>
-lock_free_queue<T>::lock_free_queue()
+LockFreeQueue<T>::LockFreeQueue()
     : _head(new node()),
       _tail(_head.load()),
       _capacity(max_queue_size)
@@ -43,7 +43,7 @@ lock_free_queue<T>::lock_free_queue()
 }
 
 template <typename T>
-lock_free_queue<T>::lock_free_queue(int &&capacity)
+LockFreeQueue<T>::LockFreeQueue(int &&capacity)
     : _head(new node(T())),
       _tail(_head.load()),
       _capacity(capacity)
@@ -51,7 +51,7 @@ lock_free_queue<T>::lock_free_queue(int &&capacity)
 }
 
 template <typename T>
-lock_free_queue<T>::~lock_free_queue()
+LockFreeQueue<T>::~LockFreeQueue()
 {
     // node<T> *cursor;
     // do
@@ -72,7 +72,7 @@ lock_free_queue<T>::~lock_free_queue()
 }
 
 template <typename T>
-bool lock_free_queue<T>::enqueue(T &data)
+bool LockFreeQueue<T>::enqueue(T &data)
 {
     if (size() >= _capacity)
     {
@@ -95,7 +95,7 @@ bool lock_free_queue<T>::enqueue(T &data)
 }
 
 template <typename T>
-bool lock_free_queue<T>::dequeue(T &data)
+bool LockFreeQueue<T>::dequeue(T &data)
 {
     for (;;)
     {
@@ -127,19 +127,19 @@ bool lock_free_queue<T>::dequeue(T &data)
 }
 
 template <typename T>
-bool lock_free_queue<T>::empty()
+bool LockFreeQueue<T>::empty()
 {
     return _head.load() == nullptr;
 }
 
 template <typename T>
-int lock_free_queue<T>::size() const
+int LockFreeQueue<T>::size() const
 {
     return _size.load(std::memory_order_relaxed);
 }
 
 template <typename T>
-int lock_free_queue<T>::capacity() const
+int LockFreeQueue<T>::capacity() const
 {
     return _capacity;
 }

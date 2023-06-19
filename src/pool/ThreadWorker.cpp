@@ -1,50 +1,49 @@
-#include "lock_free_queue.h"
-#include "thread_pool.h"
-#include "thread_worker.h"
+#include "ThreadPool.h"
+#include "ThreadWorker.h"
 
 using namespace std;
 
-bool thread_worker::enqueue(task_func &func)
+bool ThreadWorker::enqueue(task_func &func)
 {
     return _queue.enqueue(func);
 }
 
-bool thread_worker::try_steal(task_func &func)
+bool ThreadWorker::trySteal(task_func &func)
 {
     return _queue.pop_back(func);
 }
 
-void thread_worker::notify_all()
+void ThreadWorker::notifyAll()
 {
     _condi_var.notify_all();
 }
 
-void thread_worker::notify_one()
+void ThreadWorker::notifyOne()
 {
     _condi_var.notify_one();
 }
 
-void thread_worker::run()
+void ThreadWorker::run()
 {
-    int state;
+    PoolState state;
     task_func func;
-    shared_ptr<thread_pool> pool_ptr;
+    shared_ptr<ThreadPool> pool_ptr;
     while ((pool_ptr = _pool.lock()))
     {
         state = pool_ptr->_state.load();
-        if (state >= pool_state::stop)
+        if (state >= PoolState::stop)
         {
             break;
         }
 
         if (_queue.empty())
         {
-            if (pool_ptr->_queue.dequeue(func) || pool_ptr->work_steal(_index, func))
+            if (pool_ptr->_queue.dequeue(func) || pool_ptr->workSteal(_index, func))
             {
                 func();
                 continue;
             }
-            else if (state >= pool_state::shutdown)
+            else if (state >= PoolState::shutdown)
                 break;
             else
             {
@@ -60,7 +59,7 @@ void thread_worker::run()
     }
 }
 
-int thread_worker::task_size()
+int ThreadWorker::taskSize()
 {
     return _queue.size();
 }
