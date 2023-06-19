@@ -8,16 +8,16 @@
 namespace SQLite
 {
     Statement::Statement(const DataBase &__database, const char *query)
-        : _sqlite(__database.getHandle()),
-          _query(query),
+        : _query(query),
+          _sqlite(__database.getHandle()),
           _preparedStatement(prepareStatement())
     {
         _columnCount = sqlite3_column_count(_preparedStatement.get());
     }
 
     Statement::Statement(Statement &&aStatement) noexcept
-        : _sqlite(aStatement._sqlite),
-          _query(aStatement._query),
+        : _query(std::move(aStatement._query)),
+          _sqlite(aStatement._sqlite),
           _preparedStatement(aStatement._preparedStatement),
           _columnCount(aStatement._columnCount),
           _hasRow(aStatement._hasRow),
