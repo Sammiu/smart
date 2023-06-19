@@ -1,9 +1,9 @@
-#include <atomic>
-#include <future>
 #include <iostream>
-#include <thread>
 #include <chrono>
 #include "thread_pool.h"
+#include "SQLiteCpp.h"
+
+// #define _GLIBCXX_USE_CXX11_ABI = 0;
 
 using namespace std;
 
@@ -34,22 +34,14 @@ void print(const int a)
     cout << "index " << a - 1 << " =" << a << endl;
 }
 
+int callback(void *data, int args_num, char **argv, char **argc)
+{
+    int sum = 0;
+}
+
 int main()
 {
-    shared_ptr<thread_pool> pool_ptr = make_shared<thread_pool>(2);
-    pool_ptr->init();
-    pool_ptr->commit(print, 1);
-    pool_ptr->commit(print, 2);
-    pool_ptr->commit(print, 3);
-
-    pool_ptr->commit(sum, 10, 20);
-
-    std::future<int> __future;
-    pool_ptr->commit(__future, add, 1, 2);
-    int result = __future.get();
-    pool_ptr->shutdown();
-
-    cout << "执行完毕" << endl;
-
+    SQLite::DataBase database("test1.db");
+    SQLite::Statement query(database, "select * from user");
     return 0;
 }
