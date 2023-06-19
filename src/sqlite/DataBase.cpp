@@ -8,9 +8,8 @@
 
 namespace SQLite
 {
-    DataBase::DataBase(const char *dataBaseName, const char *dataBasePath)
-        : _sqliteDataBaseName(dataBaseName),
-          _sqliteDataBasePath(dataBasePath)
+    DataBase::DataBase(const char *dataBaseName)
+        : _sqliteDataBaseName(dataBaseName)
     {
         sqlite3 *handle;
         int rc = sqlite3_open(dataBaseName, &handle);

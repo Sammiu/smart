@@ -10,9 +10,8 @@ namespace SQLite
     class DataBase
     {
     public:
-        explicit DataBase(const char *dataBaseName, const char *dataBasePath);
-        explicit DataBase(const std::string &dataBaseName, const std::string &dataBasePath) : DataBase(dataBaseName.c_str(),
-                                                                                                       dataBasePath.c_str()){};
+        explicit DataBase(const char *dataBaseName);
+        explicit DataBase(const std::string &dataBaseName) : DataBase(dataBaseName.c_str()){};
         ~DataBase(){};
 
         struct Deleter
