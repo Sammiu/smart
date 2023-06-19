@@ -20,7 +20,7 @@ void thread_pool::advance_run_state(const int &state)
 
 void thread_pool::set_workers_joinable()
 {
-    for (int i = 0; i < _size; i++)
+    for (size_t i = 0; i < _size; i++)
     {
         if (this->_threads[i].joinable())
         {
@@ -62,7 +62,7 @@ void thread_pool::wakeup_all_worker()
 void thread_pool::init()
 {
     shared_ptr<thread_pool> pool_ptr = shared_from_this();
-    for (int i = 0; i < _size; i++)
+    for (size_t i = 0; i < _size; i++)
     {
         thread_worker *worker = new thread_worker(i, pool_ptr);
         this->_workers[i] = worker;

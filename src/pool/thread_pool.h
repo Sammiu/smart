@@ -37,7 +37,7 @@ public:
     friend class thread_worker;
 
 private:
-    int _size;
+    size_t _size;
     enqueue_policy_order _order;
     atomic<int> _polling;
     atomic<int> _state;
@@ -51,14 +51,14 @@ private:
     void wakeup_all_worker();
 
 public:
-    thread_pool(int &&poolSize) : _size(poolSize < 1 ? 1 : poolSize),
+    thread_pool(size_t &&poolSize) : _size(poolSize < 1 ? 1 : poolSize),
                                   _order(enqueue_policy_order::polling),
                                   _polling(0),
                                   _state(pool_state::running),
                                   _threads(vector<thread>(poolSize)),
                                   _workers(vector<thread_worker *>(poolSize)) {}
 
-    thread_pool(int &&poolSize, enqueue_policy_order &&order) : _size(poolSize < 1 ? 1 : poolSize),
+    thread_pool(size_t &&poolSize, enqueue_policy_order &&order) : _size(poolSize < 1 ? 1 : poolSize),
                                                                 _order(order),
                                                                 _polling(0),
                                                                 _state(pool_state::running),
