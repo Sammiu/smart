@@ -1,7 +1,7 @@
 #include <iostream>
 #include <chrono>
 #include "ThreadPool.h"
-#include "SQLiteCpp.h"
+#include "lib_sqlite/SQLiteCpp.h"
 
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
 
@@ -36,23 +36,23 @@ void print(const int a)
 
 int main()
 {
-    // SQLite::DataBase database("test1.db");
+    SQLite::DataBase database("test1.db");
     // SQLite::Statement query(database, "select * from user");
 
-    shared_ptr<ThreadPool> pool_ptr = make_shared<ThreadPool>(2);
-    pool_ptr->init();
-    pool_ptr->commit(print, 1);
-    pool_ptr->commit(print, 2);
-    pool_ptr->commit(print, 3);
+    // shared_ptr<ThreadPool> pool_ptr = make_shared<ThreadPool>(2);
+    // pool_ptr->init();
+    // pool_ptr->commit(print, 1);
+    // pool_ptr->commit(print, 2);
+    // pool_ptr->commit(print, 3);
 
-    pool_ptr->commit(sum, 10, 20);
+    // pool_ptr->commit(sum, 10, 20);
 
-    std::future<int> __future;
-    pool_ptr->commit(__future, add, 1, 2);
-    int result = __future.get();
-    cout << "result = " + result << endl;
-    cout << "执行完毕" << endl;
-    pool_ptr->shutdown();
+    // std::future<int> __future;
+    // pool_ptr->commit(__future, add, 1, 2);
+    // int result = __future.get();
+    // cout << "result = " + result << endl;
+    // cout << "执行完毕" << endl;
+    // pool_ptr->shutdown();
 
     cout << "执行完毕" << endl;
     return 0;
