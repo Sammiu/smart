@@ -3,11 +3,13 @@ add_subdirectory(./backward-cpp)
 
 project(smart_home_service)
 
+# add_compile_options(-fno-elide-constructors)
+
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_CXX_STANDARD 14)
 
-set(CMAKE_CXX_FLAGS "-g -Wall -fPIC")
+set(CMAKE_CXX_FLAGS "-g -Wall -fPIC ${CMAKE_CXX_FLAGS}")
 
 set(CMAKE_BUILD_TYPE Debug)
 

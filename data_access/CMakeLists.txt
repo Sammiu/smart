@@ -1,10 +1,17 @@
 project(DataAccess)
 
+set(DataAccess_Export
+
+)
+
 set(DataAccess_DAL
-${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryAttrsDal.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryAttrDal.cpp
 ${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryDal.cpp
-${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryServicesDal.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryServiceDal.cpp
 ${CMAKE_CURRENT_SOURCE_DIR}/src/dal/SpaceDal.cpp
+
+${CMAKE_CURRENT_SOURCE_DIR}/src/Space.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/Category.cpp
 )
 
 source_group(src FILES ${DataAccess_DAL})
