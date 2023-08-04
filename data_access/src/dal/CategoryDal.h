@@ -1,18 +1,23 @@
 #pragma once
 
 #include "BaseDal.h"
-#include "model/Category.h"
+#include "model/CategoryModel.h"
 #include "lib_sqlite/SQLiteCpp.h"
 
-class CategoryDal : public BaseDal<Category>
-{
-public:
-    explicit CategoryDal(SQLite::DataBase &&database)
-        : BaseDal<Category>("category", std::forward<SQLite::DataBase>(database)) {}
+using namespace std;
 
-    int createTable();
-    std::shared_ptr<std::vector<Category>> getData();
-    int insertData(Category &data);
-    int updateData(Category &data);
-    int deleteData(int id);
-};
+namespace DataAccess
+{
+    class CategoryDal : public BaseDal<CategoryModel>
+    {
+    public:
+        explicit CategoryDal(SQLite::DataBase &database)
+            : BaseDal<CategoryModel>("category", database) {}
+
+        int createTable();
+        vector<shared_ptr<CategoryModel>> getData();
+        int insertData(CategoryModel &data);
+        int updateData(CategoryModel &data);
+        int deleteData(int id);
+    };
+}
