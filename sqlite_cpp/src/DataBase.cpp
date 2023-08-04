@@ -8,6 +8,9 @@
 
 namespace SQLite
 {
+    const int OK = SQLITE_OK;
+    const int NOT_OK = -1;
+
     DataBase::DataBase(const char *dataBaseName)
         : _sqliteDataBaseName(dataBaseName)
     {

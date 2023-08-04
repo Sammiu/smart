@@ -7,6 +7,9 @@
 
 namespace SQLite
 {
+    extern const int OK;
+    extern const int NOT_OK;
+    
     class DataBase
     {
     public:

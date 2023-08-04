@@ -130,24 +130,18 @@ namespace SQLite
     int Statement::exec()
     {
         const int ret = tryExecuteStep();
-        if (SQLITE_DONE != ret) // the statement has finished executing successfully
-        {
-            if (SQLITE_ROW == ret)
-            {
-                throw SQLite::Exception("exec() does not expect results. Use executeStep.");
-            }
-            else if (ret == sqlite3_errcode(_sqlite))
-            {
-                throw SQLite::Exception(_sqlite, ret);
-            }
-            else
-            {
-                throw SQLite::Exception("Statement needs to be reseted", ret);
-            }
-        }
-
+        checkTheExecutionIsDone(ret);
         // Return the number of rows modified by those SQL statements (INSERT, UPDATE or DELETE)
         return sqlite3_changes(_sqlite);
+    }
+
+    int Statement::execTheReturnRowId()
+    {
+        const int ret = tryExecuteStep();
+        checkTheExecutionIsDone(ret);
+
+        // Return the number of last insert row id
+        return sqlite3_last_insert_rowid(_sqlite);
     }
 
     int Statement::tryExecuteStep() noexcept

@@ -50,6 +50,25 @@ namespace SQLite
             }
         }
 
+        void checkTheExecutionIsDone(const int &ret)
+        {
+            if (SQLITE_DONE != ret) // the statement has finished executing successfully
+            {
+                if (SQLITE_ROW == ret)
+                {
+                    throw SQLite::Exception("exec() does not expect results. Use executeStep.");
+                }
+                else if (ret == sqlite3_errcode(_sqlite))
+                {
+                    throw SQLite::Exception(_sqlite, ret);
+                }
+                else
+                {
+                    throw SQLite::Exception("Statement needs to be reseted", ret);
+                }
+            }
+        }
+
         TStatementPtr prepareStatement();
         sqlite3_stmt *getPreparedStatement() const;
 
@@ -196,6 +215,7 @@ namespace SQLite
 
         bool executeStep();
         int exec();
+        int execTheReturnRowId();
         int tryExecuteStep() noexcept;
         Column getColumn(const int index) const;
         Column getColumn(const char *name) const;
