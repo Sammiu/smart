@@ -1,11 +1,12 @@
 #pragma once
 
+#include <iostream>
 #include <string>
-#include <memory>
 #include <vector>
 #include "lib_sqlite/SQLiteCpp.h"
 
 using namespace std;
+using namespace SQLite;
 
 namespace DataAccess
 {
@@ -13,16 +14,15 @@ namespace DataAccess
     class BaseDal
     {
     protected:
-        std::string _tableName;
-        SQLite::DataBase &_database;
+        string _tableName;
+        DataBase &_database;
 
     public:
-        BaseDal(std::string tableName, SQLite::DataBase &database)
+        BaseDal(string tableName, DataBase &database)
             : _tableName(tableName), _database(database)
         {
         }
 
         virtual int createTable() = 0;
-        // virtual vector<shared_ptr<T>> getData() = 0;
     };
 }

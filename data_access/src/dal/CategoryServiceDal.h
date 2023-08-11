@@ -21,7 +21,6 @@ namespace DataAccess
             : BaseDal<CategoryServiceModel>("category_services", database) {}
 
         int createTable();
-        vector<shared_ptr<CategoryServiceModel>> getData();
         vector<CategoryServiceModel *> getData(int &categoryId);
         CategoryServiceMap getCategoryServiceMap(int &categoryId);
         int insertData(CategoryServiceModel &data);

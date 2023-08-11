@@ -18,28 +18,10 @@ namespace DataAccess
         std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
         sql.append("]("
                    "[id] INTEGER PRIMARY KEY AUTOINCREMENT,"
-                   "[categoryId] INTEGER,"
+                   "[categoryId] INTEGER CONSTRAINT [foreign key] REFERENCES [category]([id]) ON DELETE CASCADE,"
                    "[name] VARCHAR(50),"
                    "[permission] INTEGER);");
         return _database.exec(sql);
-    }
-
-    vector<shared_ptr<CategoryServiceModel>> CategoryServiceDal::getData()
-    {
-        vector<shared_ptr<CategoryServiceModel>> services;
-        std::string sql = "select * from " + _tableName;
-        SQLite::Statement query(_database, sql);
-        while (query.executeStep())
-        {
-            shared_ptr<CategoryServiceModel> service_ptr = make_shared<CategoryServiceModel>();
-            service_ptr->id = query.getColumn(1);
-            service_ptr->name = query.getColumn(3).getString();
-            service_ptr->categoryId = query.getColumn(2);
-            service_ptr->permission = query.getColumn(4);
-
-            services.push_back(service_ptr);
-        }
-        return services;
     }
 
     vector<CategoryServiceModel *> CategoryServiceDal::getData(int &categoryId)

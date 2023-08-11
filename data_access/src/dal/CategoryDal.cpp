@@ -10,7 +10,6 @@ namespace DataAccess
                    "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                    "[name] varchAR(50),"
                    "[protocol] INTEGER NOT NULL,"
-                   "[deviceId] INTEGER,"
                    "[createDateTime] DATETIME DEFAULT (datetime()));");
         return _database.exec(sql);
     }
