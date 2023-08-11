@@ -8,10 +8,14 @@ set(DataAccess_DAL
 ${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryAttrDal.cpp
 ${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryDal.cpp
 ${CMAKE_CURRENT_SOURCE_DIR}/src/dal/CategoryServiceDal.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/dal/DeviceDal.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/dal/KnxDal.cpp
 ${CMAKE_CURRENT_SOURCE_DIR}/src/dal/SpaceDal.cpp
 
 ${CMAKE_CURRENT_SOURCE_DIR}/src/Space.cpp
 ${CMAKE_CURRENT_SOURCE_DIR}/src/Category.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/Device.cpp
+${CMAKE_CURRENT_SOURCE_DIR}/src/Knx.cpp
 )
 
 source_group(src FILES ${DataAccess_DAL})

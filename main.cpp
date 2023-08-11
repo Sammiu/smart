@@ -44,57 +44,6 @@ void print(const int a)
     cout << "index " << a - 1 << " =" << a << endl;
 }
 
-vector<shared_ptr<SpaceModel>> func1()
-{
-    vector<shared_ptr<SpaceModel>> veccss;
-
-    shared_ptr<SpaceModel> p1 = make_shared<SpaceModel>();
-    p1->name = "测试";
-    p1->parentId = 0;
-    p1->createDateTime = "2022-01-03 20:02:323";
-
-    shared_ptr<SpaceModel> p2 = make_shared<SpaceModel>();
-    p2->name = "粉红色电话费";
-    p2->parentId = 0;
-    p2->createDateTime = "2023-07-03 10:02:323";
-
-    veccss.push_back(p1);
-    veccss.push_back(p2);
-
-    return veccss;
-}
-
-vector<CategoryAttrModel *> func3()
-{
-    vector<CategoryAttrModel *> attrs;
-    CategoryAttrModel *attr1 = new CategoryAttrModel();
-    attr1->name = "on";
-    attr1->value = 1;
-    attr1->minimum = 0;
-    attr1->maximum = 0;
-    attrs.push_back(attr1);
-
-    CategoryAttrModel *attr2 = new CategoryAttrModel();
-    attr2->name = "off";
-    attr2->value = 0;
-    attr2->minimum = 0;
-    attr2->maximum = 0;
-    attrs.push_back(attr2);
-    return attrs;
-}
-
-vector<CategoryServiceModel *> func2()
-{
-    vector<CategoryServiceModel *> services;
-    CategoryServiceModel *service_ptr = new CategoryServiceModel();
-    service_ptr->name = "switch";
-    service_ptr->attrs = func3();
-    service_ptr->permission = 1;
-
-    services.push_back(service_ptr);
-    return services;
-}
-
 CategoryServiceModel createService(int &&id, int &&categoryId, string name, int &&permission)
 {
     CategoryServiceModel cservice;
@@ -116,34 +65,14 @@ void createServices()
     }
 }
 
-CategoryServiceModel func11()
-{
-    CategoryServiceModel cservice;
-    cservice.id = 1;
-    return cservice;
-}
-
-CategoryServiceModel func22()
-{
-    CategoryServiceModel cservice = func11();
-    cservice.id = 2;
-    return cservice;
-}
-
-CategoryServiceModel func33()
-{
-    CategoryServiceModel cservice = func22();
-    cservice.id = 3;
-    return cservice;
-}
-
 int main()
 {
     SQLite::DataBase database("test1.db");
     Category category(database);
     category.createTable();
 
-    CategoryServiceModel cservice = func33();
+    std::unordered_map<int, CategoryAttrModel *> attr_map;
+    // CategoryAttrModel *attr_ptr = attr_map[key];
 
     // CategoryModel model;
     // model.name = "音乐";
