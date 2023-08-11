@@ -16,7 +16,6 @@ namespace DataAccess
 
         int createTable();
         vector<shared_ptr<SpaceModel>> getData();
-         vector<SpaceModel> getData2();
         int insertData(SpaceModel &data);
         int updateData(SpaceModel &data);
         int deleteData(int &&id);

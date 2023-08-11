@@ -40,26 +40,6 @@ namespace DataAccess
         return spces;
     }
 
-    vector<SpaceModel> SpaceDal::getData2()
-    {
-        std::string sql = "select * from " + _tableName;
-        SQLite::Statement query(_database, sql);
-
-        vector<SpaceModel> spces;
-        while (query.executeStep())
-        {
-            int id = query.getColumn(0);
-            string name = query.getColumn(1).getString();
-            int parentId = query.getColumn(2);
-            string description = query.getColumn(3).getString();
-            string createDateTime = query.getColumn(4).getString();
-
-            spces.push_back(SpaceModel(id, name, parentId, description, createDateTime));
-        }
-
-        return spces;
-    }
-
     int SpaceDal::insertData(SpaceModel &data)
     {
         std::string sql = "INSERT INTO " + _tableName + "(name, parentId, description)"
