@@ -14,8 +14,17 @@ namespace DataAccess
     {
     private:
         DataBase &_database;
-        bool hasDataChange(CategoryServiceModel &newData, CategoryServiceModel &oldData);
-        void freeCategoryService(CategoryServiceModel *cs_ptr)
+        bool hasAttrDataChanged(CategoryAttrModel &newData, CategoryAttrModel &oldData);
+        bool hasServiceDataChanged(CategoryServiceModel &newData, CategoryServiceModel &oldData);
+        void freeAttr(CategoryAttrModel *attr_ptr)
+        {
+            if (attr_ptr)
+            {
+                delete attr_ptr;
+                attr_ptr = nullptr;
+            }
+        }
+        void freeService(CategoryServiceModel *cs_ptr)
         {
             if (cs_ptr)
             {

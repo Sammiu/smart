@@ -10,6 +10,23 @@
 
 namespace DataAccess
 {
+    bool Category::hasAttrDataChanged(CategoryAttrModel &newData, CategoryAttrModel &oldData)
+    {
+        return newData.id != oldData.id ||
+               newData.name != oldData.name ||
+               newData.maximum != oldData.maximum ||
+               newData.minimum != oldData.minimum ||
+               newData.value != oldData.value;
+    }
+
+    bool Category::hasServiceDataChanged(CategoryServiceModel &newData, CategoryServiceModel &oldData)
+    {
+        return newData.id != oldData.id ||
+               newData.name != oldData.name ||
+               newData.categoryId != oldData.categoryId ||
+               newData.permission != oldData.permission;
+    }
+
     int Category::createTable()
     {
         try
@@ -104,25 +121,55 @@ namespace DataAccess
             CategoryServiceMap serviceMap = serviceDal.getCategoryServiceMap(data.id);
             for (auto service_ptr : data.services)
             {
-                if (service_ptr->id == 0) // 不存在就新增
+                CategoryServiceModel &service = *service_ptr;
+                if (service.id == 0) // service 不存在就新增
                 {
-                    int serviceId = serviceDal.insertData(*service_ptr);
-                    for (auto attr_ptr : service_ptr->attrs)
+                    int serviceId = serviceDal.insertData(service);
+                    for (auto attr_ptr : service.attrs)
                     {
                         attr_ptr->serviceId = serviceId;
                         attrDal.insertData(*attr_ptr);
                     }
                 }
-                else // 存在就更新
+                else // service 存在就更新
                 {
-                    CategoryServiceModel *old_service_ptr = serviceMap.at(service_ptr->id);
-                    if (old_service_ptr == nullptr || hasDataChange(*service_ptr, *old_service_ptr))
-                    {
+                    CategoryServiceModel *old_service_ptr = serviceMap[service.id];
+                    if (old_service_ptr == nullptr || hasServiceDataChanged(service, *old_service_ptr))
                         serviceDal.updateData(*service_ptr);
+
+                    CategoryAttrMap attrMap = attrDal.getCategoryAttrMap(service.id);
+                    for (auto attr_ptr : service_ptr->attrs)
+                    {
+                        CategoryAttrModel &attr = *attr_ptr;
+                        if (attr.id == 0) // attr 不存在就新增
+                        {
+                            attr.serviceId = service.id;
+                            attrDal.insertData(attr);
+                        }
+                        else // attr 存在就更新
+                        {
+                            CategoryAttrModel *old_attr_ptr = attrMap[attr.id];
+                            if (old_attr_ptr == nullptr || hasAttrDataChanged(attr, *old_attr_ptr))
+                                attrDal.updateData(attr);
+                            attrMap.erase(attr.id);
+                            freeAttr(old_attr_ptr);
+                        }
                     }
-                    serviceMap.erase(service_ptr->id);
-                    freeCategoryService(old_service_ptr);
+
+                    for (pair<int, CategoryAttrModel *> amap : attrMap)
+                    {
+                        freeAttr(amap.second);
+                    }
+
+                    serviceMap.erase(service.id);
+                    freeService(old_service_ptr);
                 }
+            }
+
+            for (pair<int, CategoryServiceModel *> smap : serviceMap)
+            {
+                serviceDal.deleteData(smap.second->id);
+                freeService(smap.second);
             }
 
             transaction.commit();
@@ -134,14 +181,6 @@ namespace DataAccess
             transaction.commit();
             return NOT_OK;
         }
-    }
-
-    bool Category::hasDataChange(CategoryServiceModel &newData, CategoryServiceModel &oldData)
-    {
-        return newData.id != oldData.id ||
-               newData.name != oldData.name ||
-               newData.categoryId != oldData.categoryId ||
-               newData.permission != oldData.permission;
     }
 
     int Category::deleteData(int &&id)
