@@ -19,25 +19,20 @@ namespace DataAccess
         return _database.exec(sql);
     }
 
-    vector<shared_ptr<SpaceModel>> SpaceDal::getData()
+    void SpaceDal::getData(vector<SpaceModel *> *sces_ptr)
     {
         std::string sql = "select * from " + _tableName;
         SQLite::Statement query(_database, sql);
-
-        vector<shared_ptr<SpaceModel>> spces;
         while (query.executeStep())
         {
-            shared_ptr<SpaceModel> space_ptr = make_shared<SpaceModel>();
+            SpaceModel *space_ptr = new SpaceModel();
             space_ptr->id = query.getColumn(0);
             space_ptr->name = query.getColumn(1).getString();
             space_ptr->parentId = query.getColumn(2);
             space_ptr->description = query.getColumn(3).getString();
             space_ptr->createDateTime = query.getColumn(4).getString();
-
-            spces.push_back(space_ptr);
+            sces_ptr->push_back(space_ptr);
         }
-
-        return spces;
     }
 
     int SpaceDal::insertData(SpaceModel &data)

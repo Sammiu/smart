@@ -15,7 +15,7 @@ namespace DataAccess
             : BaseDal<SpaceModel>("space", database) {}
 
         int createTable();
-        vector<shared_ptr<SpaceModel>> getData();
+        void getData(vector<SpaceModel *> *sces_ptr);
         int insertData(SpaceModel &data);
         int updateData(SpaceModel &data);
         int deleteData(int &&id);

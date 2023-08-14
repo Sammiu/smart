@@ -9,6 +9,8 @@ using namespace std;
 
 namespace DataAccess
 {
+    using Spaces = vector<SpaceModel *>;
+
     class Space
     {
     private:
@@ -16,8 +18,14 @@ namespace DataAccess
 
     public:
         explicit Space(SQLite::DataBase &database) : _database(database){};
+
+        struct Deleter
+        {
+            void operator()(Spaces *sces_ptr);
+        };
+
         int createTable();
-        vector<shared_ptr<SpaceModel>> getData();
+        shared_ptr<Spaces> getData();
         int insertData(SpaceModel &data);
         int updateData(SpaceModel &data);
         int deleteData(int &&id);
