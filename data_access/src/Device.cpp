@@ -5,6 +5,11 @@ using namespace SQLite;
 
 namespace DataAccess
 {
+
+    void Device::Deleter::operator()(Devices *des_ptr)
+    {
+    }
+
     int Device::createTable()
     {
         try
@@ -34,18 +39,19 @@ namespace DataAccess
         }
     }
 
-    vector<DeviceModel *> Device::getData()
+    shared_ptr<Devices> Device::getData()
     {
+        shared_ptr<Devices> des_ptr(new Devices(), Deleter());
         try
         {
             DeviceDal dal(_database);
-            return dal.getData();
+            dal.getData(des_ptr.get());
         }
         catch (const std::exception &e)
         {
             std::cerr << e.what() << '\n';
-            return {};
         }
+        return des_ptr;
     }
 
     int Device::insertData(DeviceModel &data)

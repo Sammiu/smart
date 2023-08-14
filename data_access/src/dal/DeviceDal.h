@@ -19,7 +19,7 @@ namespace DataAccess
 
         int createTable();
         DeviceModel getDeviceById(int &id);
-        vector<DeviceModel *> getData();
+        void getData(vector<DeviceModel *> *des_ptr);
         int insertData(DeviceModel &data);
         int updateData(DeviceModel &data);
         int deleteData(int &id);
