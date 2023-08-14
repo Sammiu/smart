@@ -40,7 +40,7 @@ namespace DataAccess
 
     shared_ptr<Spaces> Space::getData()
     {
-        shared_ptr<Spaces> sces_ptr = make_shared<Spaces>(new Spaces(), Space::Deleter());
+        shared_ptr<Spaces> sces_ptr(new Spaces(), Deleter());
         try
         {
             SpaceDal dal(_database);
