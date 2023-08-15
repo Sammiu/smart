@@ -10,6 +10,7 @@ using namespace SQLite;
 
 namespace DataAccess
 {
+    using Categorys = vector<CategoryModel *>;
     class Category
     {
     private:
@@ -36,8 +37,13 @@ namespace DataAccess
     public:
         explicit Category(DataBase &database) : _database(database){};
 
+        struct Deleter
+        {
+            void operator()(Categorys *cs_ptr);
+        };
+
         int createTable();
-        vector<shared_ptr<CategoryModel>> getData();
+        shared_ptr<Categorys> getData();
         int insertData(CategoryModel &data);
         int updateData(CategoryModel &data);
         int deleteData(int &&id);

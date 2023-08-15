@@ -27,6 +27,26 @@ namespace DataAccess
                newData.permission != oldData.permission;
     }
 
+    void Category::Deleter::operator()(Categorys *cs_ptr)
+    {
+        if (cs_ptr == nullptr)
+        {
+            return;
+        }
+
+        Categorys::iterator it;
+        for (it = cs_ptr->begin(); it != cs_ptr->end(); ++it)
+        {
+            if (*it)
+            {
+                delete *it;
+                *it = nullptr;
+            }
+        }
+        delete cs_ptr;
+        cs_ptr = nullptr;
+    }
+
     int Category::createTable()
     {
         try
@@ -46,14 +66,16 @@ namespace DataAccess
         }
     }
 
-    vector<shared_ptr<CategoryModel>> Category::getData()
+    shared_ptr<Categorys> Category::getData()
     {
+        shared_ptr<Categorys> cs_ptr(new Categorys(), Deleter());
         try
         {
             CategoryDal dal(_database);
             CategoryServiceDal serviceDal(_database);
             CategoryAttrDal attrDal(_database);
-            vector<shared_ptr<CategoryModel>> data = dal.getData();
+            auto &data = *cs_ptr.get();
+            dal.getData(data);
             for (auto category_ptr : data)
             {
                 vector<CategoryServiceModel *> services = serviceDal.getData(category_ptr->id);
@@ -64,14 +86,12 @@ namespace DataAccess
                 }
                 category_ptr->services = services;
             }
-
-            return data;
         }
         catch (const std::exception &e)
         {
             std::cerr << e.what() << '\n';
-            return {};
         }
+        return cs_ptr;
     }
 
     int Category::insertData(CategoryModel &data)

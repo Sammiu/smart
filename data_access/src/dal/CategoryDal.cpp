@@ -14,23 +14,20 @@ namespace DataAccess
         return _database.exec(sql);
     }
 
-    vector<shared_ptr<CategoryModel>> CategoryDal::getData()
+    void CategoryDal::getData(vector<CategoryModel *> &cs)
     {
-        vector<shared_ptr<CategoryModel>> categorys;
         std::string sql = "select * from " + _tableName;
         SQLite::Statement query(_database, sql);
         while (query.executeStep())
         {
-            shared_ptr<CategoryModel> category_ptr = make_shared<CategoryModel>();
+            CategoryModel *category_ptr = new CategoryModel();
             category_ptr->id = query.getColumn(0);
             category_ptr->name = query.getColumn(1).getString();
             category_ptr->protocol = query.getColumn(2);
             category_ptr->deviceId = query.getColumn(3);
             category_ptr->createDateTime = query.getColumn(4).getString();
-            categorys.push_back(category_ptr);
+            cs.push_back(category_ptr);
         }
-
-        return categorys;
     }
 
     int CategoryDal::insertData(CategoryModel &data)

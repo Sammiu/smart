@@ -15,7 +15,7 @@ namespace DataAccess
             : BaseDal<CategoryModel>("category", database) {}
 
         int createTable();
-        vector<shared_ptr<CategoryModel>> getData();
+        void getData(vector<CategoryModel *> &cs);
         int insertData(CategoryModel &data);
         int updateData(CategoryModel &data);
         int deleteData(int id);

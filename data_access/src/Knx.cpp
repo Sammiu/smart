@@ -7,7 +7,21 @@ namespace DataAccess
     void Knx::Deleter::operator()(Knxs *knxs_ptr)
     {
         if (knxs_ptr == nullptr)
+        {
             return;
+        }
+
+        Knxs::iterator it;
+        for (it = knxs_ptr->begin(); it != knxs_ptr->end(); ++it)
+        {
+            if (*it)
+            {
+                delete *it;
+                *it = nullptr;
+            }
+        }
+        delete knxs_ptr;
+        knxs_ptr = nullptr;
     }
 
     int Knx::createTable()
