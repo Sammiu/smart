@@ -44,7 +44,7 @@ namespace DataAccess
         try
         {
             SpaceDal dal(_database);
-            dal.getData(sces_ptr.get());
+            dal.getData(*sces_ptr.get());
         }
         catch (const std::exception &e)
         {

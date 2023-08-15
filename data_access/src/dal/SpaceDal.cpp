@@ -19,7 +19,7 @@ namespace DataAccess
         return _database.exec(sql);
     }
 
-    void SpaceDal::getData(vector<SpaceModel *> *sces_ptr)
+    void SpaceDal::getData(vector<SpaceModel *> &sces_ptr)
     {
         std::string sql = "select * from " + _tableName;
         SQLite::Statement query(_database, sql);
@@ -31,7 +31,7 @@ namespace DataAccess
             space_ptr->parentId = query.getColumn(2);
             space_ptr->description = query.getColumn(3).getString();
             space_ptr->createDateTime = query.getColumn(4).getString();
-            sces_ptr->push_back(space_ptr);
+            sces_ptr.push_back(space_ptr);
         }
     }
 

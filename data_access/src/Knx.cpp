@@ -4,6 +4,12 @@
 
 namespace DataAccess
 {
+    void Knx::Deleter::operator()(Knxs *knxs_ptr)
+    {
+        if (knxs_ptr == nullptr)
+            return;
+    }
+
     int Knx::createTable()
     {
         try
@@ -18,18 +24,19 @@ namespace DataAccess
         }
     }
 
-    vector<KnxModel *> Knx::getData(int &deviceId)
+    shared_ptr<Knxs> Knx::getData(int &deviceId)
     {
+        shared_ptr<Knxs> knxs_ptr(new Knxs(), Deleter());
         try
         {
             KnxDal dal(_database);
-            return dal.getData(deviceId);
+            dal.getData(deviceId, *knxs_ptr.get());
         }
         catch (const std::exception &e)
         {
             std::cerr << e.what() << '\n';
-            return {};
         }
+        return knxs_ptr;
     }
 
     int Knx::insertData(KnxModel &data)

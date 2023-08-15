@@ -29,18 +29,16 @@ namespace DataAccess
         return _database.exec(sql);
     }
 
-    vector<KnxModel *> KnxDal::getData(int &deviceId)
+    void KnxDal::getData(int &deviceId, vector<KnxModel *> &knxs_ptr)
     {
-        vector<KnxModel *> knxs;
         string sql = "select * from " + _tableName + " where deviceId=:deviceId";
         Statement query(_database, sql);
         query.bind(":deviceId", deviceId);
         while (query.executeStep())
         {
             KnxModel *k_ptr = dataToObject(query);
-            knxs.push_back(k_ptr);
+            knxs_ptr.push_back(k_ptr);
         }
-        return knxs;
     }
 
     int KnxDal::insertData(KnxModel &data)

@@ -45,7 +45,7 @@ namespace DataAccess
         try
         {
             DeviceDal dal(_database);
-            dal.getData(des_ptr.get());
+            dal.getData(*des_ptr.get());
         }
         catch (const std::exception &e)
         {

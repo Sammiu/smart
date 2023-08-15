@@ -16,7 +16,7 @@ namespace DataAccess
             : BaseDal<KnxModel>("knx", database) {}
 
         int createTable();
-        vector<KnxModel *> getData(int &deviceId);
+        void getData(int &deviceId, vector<KnxModel *> &knxs_ptr);
         int insertData(KnxModel &data);
         int updateData(KnxModel &data);
         int deleteByDevice(int &deviceId);

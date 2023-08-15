@@ -59,14 +59,14 @@ namespace DataAccess
         throw std::runtime_error("there was exception, not found device data");
     }
 
-    void DeviceDal::getData(vector<DeviceModel *> *des_ptr)
+    void DeviceDal::getData(vector<DeviceModel *> &des_ptr)
     {
         string sql = "select * from " + _tableName;
         SQLite::Statement query(_database, sql);
         while (query.executeStep())
         {
             DeviceModel *dev_ptr = dataToObject(query);
-            des_ptr->push_back(dev_ptr);
+            des_ptr.push_back(dev_ptr);
         }
     }
 
