@@ -4,6 +4,7 @@
 #include <vector>
 #include "model/SpaceModel.h"
 #include "lib_sqlite/DataBase.h"
+#include "../src/dal/SpaceDal.h"
 
 using namespace std;
 
@@ -14,10 +15,10 @@ namespace DataAccess
     class Space
     {
     private:
-        SQLite::DataBase &_database;
+        SpaceDal _dal;
 
     public:
-        explicit Space(SQLite::DataBase &database) : _database(database){};
+        explicit Space(SQLite::DataBase &database) : _dal(SpaceDal(database)){};
 
         struct Deleter
         {

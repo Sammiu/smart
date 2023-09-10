@@ -3,18 +3,20 @@
 #include <vector>
 #include "model/KnxModel.h"
 #include "lib_sqlite/DataBase.h"
+#include "../src/dal/KnxDal.h"
 
 using namespace std;
 namespace DataAccess
 {
     using Knxs = vector<KnxModel *>;
+
     class Knx
     {
     private:
-        SQLite::DataBase &_database;
+        KnxDal _dal;
 
     public:
-        explicit Knx(SQLite::DataBase &database) : _database(database) {}
+        explicit Knx(SQLite::DataBase &database) : _dal(KnxDal(database)) {}
 
         struct Deleter
         {

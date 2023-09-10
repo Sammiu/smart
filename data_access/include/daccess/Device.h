@@ -3,19 +3,21 @@
 #include <vector>
 #include "model/DeviceModel.h"
 #include "lib_sqlite/DataBase.h"
+#include "../src/dal/DeviceDal.h"
 
 using namespace std;
 
 namespace DataAccess
 {
     using Devices = vector<DeviceModel *>;
+    
     class Device
     {
     private:
-        SQLite::DataBase &_database;
+        DeviceDal _dal;
 
     public:
-        explicit Device(SQLite::DataBase &database) : _database(database){};
+        explicit Device(SQLite::DataBase &database) : _dal(DeviceDal(database)){};
 
         struct Deleter
         {

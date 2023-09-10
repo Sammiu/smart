@@ -1,7 +1,6 @@
 #include <iostream>
 #include "daccess/Category.h"
 #include "dal/CategoryAttrDal.h"
-#include "dal/CategoryDal.h"
 #include "dal/CategoryServiceDal.h"
 #include "model/CategoryAttrModel.h"
 #include "model/CategoryModel.h"
@@ -51,10 +50,9 @@ namespace DataAccess
     {
         try
         {
-            CategoryDal dal(_database);
             CategoryServiceDal serviceDal(_database);
             CategoryAttrDal attrDal(_database);
-            dal.createTable();
+            _dal.createTable();
             serviceDal.createTable();
             attrDal.createTable();
             return SQLite::OK;
@@ -69,13 +67,13 @@ namespace DataAccess
     shared_ptr<Categorys> Category::getData()
     {
         shared_ptr<Categorys> cs_ptr(new Categorys(), Deleter());
+
         try
         {
-            CategoryDal dal(_database);
             CategoryServiceDal serviceDal(_database);
             CategoryAttrDal attrDal(_database);
             auto &data = *cs_ptr.get();
-            dal.getData(data);
+            _dal.getData(data);
             for (auto category_ptr : data)
             {
                 vector<CategoryServiceModel *> services = serviceDal.getData(category_ptr->id);
@@ -99,8 +97,7 @@ namespace DataAccess
         Transaction transaction(_database);
         try
         {
-            CategoryDal dal(_database);
-            int categryId = dal.insertData(data);
+            int categryId = _dal.insertData(data);
             if (!data.services.empty())
             {
                 CategoryServiceDal serviceDal(_database);
@@ -133,10 +130,9 @@ namespace DataAccess
         Transaction transaction(_database);
         try
         {
-            CategoryDal dal(_database);
             CategoryServiceDal serviceDal(_database);
             CategoryAttrDal attrDal(_database);
-            dal.updateData(data);
+            _dal.updateData(data);
 
             CategoryServiceMap serviceMap = serviceDal.getCategoryServiceMap(data.id);
             for (auto service_ptr : data.services)
@@ -208,10 +204,7 @@ namespace DataAccess
         Transaction transaction(_database);
         try
         {
-            CategoryDal dal(_database);
-            CategoryServiceDal serviceDal(_database);
-            CategoryAttrDal attrDal(_database);
-            dal.deleteData(forward<int>(id));
+            _dal.deleteData(forward<int>(id));
             transaction.commit();
             return OK;
         }

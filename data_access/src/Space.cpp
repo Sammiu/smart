@@ -1,5 +1,4 @@
 #include "daccess/Space.h"
-#include "dal/SpaceDal.h"
 
 namespace DataAccess
 {
@@ -28,8 +27,7 @@ namespace DataAccess
     {
         try
         {
-            SpaceDal dal(_database);
-            return dal.createTable();
+            return _dal.createTable();
         }
         catch (const std::exception &e)
         {
@@ -43,8 +41,7 @@ namespace DataAccess
         shared_ptr<Spaces> sces_ptr(new Spaces(), Deleter());
         try
         {
-            SpaceDal dal(_database);
-            dal.getData(*sces_ptr.get());
+            _dal.getData(*sces_ptr.get());
         }
         catch (const std::exception &e)
         {
@@ -57,8 +54,7 @@ namespace DataAccess
     {
         try
         {
-            SpaceDal dal(_database);
-            return dal.insertData(data);
+            return _dal.insertData(data);
         }
         catch (const std::exception &e)
         {
@@ -71,8 +67,7 @@ namespace DataAccess
     {
         try
         {
-            SpaceDal dal(_database);
-            return dal.updateData(data);
+            return _dal.updateData(data);
         }
         catch (const std::exception &e)
         {
@@ -85,8 +80,7 @@ namespace DataAccess
     {
         try
         {
-            SpaceDal dal(_database);
-            return dal.deleteData(std::forward<int>(id));
+            return _dal.deleteData(std::forward<int>(id));
         }
         catch (const std::exception &e)
         {

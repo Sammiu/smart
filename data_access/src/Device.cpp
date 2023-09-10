@@ -1,5 +1,4 @@
 #include "daccess/Device.h"
-#include "dal/DeviceDal.h"
 
 using namespace SQLite;
 
@@ -8,14 +7,29 @@ namespace DataAccess
 
     void Device::Deleter::operator()(Devices *des_ptr)
     {
+        if (des_ptr == nullptr)
+        {
+            return;
+        }
+
+        Devices::iterator it;
+        for (it = des_ptr->begin(); it != des_ptr->end(); ++it)
+        {
+            if (*it)
+            {
+                delete *it;
+                *it = nullptr;
+            }
+        }
+        delete des_ptr;
+        des_ptr = nullptr;
     }
 
     int Device::createTable()
     {
         try
         {
-            DeviceDal dal(_database);
-            dal.createTable();
+            _dal.createTable();
             return OK;
         }
         catch (const std::exception &e)
@@ -29,8 +43,7 @@ namespace DataAccess
     {
         try
         {
-            DeviceDal dal(_database);
-            return dal.getDeviceById(id);
+            return _dal.getDeviceById(id);
         }
         catch (const std::exception &e)
         {
@@ -44,8 +57,7 @@ namespace DataAccess
         shared_ptr<Devices> des_ptr(new Devices(), Deleter());
         try
         {
-            DeviceDal dal(_database);
-            dal.getData(*des_ptr.get());
+            _dal.getData(*des_ptr.get());
         }
         catch (const std::exception &e)
         {
@@ -58,8 +70,7 @@ namespace DataAccess
     {
         try
         {
-            DeviceDal dal(_database);
-            dal.insertData(data);
+            _dal.insertData(data);
             return OK;
         }
         catch (const std::exception &e)
@@ -73,8 +84,7 @@ namespace DataAccess
     {
         try
         {
-            DeviceDal dal(_database);
-            dal.updateData(data);
+            _dal.updateData(data);
             return OK;
         }
         catch (const std::exception &e)
@@ -88,8 +98,7 @@ namespace DataAccess
     {
         try
         {
-            DeviceDal dal(_database);
-            dal.deleteData(id);
+            _dal.deleteData(id);
             return OK;
         }
         catch (const std::exception &e)

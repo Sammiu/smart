@@ -1,6 +1,5 @@
 #include <iostream>
 #include "daccess/Knx.h"
-#include "dal/KnxDal.h"
 
 namespace DataAccess
 {
@@ -28,8 +27,7 @@ namespace DataAccess
     {
         try
         {
-            KnxDal dal(_database);
-            return dal.createTable();
+            return _dal.createTable();
         }
         catch (const std::exception &e)
         {
@@ -43,8 +41,7 @@ namespace DataAccess
         shared_ptr<Knxs> knxs_ptr(new Knxs(), Deleter());
         try
         {
-            KnxDal dal(_database);
-            dal.getData(deviceId, *knxs_ptr.get());
+            _dal.getData(deviceId, *knxs_ptr.get());
         }
         catch (const std::exception &e)
         {
@@ -57,8 +54,7 @@ namespace DataAccess
     {
         try
         {
-            KnxDal dal(_database);
-            return dal.insertData(data);
+            return _dal.insertData(data);
         }
         catch (const std::exception &e)
         {
@@ -71,8 +67,7 @@ namespace DataAccess
     {
         try
         {
-            KnxDal dal(_database);
-            return dal.updateData(data);
+            return _dal.updateData(data);
         }
         catch (const std::exception &e)
         {
@@ -85,8 +80,7 @@ namespace DataAccess
     {
         try
         {
-            KnxDal dal(_database);
-            return dal.deleteByDevice(deviceId);
+            return _dal.deleteByDevice(deviceId);
         }
         catch (const std::exception &e)
         {
@@ -99,8 +93,7 @@ namespace DataAccess
     {
         try
         {
-            KnxDal dal(_database);
-            return dal.deleteById(id);
+            return _dal.deleteById(id);
         }
         catch (const std::exception &e)
         {
