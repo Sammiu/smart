@@ -16,6 +16,7 @@ namespace DataAccess
         knx_ptr->createTime = query.getColumn(5).getString();
         return knx_ptr;
     }
+    
     int KnxDal::createTable()
     {
         std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
