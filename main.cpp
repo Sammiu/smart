@@ -1,9 +1,9 @@
 #include <iostream>
-#include <chrono>
-#include <memory>
-#include <unordered_map>
-#include <vector>
-#include "ThreadPool.h"
+
+#include "src/AppComponent.h"
+#include "src/controller/UserController.hpp"
+#include "oatpp-1.3.0/oatpp/oatpp/network/Server.hpp"
+
 #include "lib_sqlite/SQLiteCpp.h"
 #include "daccess/Space.h"
 #include "daccess/Category.h"
@@ -15,63 +15,45 @@
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
 
 using namespace std;
+using namespace SQLite;
 using namespace DataAccess;
 
-void sleep(const int &seconds)
+void run()
 {
-    // sleep for seconds
-    std::this_thread::sleep_for(std::chrono::seconds(seconds));
-}
+    /* Register Components in scope of run() method */
+    AppComponent components;
 
-void sleep_for_milliseconds(const int &milliseconds)
-{
-    // sleep for milliseconds
-    std::this_thread::sleep_for(std::chrono::milliseconds(milliseconds));
-}
+    /* Get router component */
+    OATPP_COMPONENT(std::shared_ptr<oatpp::web::server::HttpRouter>, router);
 
-int add(const int a, const int b)
-{
-    return a + b;
-}
+    /* Create MyController and add all of its endpoints to router */
+    router->addController(std::make_shared<UserController>());
 
-void sum(const int a, const int b)
-{
-    cout << "a=" << a << " b=" << b << " a+b=" << a + b << endl;
-}
+    /* Get connection handler component */
+    OATPP_COMPONENT(std::shared_ptr<oatpp::network::ConnectionHandler>, connectionHandler);
 
-void print(const int a)
-{
-    cout << "index " << a - 1 << " =" << a << endl;
-}
+    /* Get connection provider component */
+    OATPP_COMPONENT(std::shared_ptr<oatpp::network::ServerConnectionProvider>, connectionProvider);
 
-CategoryServiceModel createService(int &&id, int &&categoryId, string name, int &&permission)
-{
-    CategoryServiceModel cservice;
-    cservice.id = id;
-    cservice.categoryId = categoryId;
-    cservice.name = name;
-    cservice.permission = permission;
-    return cservice;
-}
+    /* Create server which takes provided TCP connections and passes them to HTTP connection handler */
+    oatpp::network::Server server(connectionProvider, connectionHandler);
 
-void createServices()
-{
-    vector<CategoryServiceModel> services;
-
-    for (int i = 0; i < 3; i++)
-    {
-        CategoryServiceModel cservice = createService(i + 1, 1, "哈哈", 1);
-        services.push_back(cservice);
-    }
+    /* Run server */
+    server.run();
 }
 
 int main()
 {
+    oatpp::base::Environment::init();
+
+    run();
+
+    oatpp::base::Environment::destroy();
     SQLite::DataBase database("test1.db");
     Category category(database);
     category.createTable();
 
-    std::unordered_map<int, CategoryAttrModel *> attr_map;
+    // std::unordered_map<int, CategoryAttrModel *> attr_map;
     // CategoryAttrModel *attr_ptr = attr_map[key];
 
     // CategoryModel model;

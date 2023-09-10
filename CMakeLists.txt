@@ -16,6 +16,8 @@ set(CMAKE_BUILD_TYPE Debug)
 add_subdirectory(sqlite_cpp)
 add_subdirectory(data_access)
 
+find_package(oatpp REQUIRED)
+
 include_directories(
     ${CMAKE_SOURCE_DIR}/include 
     ${CMAKE_SOURCE_DIR}/src/pool
@@ -25,10 +27,11 @@ include_directories(
 add_executable(${PROJECT_NAME} 
 src/pool/ThreadWorker.cpp
 src/pool/ThreadPool.cpp
+src/controller/UserController.cpp
 main.cpp
 ${BACKWARD_ENABLE}
 )
 
 add_backward(${PROJECT_NAME})
 
-target_link_libraries(${PROJECT_NAME} SQLiteCpp DataAccess)
+target_link_libraries(${PROJECT_NAME} oatpp::oatpp SQLiteCpp DataAccess)
