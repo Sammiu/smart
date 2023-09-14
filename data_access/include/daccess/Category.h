@@ -24,6 +24,7 @@ namespace DataAccess
             : _dal(CategoryDal(database)),
               _database(database){};
 
+
         struct Deleter
         {
             void operator()(Categorys *cs_ptr);
