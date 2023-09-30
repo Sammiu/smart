@@ -1,5 +1,4 @@
 cmake_minimum_required(VERSION 3.22)
-add_subdirectory(./backward-cpp)
 
 project(smart_home_service)
 
@@ -15,6 +14,9 @@ set(CMAKE_BUILD_TYPE Debug)
 
 add_subdirectory(sqlite_cpp)
 add_subdirectory(data_access)
+add_subdirectory(backward-cpp)
+add_subdirectory(libblepp)
+
 
 find_package(oatpp REQUIRED)
 
@@ -32,6 +34,4 @@ main.cpp
 ${BACKWARD_ENABLE}
 )
 
-add_backward(${PROJECT_NAME})
-
-target_link_libraries(${PROJECT_NAME} oatpp::oatpp SQLiteCpp DataAccess)
+target_link_libraries(${PROJECT_NAME} oatpp::oatpp SQLiteCpp DataAccess ble++)

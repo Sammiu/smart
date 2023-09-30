@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include "src/AppComponent.h"
+#include "src/Bluetooth.h"
 #include "src/controller/UserController.hpp"
 #include "oatpp-1.3.0/oatpp/oatpp/network/Server.hpp"
 
@@ -44,48 +45,70 @@ void run()
 
 int main()
 {
-    oatpp::base::Environment::init();
+    // oatpp::base::Environment::init();
+    // run();
+    // oatpp::base::Environment::destroy();
 
-    run();
+    bool is_scan = false;
+    if (is_scan)
+    {
+        Bluetooth::scan();
+        return 0;
+    }
 
-    oatpp::base::Environment::destroy();
-    SQLite::DataBase database("test1.db");
-    Category category(database);
-    category.createTable();
+    BLEPP::log_level = BLEPP::LogLevels::Debug;
+    string address = "44:28:a3:63:c3:1f";
+    // Bluetooth bluetoolth;
+    // bluetoolth.connec(address);
+    BLEGATTStateMachine gatt;
 
-    // std::unordered_map<int, CategoryAttrModel *> attr_map;
-    // CategoryAttrModel *attr_ptr = attr_map[key];
+    std::function<void()> found_services_and_characteristics_cb = [&gatt]()
+    {
+        for (auto &service : gatt.primary_services)
+            for (auto &characteristic : service.characteristics)
+                if (characteristic.uuid == UUID("2a00"))
+                {
+                    characteristic.cb_read = [&](const PDUReadResponse &r)
+                    {
+                        cout << "Hello, my name is: ";
+                        auto v = r.value();
+                        cout << string(v.first, v.second) << ". You killed my father. repare to die." << endl;
+                        gatt.close();
+                    };
 
-    // CategoryModel model;
-    // model.name = "音乐";
-    // model.protocol = 1;
-    // model.services = func2();
+                    characteristic.read_request();
+                    goto name_found;
+                }
 
-    // category.insertData(model);
+        cerr << "No device name found." << endl;
+        gatt.close();
+    name_found:;
+    };
 
-    // vector<shared_ptr<CategoryModel>> categorys = category.getData();
-    // CategoryServiceModel service = nullptr;
-    // CategoryServiceModel service = createService();
+    // This is the simplest way of using a bluetooth device. If you call this
+    // helper function, it will put everything in place to do a complete scan for
+    // services and characteristics when you connect. If you want to save a small amount
+    // of time on a connect and avoid the complete scan (you are allowed to cache this
+    // information in certain cases), then you can provide your own callbacks.
+    gatt.setup_standard_scan(found_services_and_characteristics_cb);
 
-    // createServices();
-    // auto services = createServices();
+    // I think this one is reasonably clear?
+    gatt.cb_disconnected = [](BLEGATTStateMachine::Disconnect d)
+    {
+        if (d.reason != BLEGATTStateMachine::Disconnect::ConnectionClosed)
+        {
+            cerr << "Disconnect for reason " << BLEGATTStateMachine::get_disconnect_string(d) << endl;
+            exit(1);
+        }
+        else
+            exit(0);
+    };
 
-    cout << "测试数据库完毕" << endl;
-
-    // shared_ptr<ThreadPool> pool_ptr = make_shared<ThreadPool>(2);
-    // pool_ptr->init();
-    // pool_ptr->commit(print, 1);
-    // pool_ptr->commit(print, 2);
-    // pool_ptr->commit(print, 3);
-
-    // pool_ptr->commit(sum, 10, 20);
-
-    // std::future<int> __future;
-    // pool_ptr->commit(__future, add, 1, 2);
-    // int result = __future.get();
-    // cout << "result = " + result << endl;
-    // cout << "执行完毕" << endl;
-    // pool_ptr->shutdown();
+    // This is how to use the blocking interface. It is very simple. You provide the main
+    // loop and just hammer on the state machine struct.
+    gatt.connect_blocking(address);
+    for (;;)
+        gatt.read_and_process_next();
 
     cout << "执行完毕" << endl;
     return 0;

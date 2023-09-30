@@ -6,6 +6,18 @@
     "tasks": [
         {
             "type": "shell",
+            "label": "root",
+            "command":"echo",
+            "args": [
+                "1",
+                "|",
+                "sudo",
+                "-S",
+                "-i"
+            ]
+        },
+        {
+            "type": "shell",
             "label": "cmake",
             "command": "cmake",
             "args": [
@@ -19,12 +31,14 @@
                 "isDefault": true
             },
             "command": "make",
-            "args": []
+            "args": [
+            ]
         },
         {
             "label": "Build",
             "dependsOrder": "sequence", // 按列出的顺序执行任务依赖项
             "dependsOn": [
+                "root",
                 "cmake",
                 "make"
             ]
