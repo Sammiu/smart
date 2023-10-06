@@ -38,7 +38,7 @@
             "label": "Build",
             "dependsOrder": "sequence", // 按列出的顺序执行任务依赖项
             "dependsOn": [
-                "root",
+                // "root",
                 "cmake",
                 "make"
             ]

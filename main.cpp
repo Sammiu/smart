@@ -1,7 +1,7 @@
 #include <iostream>
 
 #include "src/AppComponent.h"
-#include "src/Bluetooth.h"
+#include "src/BluetoothLE.h"
 #include "src/controller/UserController.hpp"
 #include "oatpp-1.3.0/oatpp/oatpp/network/Server.hpp"
 
@@ -52,63 +52,14 @@ int main()
     bool is_scan = false;
     if (is_scan)
     {
-        Bluetooth::scan();
+        BluetoothLE::scan();
         return 0;
     }
 
-    BLEPP::log_level = BLEPP::LogLevels::Debug;
-    string address = "44:28:a3:63:c3:1f";
-    // Bluetooth bluetoolth;
-    // bluetoolth.connec(address);
-    BLEGATTStateMachine gatt;
-
-    std::function<void()> found_services_and_characteristics_cb = [&gatt]()
-    {
-        for (auto &service : gatt.primary_services)
-            for (auto &characteristic : service.characteristics)
-                if (characteristic.uuid == UUID("2a00"))
-                {
-                    characteristic.cb_read = [&](const PDUReadResponse &r)
-                    {
-                        cout << "Hello, my name is: ";
-                        auto v = r.value();
-                        cout << string(v.first, v.second) << ". You killed my father. repare to die." << endl;
-                        gatt.close();
-                    };
-
-                    characteristic.read_request();
-                    goto name_found;
-                }
-
-        cerr << "No device name found." << endl;
-        gatt.close();
-    name_found:;
-    };
-
-    // This is the simplest way of using a bluetooth device. If you call this
-    // helper function, it will put everything in place to do a complete scan for
-    // services and characteristics when you connect. If you want to save a small amount
-    // of time on a connect and avoid the complete scan (you are allowed to cache this
-    // information in certain cases), then you can provide your own callbacks.
-    gatt.setup_standard_scan(found_services_and_characteristics_cb);
-
-    // I think this one is reasonably clear?
-    gatt.cb_disconnected = [](BLEGATTStateMachine::Disconnect d)
-    {
-        if (d.reason != BLEGATTStateMachine::Disconnect::ConnectionClosed)
-        {
-            cerr << "Disconnect for reason " << BLEGATTStateMachine::get_disconnect_string(d) << endl;
-            exit(1);
-        }
-        else
-            exit(0);
-    };
-
-    // This is how to use the blocking interface. It is very simple. You provide the main
-    // loop and just hammer on the state machine struct.
-    gatt.connect_blocking(address);
-    for (;;)
-        gatt.read_and_process_next();
+    BLEPP::log_level = BLEPP::LogLevels::Info;
+    string address = "d1:56:24:2f:a6:9d";
+    BluetoothLE ble;
+    ble.connec(address);
 
     cout << "执行完毕" << endl;
     return 0;

@@ -1,5 +1,3 @@
-#pragma once
-
 #include "UserDal.h"
 #include "lib_sqlite/Statement.h"
 
