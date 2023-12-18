@@ -8,13 +8,16 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-class ResponseDto : public oatpp::DTO
+template <class T = oatpp::Void>
+class ResponseDto : oatpp::DTO
 {
 public:
     DTO_INIT(ResponseDto, DTO);
 
-    DTO_FIELD(Int32, statusCode);
+    DTO_FIELD(Boolean, success) = true;
+    DTO_FIELD(Int32, statusCode) = 200;
     DTO_FIELD(String, messagge);
+    DTO_FIELD(T, data);
 };
 
 #include OATPP_CODEGEN_END(DTO)

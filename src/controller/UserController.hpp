@@ -4,7 +4,6 @@
 #define UserController_hpp
 
 #include <iostream>
-#include <fstream>
 #include <string>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -12,6 +11,7 @@
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/macro/component.hpp"
 #include "../dto/ResponseDto.hpp"
+#include "../dto/CategoryDto.hpp"
 
 using namespace std;
 #include OATPP_CODEGEN_BEGIN(ApiController)
@@ -37,26 +37,26 @@ private:
     }
 
 public:
-    ENDPOINT("GET", "/", root)
-    {
-        auto resDto = ResponseDto::createShared();
-        resDto->statusCode = 200;
-        resDto->messagge = "Hello world!";
-        return createDtoResponse(Status::CODE_200, resDto);
-    }
 
-    ENDPOINT("GET", "*", files, REQUEST(shared_ptr<IncomingRequest>, request))
-    {
-        auto filePath = request->getPathTail();
-        OATPP_ASSERT_HTTP(existFile(filePath), Status::CODE_404, "Not found file");
-        oatpp::String buffer = loadFile(filePath);
-        return createResponse(Status::CODE_200, buffer);
-    }
+    // ENDPOINT("GET", "/", root)
+    // {
+    //     auto resDto = ResponseDto::createShared();
+    //     resDto->statusCode = 200;
+    //     resDto->messagge = "Hello world!";
+    //     return createDtoResponse(Status::CODE_200, resDto);
+    // }
 
-    ENDPOINT("POST", "/user/login", userLigin)
-    {
-        
-    }
+    // ENDPOINT("GET", "*", files, REQUEST(shared_ptr<IncomingRequest>, request))
+    // {
+    //     auto filePath = request->getPathTail();
+    //     OATPP_ASSERT_HTTP(existFile(filePath), Status::CODE_404, "Not found file");
+    //     oatpp::String buffer = loadFile(filePath);
+    //     return createResponse(Status::CODE_200, buffer);
+    // }
+
+    // ENDPOINT("POST", "/user/login", userLigin)
+    // {
+    // }
 };
 
 #include OATPP_CODEGEN_END(ApiController)
