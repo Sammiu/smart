@@ -5,7 +5,8 @@
 
 namespace SQLite
 {
-    Transaction::Transaction(DataBase &database, TransactionBehavior behavoir) : _dataBase(database)
+    Transaction::Transaction(DataBase &database, TransactionBehavior behavoir)
+     : _dataBase(database),_commited(false)
     {
         const char *stmt;
         switch (behavoir)
@@ -26,7 +27,7 @@ namespace SQLite
         _dataBase.exec(stmt);
     }
 
-    Transaction::Transaction(DataBase &database) : _dataBase(database)
+    Transaction::Transaction(DataBase &database) : _dataBase(database),_commited(false)
     {
         _dataBase.exec("BEGIN TRANSACTION");
     }

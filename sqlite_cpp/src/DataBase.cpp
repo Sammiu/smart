@@ -49,7 +49,7 @@ namespace SQLite
 
     Column DataBase::execForGet(const char *query)
     {
-        Statement sttm(*this, query);
+        Statement sttm(this, query);
         (void)sttm.executeStep();
         return sttm.getColumn(0);
     }

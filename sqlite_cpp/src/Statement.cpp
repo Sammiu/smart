@@ -7,10 +7,12 @@
 
 namespace SQLite
 {
-    Statement::Statement(const DataBase &__database, const char *query)
+    Statement::Statement(DataBase *__database, const char *query)
         : _query(query),
-          _sqlite(__database.getHandle()),
-          _preparedStatement(prepareStatement())
+          _sqlite(__database->getHandle()),
+          _preparedStatement(prepareStatement()),
+          _hasRow(false),
+          _done(false)
     {
         _columnCount = sqlite3_column_count(_preparedStatement.get());
     }

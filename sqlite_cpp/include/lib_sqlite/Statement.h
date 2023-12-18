@@ -73,8 +73,8 @@ namespace SQLite
         sqlite3_stmt *getPreparedStatement() const;
 
     public:
-        Statement(const DataBase &database, const char *query);
-        Statement(const DataBase &database, std::string &query) : Statement(database, query.c_str())
+        Statement(DataBase *database, const char *query);
+        Statement(DataBase *database, std::string &query) : Statement(database, query.c_str())
         {
         }
 
