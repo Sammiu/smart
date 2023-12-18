@@ -28,8 +28,14 @@ public:
         bool hasCharacteristic = false;
         BLEGATTStateMachine *gatt = new BLEGATTStateMachine();
         this->_gatt_ptr.reset(gatt);
-        std::function<void(const PDUNotificationOrIndication &)> notify_cb = [&](const PDUNotificationOrIndication &n) {
-
+        std::function<void(const PDUNotificationOrIndication &)> notify_cb = [&](const PDUNotificationOrIndication &n)
+        {
+            const uint8_t *receive_data = n.data;
+            while (*receive_data)
+            {
+                cout << *receive_data << '\n';
+                ++receive_data;
+            }
         };
 
         std::function<void()> connected_callback = [&]()
@@ -53,17 +59,9 @@ public:
                     {
                         _charToUse = &characteristic;
                         characteristic.cb_notify_or_indicate = notify_cb;
-                        characteristic.set_notify_and_indicate(true, false);
+                        characteristic.set_notify_and_indicate(true, false, WriteType::Command);
                         hasCharacteristic = true;
                         cout << "characteristic is Transparent transmission of data" << endl;
-                    }
-                    else if (characteristic.uuid == UUID("ffe0"))
-                    {
-                        cout << "characteristic is service" << endl;
-                    }
-                    else if (characteristic.uuid == UUID("fff0"))
-                    {
-                        cout << "characteristic is search" << endl;
                     }
                 }
             }
@@ -80,11 +78,12 @@ public:
         }
     };
 
-    void write(const string &data)
+    template <typename T>
+    void write(const T &data)
     {
-        if (this->_isConnected == false)
+        if (this->_gatt_ptr->is_idle() == false)
         {
-            cerr << "bluetooth low energy device is not connected" << endl;
+            cerr << "bluetooth low energy device is not idle" << endl;
             return;
         }
         this->_charToUse->write_command(data);
