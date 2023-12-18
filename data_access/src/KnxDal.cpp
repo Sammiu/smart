@@ -1,5 +1,5 @@
 #include <string>
-#include "KnxDal.h"
+#include "dal/KnxDal.h"
 
 using namespace std;
 
@@ -27,13 +27,13 @@ namespace DataAccess
                    "[controlAddress] varcHAR(15),"
                    "[statusAddress] VARCHAR(15),"
                    "[createTime] DATETIME DEFAULT(datetime()));");
-        return _database.exec(sql);
+        return _database_ptr->exec(sql);
     }
 
     void KnxDal::getData(int &deviceId, vector<KnxModel *> &knxs_ptr)
     {
         string sql = "select * from " + _tableName + " where deviceId=:deviceId";
-        Statement query(_database, sql);
+        Statement query(getHandle(), sql);
         query.bind(":deviceId", deviceId);
         while (query.executeStep())
         {
@@ -47,7 +47,7 @@ namespace DataAccess
         string sql = "insert into " + _tableName;
         sql.append("(deviceId,macAddress,controlAddress,statusAddress)");
         sql.append("values(:deviceId,:macAddress,:controlAddress,:statusAddress)");
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":deviceId", data.deviceId);
         query.bind(":macAddress", data.macAddress);
         query.bind(":controlAddress", data.controlAddress);
@@ -60,7 +60,7 @@ namespace DataAccess
         string sql = "update " + _tableName;
         sql.append("set macAddress=:macAddress, controlAddress=:controlAddress, statusAddress=:statusAddress");
         sql.append(" where id=:id");
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", data.id);
         query.bind(":macAddress", data.macAddress);
         query.bind(":controlAddress", data.controlAddress);
@@ -71,7 +71,7 @@ namespace DataAccess
     int KnxDal::deleteByDevice(int &deviceId)
     {
         string sql = "delete from " + _tableName + " where deviceId=:deviceId";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":deviceId", deviceId);
         return query.exec();
     }
@@ -79,7 +79,7 @@ namespace DataAccess
     int KnxDal::deleteById(int &id)
     {
         string sql = "delete from " + _tableName + " where id=:id";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", id);
         return query.exec();
     }

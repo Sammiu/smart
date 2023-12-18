@@ -1,7 +1,6 @@
 #pragma once
 
 #include "BaseDal.h"
-#include "lib_sqlite/SQLiteCpp.h"
 #include "model/DeviceModel.h"
 
 using namespace std;
@@ -14,7 +13,7 @@ namespace DataAccess
         inline DeviceModel *dataToObject(SQLite::Statement &query);
 
     public:
-        explicit DeviceDal(SQLite::DataBase &database)
+        explicit DeviceDal(shared_ptr<DataBase> &database)
             : BaseDal<DeviceModel>("device", database) {}
 
         int createTable();

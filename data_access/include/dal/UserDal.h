@@ -2,7 +2,6 @@
 
 #include "BaseDal.h"
 #include "model/UserModel.h"
-#include "lib_sqlite/SQLiteCpp.h"
 
 using namespace SQLite;
 
@@ -11,7 +10,7 @@ namespace DataAccess
     class UserDal : public BaseDal<UserModel>
     {
     public:
-        explicit UserDal(DataBase &database)
+        explicit UserDal(shared_ptr<DataBase> &database)
             : BaseDal<UserModel>("space", database) {}
 
         int createTable();

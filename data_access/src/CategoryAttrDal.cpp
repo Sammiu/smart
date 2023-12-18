@@ -1,70 +1,73 @@
 #include <string>
-#include "CategoryAttrDal.h"
+#include "dal/CategoryAttrDal.h"
 #include "model/CategoryAttrModel.h"
 
 namespace DataAccess
 {
-    CategoryAttrModel *CategoryAttrDal::dataToObject(SQLite::Statement &query)
-    {
-        CategoryAttrModel *attr_ptr = new CategoryAttrModel();
-        attr_ptr->id = query.getColumn(1);
-        attr_ptr->name = query.getColumn(2).getString();
-        attr_ptr->serviceId = query.getColumn(3);
-        attr_ptr->value = query.getColumn(4);
-        attr_ptr->minimum = query.getColumn(5);
-        attr_ptr->maximum = query.getColumn(6);
-        return attr_ptr;
-    }
-
     int CategoryAttrDal::createTable()
     {
         std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
         sql.append("]("
                    "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                   "[name] VARCHAR(20) NOT NULL,"
+                   "[label] VARCHAR(50) NOT NULL,"
+                   "[name] VARCHAR(50) NOT NULL,"
                    "[serviceId] INTEGER CONSTRAINT [foreign_key] REFERENCES [category_services]([id]) ON DELETE CASCADE,"
                    "[value] INTEGER,"
                    "[minimum] INTEGER,"
                    "[maximum] INTEGER);");
-        return _database.exec(sql);
+        return _database_ptr->exec(sql);
     }
 
-    vector<CategoryAttrModel *> CategoryAttrDal::getData(int &serviceId)
+    vector<CategoryAttrModel> CategoryAttrDal::getData(const int &serviceId)
     {
-        vector<CategoryAttrModel *> attrs;
+        vector<CategoryAttrModel> attrs;
         std::string sql = "select * from " + _tableName + " where serviceId = :serviceId";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":serviceId", serviceId);
         while (query.executeStep())
         {
-            CategoryAttrModel *attr_ptr = dataToObject(query);
-            attrs.push_back(attr_ptr);
+            CategoryAttrModel attr;
+            attr.label = query.getColumn(1).getString();
+            attr.name = query.getColumn(2).getString();
+            attr.serviceId = query.getColumn(3);
+            attr.value = query.getColumn(4);
+            attr.minimum = query.getColumn(5);
+            attr.maximum = query.getColumn(6);
+            attrs.push_back(std::move(attr));
         }
 
         return attrs;
     }
 
-    CategoryAttrMap CategoryAttrDal::getCategoryAttrMap(int &serviceId)
+    CategoryAttrMap CategoryAttrDal::getMapByServiceId(const int &serviceId)
     {
         CategoryAttrMap attrMap;
         std::string sql = "select * from " + _tableName + " where serviceId = :serviceId";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":serviceId", serviceId);
         while (query.executeStep())
         {
-            CategoryAttrModel *attr_ptr = dataToObject(query);
-            attrMap.insert({attr_ptr->id, attr_ptr});
+            CategoryAttrModel attr;
+            attr.id = query.getColumn(0);
+            attr.label = query.getColumn(1).getString();
+            attr.name = query.getColumn(2).getString();
+            attr.serviceId = query.getColumn(3);
+            attr.value = query.getColumn(4);
+            attr.minimum = query.getColumn(5);
+            attr.maximum = query.getColumn(6);
+            attrMap.insert({attr.id, std::move(attr)});
         }
 
         return attrMap;
     }
 
-    int CategoryAttrDal::insertData(CategoryAttrModel &data)
+    int CategoryAttrDal::insertData(const CategoryAttrModel &data)
     {
         std::string sql = "INSERT INTO " + _tableName;
-        sql.append("(name,serviceId,value,minimum,maximum)");
-        sql.append(" VALUES(:name,:serviceId,:value,:minimum,:maximum)");
-        SQLite::Statement query(_database, sql);
+        sql.append("(label,name,serviceId,value,minimum,maximum)");
+        sql.append(" VALUES(:label,:name,:serviceId,:value,:minimum,:maximum)");
+        SQLite::Statement query(getHandle(), sql);
+        query.bind(":label", data.label);
         query.bind(":name", data.name);
         query.bind(":serviceId", data.serviceId);
         query.bind(":value", data.value);
@@ -73,11 +76,11 @@ namespace DataAccess
         return query.exec();
     }
 
-    int CategoryAttrDal::updateData(CategoryAttrModel &data)
+    int CategoryAttrDal::updateData(const CategoryAttrModel &data)
     {
         std::string sql = "UPDATE " + _tableName;
         sql.append(" set name=:name, serviceId=:serviceId, value=:value, minimum=:minimum, maximum=maximum where id=:id");
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":name", data.name);
         query.bind(":serviceId", data.serviceId);
         query.bind(":value", data.value);
@@ -87,11 +90,11 @@ namespace DataAccess
         return query.exec();
     }
 
-    int CategoryAttrDal::deleteData(int id)
+    int CategoryAttrDal::deleteData(const int &id)
     {
         std::string sql = "delete from " + _tableName;
         sql.append(" where id=:id");
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", id);
         return query.exec();
     }

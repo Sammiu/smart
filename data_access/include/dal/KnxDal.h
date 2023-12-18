@@ -2,7 +2,6 @@
 
 #include "BaseDal.h"
 #include "model/KnxModel.h"
-#include "lib_sqlite/SQLiteCpp.h"
 
 namespace DataAccess
 {
@@ -12,7 +11,7 @@ namespace DataAccess
         inline KnxModel *dataToObject(SQLite::Statement &query);
 
     public:
-        explicit KnxDal(SQLite::DataBase &database)
+        explicit KnxDal(shared_ptr<DataBase> &database)
             : BaseDal<KnxModel>("knx", database) {}
 
         int createTable();

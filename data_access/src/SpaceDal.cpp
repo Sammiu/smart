@@ -1,6 +1,6 @@
 #include <string>
 #include "model/SpaceModel.h"
-#include "SpaceDal.h"
+#include "dal/SpaceDal.h"
 
 using namespace std;
 
@@ -16,13 +16,13 @@ namespace DataAccess
                    "[description] VARCHAR(200),"
                    "[createDateTime] DATETIME DEFAULT (datetime()))");
 
-        return _database.exec(sql);
+        return _database_ptr->exec(sql);
     }
 
     void SpaceDal::getData(vector<SpaceModel *> &sces_ptr)
     {
         std::string sql = "select * from " + _tableName;
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         while (query.executeStep())
         {
             SpaceModel *space_ptr = new SpaceModel();
@@ -39,7 +39,7 @@ namespace DataAccess
     {
         std::string sql = "INSERT INTO " + _tableName + "(name, parentId, description)"
                                                         "VALUES(:name,:parentId,:description)";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":name", data.name);
         query.bind(":parentId", data.parentId);
         query.bind(":description", data.description);
@@ -49,7 +49,7 @@ namespace DataAccess
     int SpaceDal::updateData(SpaceModel &data)
     {
         std::string sql = "UPDATE " + _tableName + " set name=:name, parentId=:parentId, description=:description where id=:id";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":name", data.name);
         query.bind(":parentId", data.parentId);
         query.bind(":description", data.description);
@@ -60,7 +60,7 @@ namespace DataAccess
     int SpaceDal::deleteData(int &&id)
     {
         std::string sql = "delete from " + _tableName + " where id = :id";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", id);
         return query.exec();
     }

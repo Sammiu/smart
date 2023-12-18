@@ -1,4 +1,4 @@
-#include "DeviceDal.h"
+#include "dal/DeviceDal.h"
 
 namespace DataAccess
 {
@@ -32,13 +32,13 @@ namespace DataAccess
                    "[desc] VARCHAR(100),"
                    "[sort] INTEGER,"
                    "[createDateTime] DATETIME DEFAULT (datetime()));");
-        return _database.exec(sql);
+        return _database_ptr->exec(sql);
     }
 
     DeviceModel DeviceDal::getDeviceById(int &id)
     {
         string sql = "select * from " + _tableName + " where id=:id";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", id);
         while (query.executeStep())
         {
@@ -62,7 +62,7 @@ namespace DataAccess
     void DeviceDal::getData(vector<DeviceModel *> &des_ptr)
     {
         string sql = "select * from " + _tableName;
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         while (query.executeStep())
         {
             DeviceModel *dev_ptr = dataToObject(query);
@@ -76,7 +76,7 @@ namespace DataAccess
         sql.append("(categoryId,spaceId,name,mac,protocol,serialNumber,desc,sort)");
         sql.append("values(:categoryId,:spaceId,:name,:mac,:protocol,:serialNumber,:desc,:sort)");
         sql.append(" where id=:id");
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", data.id);
         query.bind(":categoryId", data.categoryId);
         query.bind(":spaceId", data.spaceId);
@@ -95,7 +95,7 @@ namespace DataAccess
         sql.append("set categoryId=:categoryId,spaceId=:spaceId,name=:name,mac=:mac,");
         sql.append("protocol=:protocol,serialNumber=:serialNumber,desc=:desc,sort=:sort ");
         sql.append("where id=:id");
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", data.id);
         query.bind(":categoryId", data.categoryId);
         query.bind(":spaceId", data.spaceId);
@@ -111,7 +111,7 @@ namespace DataAccess
     int DeviceDal::deleteData(int &id)
     {
         string sql = "delete from " + _tableName + " where id=:id";
-        SQLite::Statement query(_database, sql);
+        SQLite::Statement query(getHandle(), sql);
         query.bind(":id", id);
         return query.exec();
     }
