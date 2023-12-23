@@ -21,6 +21,7 @@ private:
 public:
     CategoryController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
         : oatpp::web::server::api::ApiController(objectMapper) {}
+        
     virtual ~CategoryController(){};
 
 public:

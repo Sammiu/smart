@@ -8,45 +8,60 @@ namespace DataAccess
 {
     int SpaceDal::createTable()
     {
-        std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
-        sql.append("]("
-                   "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                   "[name] VARCHAR(80),"
-                   "[parentId] INTEGER,"
-                   "[description] VARCHAR(200),"
-                   "[createDateTime] DATETIME DEFAULT (datetime()))");
+        try
+        {
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            sql.append("]("
+                       "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[parentId] INTEGER,"
+                       "[level] INTEGER,"
+                       "[name] VARCHAR(80),"
+                       "[description] VARCHAR(200),"
+                       "[createDateTime] DATETIME DEFAULT (datetime()))");
 
-        return _database_ptr->exec(sql);
+            _database_ptr->exec(sql);
+            return OK;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return NOT_OK;
     }
 
-    void SpaceDal::getData(vector<SpaceModel *> &sces_ptr)
+    vector<SpaceModel> SpaceDal::getData()
     {
+        vector<SpaceModel> spaces;
         std::string sql = "select * from " + _tableName;
         SQLite::Statement query(getHandle(), sql);
         while (query.executeStep())
         {
-            SpaceModel *space_ptr = new SpaceModel();
-            space_ptr->id = query.getColumn(0);
-            space_ptr->name = query.getColumn(1).getString();
-            space_ptr->parentId = query.getColumn(2);
-            space_ptr->description = query.getColumn(3).getString();
-            space_ptr->createDateTime = query.getColumn(4).getString();
-            sces_ptr.push_back(space_ptr);
+            SpaceModel space;
+            space.id = query.getColumn(0);
+            space.parentId = query.getColumn(1);
+            space.level = query.getColumn(2);
+            space.name = query.getColumn(3).getString();
+            space.description = query.getColumn(4).getString();
+            space.createDateTime = query.getColumn(5).getString();
+            spaces.push_back(std::move(space));
         }
+
+        return spaces;
     }
 
-    int SpaceDal::insertData(SpaceModel &data)
+    bool SpaceDal::insertData(const SpaceModel &data)
     {
-        std::string sql = "INSERT INTO " + _tableName + "(name, parentId, description)"
-                                                        "VALUES(:name,:parentId,:description)";
+        std::string sql = "INSERT INTO " + _tableName + "(name,parentId,level,description)"
+                                                        "VALUES(:name,:parentId,:level,:description)";
         SQLite::Statement query(getHandle(), sql);
         query.bind(":name", data.name);
         query.bind(":parentId", data.parentId);
+        query.bind(":lavel", data.level);
         query.bind(":description", data.description);
         return query.exec();
     }
 
-    int SpaceDal::updateData(SpaceModel &data)
+    bool SpaceDal::updateData(const SpaceModel &data)
     {
         std::string sql = "UPDATE " + _tableName + " set name=:name, parentId=:parentId, description=:description where id=:id";
         SQLite::Statement query(getHandle(), sql);
@@ -57,7 +72,7 @@ namespace DataAccess
         return query.exec();
     }
 
-    int SpaceDal::deleteData(int &&id)
+    bool SpaceDal::deleteData(const int &id)
     {
         std::string sql = "delete from " + _tableName + " where id = :id";
         SQLite::Statement query(getHandle(), sql);
