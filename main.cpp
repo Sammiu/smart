@@ -44,7 +44,7 @@ void run()
     /* Create server which takes provided TCP connections and passes them to HTTP connection handler */
     oatpp::network::Server server(connectionProvider, connectionHandler);
 
-    OATPP_LOGI("MyApp", "Server running on port %s", connectionProvider->getProperty("port").getData());
+    // OATPP_LOGI("MyApp", "Server running on port %s", connectionProvider->getProperty("port").getData());
     /* Run server */
     server.run();
 }

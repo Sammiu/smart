@@ -38,7 +38,6 @@ src/pool/ThreadWorker.cpp
 src/pool/ThreadPool.cpp
 src/service/SpaceService.cpp
 src/service/CategoryService.cpp
-
 main.cpp
 ${BACKWARD_ENABLE}
 )
