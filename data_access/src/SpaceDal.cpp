@@ -14,7 +14,6 @@ namespace DataAccess
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                        "[parentId] INTEGER,"
-                       "[level] INTEGER,"
                        "[name] VARCHAR(80),"
                        "[description] VARCHAR(200),"
                        "[createDateTime] DATETIME DEFAULT (datetime()))");
@@ -39,7 +38,6 @@ namespace DataAccess
             SpaceModel space;
             space.id = query.getColumn(0);
             space.parentId = query.getColumn(1);
-            space.level = query.getColumn(2);
             space.name = query.getColumn(3).getString();
             space.description = query.getColumn(4).getString();
             space.createDateTime = query.getColumn(5).getString();
@@ -60,7 +58,6 @@ namespace DataAccess
             {
                 space.id = query.getColumn(0);
                 space.parentId = query.getColumn(1);
-                space.level = query.getColumn(2);
                 space.name = query.getColumn(3).getString();
                 space.description = query.getColumn(4).getString();
                 space.createDateTime = query.getColumn(5).getString();
@@ -82,7 +79,6 @@ namespace DataAccess
             Statement query(getHandle(), sql);
             query.bind(":name", data.name);
             query.bind(":parentId", data.parentId);
-            query.bind(":lavel", data.level);
             query.bind(":description", data.description);
             query.exec();
             return true;
@@ -98,14 +94,14 @@ namespace DataAccess
     {
         try
         {
-            string sql = "UPDATE " + _tableName + " set name=:name, parentId=:parentId, description=:description where id=:id";
+            string sql = "UPDATE " + _tableName + " set name=:name, parentId=:parentId,level=:level, description=:description where id=:id";
             Statement query(getHandle(), sql);
             query.bind(":name", data.name);
             query.bind(":parentId", data.parentId);
             query.bind(":description", data.description);
             query.bind(":id", data.id);
             query.exec();
-            return false;
+            return true;
         }
         catch (const std::exception &e)
         {

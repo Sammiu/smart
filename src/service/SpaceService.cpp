@@ -3,12 +3,13 @@
 SpaceModel SpaceService::dtoToModel(const Object<SpaceDto> &dto)
 {
     SpaceModel spaceM;
-    spaceM.id = dto->id;
-    spaceM.parentId = dto->parentId;
-    spaceM.level = dto->level;
+    if (dto->id)
+        spaceM.id = dto->id;
+    if (dto->parentId)
+        spaceM.parentId = dto->parentId;
     spaceM.name = dto->name;
-    spaceM.description = dto->description;
-    spaceM.createDateTime = dto->createDateTime;
+    if (dto->description)
+        spaceM.description = dto->description;
     return spaceM;
 }
 
@@ -17,7 +18,6 @@ Object<SpaceDto> SpaceService::modelToDto(const SpaceModel &model)
     Object<SpaceDto> dto = Object<SpaceDto>::createShared();
     dto->id = model.id;
     dto->parentId = model.parentId;
-    dto->level = model.level;
     dto->name = model.name;
     dto->description = model.description;
     dto->createDateTime = model.createDateTime;
@@ -29,10 +29,14 @@ Object<ResponseDto<Vector<Object<SpaceDto>>>> SpaceService::getSpaces()
 {
     auto resDto = ResponseDto<Vector<Object<SpaceDto>>>::createShared();
     auto spaces = _dal.getData();
-    for (auto &space : spaces)
+    if (spaces.size() > 0)
     {
-        auto dto = modelToDto(space);
-        resDto->data->push_back(dto);
+        resDto->data = Vector<Object<SpaceDto>>::createShared();
+        for (auto space : spaces)
+        {
+            auto dto = modelToDto(space);
+            resDto->data->push_back(std::move(dto));
+        }
     }
     return resDto;
 }
@@ -52,6 +56,8 @@ Object<ResponseDto<Object<SpaceDto>>> SpaceService::getSpaceById(const int &spac
 Object<ResponseDto<Boolean>> SpaceService::createSpace(const Object<SpaceDto> &cdto)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
+    auto data = dtoToModel(cdto);
+    resDto->success = _dal.insertData(data);
     resDto->data = resDto->success;
     return resDto;
 }
@@ -59,6 +65,8 @@ Object<ResponseDto<Boolean>> SpaceService::createSpace(const Object<SpaceDto> &c
 Object<ResponseDto<Boolean>> SpaceService::updateSpace(const Object<SpaceDto> &cdto)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
+    auto data = dtoToModel(cdto);
+    resDto->success = _dal.updateData(data);
     resDto->data = resDto->success;
     return resDto;
 }
@@ -66,6 +74,7 @@ Object<ResponseDto<Boolean>> SpaceService::updateSpace(const Object<SpaceDto> &c
 Object<ResponseDto<Boolean>> SpaceService::deleteSpace(const int &spaceId)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
+    resDto->success = _dal.deleteData(spaceId);
     resDto->data = resDto->success;
     return resDto;
 }

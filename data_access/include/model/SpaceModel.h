@@ -9,9 +9,11 @@ namespace DataAccess
 {
     struct SpaceModel
     {
+    public:
+        SpaceModel() : id(0), parentId(0) {}
+
         int id;
         int parentId;
-        int level;
         string name;
         string description;
         string createDateTime;

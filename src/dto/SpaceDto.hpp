@@ -15,7 +15,6 @@ public:
 
     DTO_FIELD(Int32, id);
     DTO_FIELD(Int32, parentId);
-    DTO_FIELD(Int32, level);
     DTO_FIELD(String, name);
     DTO_FIELD(String, description);
     DTO_FIELD(String, createDateTime);
