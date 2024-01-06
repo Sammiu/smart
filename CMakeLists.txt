@@ -19,6 +19,7 @@ add_subdirectory(sqlite_cpp)
 add_subdirectory(data_access)
 add_subdirectory(backward-cpp)
 add_subdirectory(libblepp)
+add_subdirectory(utils)
 
 
 find_package(oatpp REQUIRED)
@@ -38,8 +39,9 @@ src/pool/ThreadWorker.cpp
 src/pool/ThreadPool.cpp
 src/service/SpaceService.cpp
 src/service/CategoryService.cpp
+src/service/DeviceService.cpp
 main.cpp
 ${BACKWARD_ENABLE}
 )
 
-target_link_libraries(${PROJECT_NAME} oatpp::oatpp SQLiteCpp DataAccess ble++ ${PAHO_MQTT_C_LIBRARIES} ${PAHO_MQTT_CPP_LIBRARIES})
+target_link_libraries(${PROJECT_NAME} oatpp::oatpp SQLiteCpp DataAccess ble++ utils ${PAHO_MQTT_C_LIBRARIES} ${PAHO_MQTT_CPP_LIBRARIES})
