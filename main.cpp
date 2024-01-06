@@ -4,6 +4,7 @@
 #include "src/BluetoothLE.h"
 #include "src/controller/UserController.hpp"
 #include "src/controller/CategoryController.hpp"
+#include "src/controller/DeviceController.hpp"
 #include "src/controller/SpaceController.hpp"
 #include "oatpp-1.3.0/oatpp/oatpp/network/Server.hpp"
 
@@ -33,6 +34,7 @@ void run()
     /* Create MyController and add all of its endpoints to router */
     router->addController(std::make_shared<UserController>());
     router->addController(std::make_shared<CategoryController>());
+    router->addController(std::make_shared<DeviceController>());
     router->addController(std::make_shared<SpaceController>());
 
     /* Get connection handler component */
@@ -93,7 +95,7 @@ void connect()
     client.disconnect()->wait();
 }
 
-main()
+int main()
 {
     DataAccess::Environment::initDataTable();
 

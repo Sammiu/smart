@@ -2,117 +2,171 @@
 
 namespace DataAccess
 {
-    inline DeviceModel *DeviceDal::dataToObject(SQLite::Statement &query)
+    inline DeviceModel DeviceDal::dataToObject(SQLite::Statement &query)
     {
-        DeviceModel *dev_ptr = new DeviceModel();
-        dev_ptr->id = query.getColumn(0);
-        dev_ptr->categoryId = query.getColumn(1);
-        dev_ptr->spaceId = query.getColumn(2);
-        dev_ptr->name = query.getColumn(3).getString();
-        dev_ptr->mac = query.getColumn(4).getString();
-        dev_ptr->protocol = query.getColumn(5);
-        dev_ptr->serialNumber = query.getColumn(6);
-        dev_ptr->desc = query.getColumn(7).getString();
-        dev_ptr->sort = query.getColumn(8);
-        dev_ptr->createDateTime = query.getColumn(9).getString();
-        return dev_ptr;
+        DeviceModel data;
+        data.id = query.getColumn(0);
+        data.categoryId = query.getColumn(1);
+        data.spaceId = query.getColumn(3);
+        data.name = query.getColumn(4).getString();
+        data.mac = query.getColumn(5).getString();
+        data.protocol = query.getColumn(6);
+        data.serialNumber = query.getColumn(7).getString();
+        data.description = query.getColumn(8).getString();
+        data.sort = query.getColumn(9);
+        data.createDateTime = query.getColumn(10).getString();
+        data.sName = query.getColumn(11).getString();
+        data.cName = query.getColumn(12).getString();
+        return data;
     }
 
     int DeviceDal::createTable()
     {
-        std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
-        sql.append("]("
-                   "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                   "[categoryId] INTEGER,"
-                   "[spaceId] INTEGER,"
-                   "[name] VARCHAR(50) NOT NULL,"
-                   "[mac] varcHAR(50),"
-                   "[protocol] INTEGER,"
-                   "[serialNumber] INTEGER,"
-                   "[desc] VARCHAR(100),"
-                   "[sort] INTEGER,"
-                   "[createDateTime] DATETIME DEFAULT (datetime()));");
-        return _database_ptr->exec(sql);
-    }
-
-    DeviceModel DeviceDal::getDeviceById(int &id)
-    {
-        string sql = "select * from " + _tableName + " where id=:id";
-        SQLite::Statement query(getHandle(), sql);
-        query.bind(":id", id);
-        while (query.executeStep())
+        try
         {
-            DeviceModel item;
-            item.id = query.getColumn(0);
-            item.categoryId = query.getColumn(1);
-            item.spaceId = query.getColumn(2);
-            item.name = query.getColumn(3).getString();
-            item.mac = query.getColumn(4).getString();
-            item.protocol = query.getColumn(5);
-            item.serialNumber = query.getColumn(6);
-            item.desc = query.getColumn(7).getString();
-            item.sort = query.getColumn(8);
-            item.createDateTime = query.getColumn(9).getString();
-            return item;
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            sql.append("]("
+                       "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[categoryId] INTEGER,"
+                       "[spaceId] INTEGER,"
+                       "[remoteId] VARCHAR(50) NULL,"
+                       "[name] VARCHAR(50) NOT NULL,"
+                       "[mac] varcHAR(50),"
+                       "[protocol] INTEGER,"
+                       "[serialNumber] INTEGER,"
+                       "[description] VARCHAR(100),"
+                       "[sort] INTEGER,"
+                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+            return _database_ptr->exec(sql);
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
         }
 
+        return NOT_OK;
+    }
+
+    bool DeviceDal::getDeviceById(const uint32_t &id, DeviceModel &data)
+    {
+        try
+        {
+            string sql = "select * from " + _tableName + " where id=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", id);
+            while (query.executeStep())
+            {
+                data.id = query.getColumn(0);
+                data.categoryId = query.getColumn(1);
+                data.spaceId = query.getColumn(3);
+                data.name = query.getColumn(4).getString();
+                data.mac = query.getColumn(5).getString();
+                data.protocol = query.getColumn(6);
+                data.serialNumber = query.getColumn(7).getString();
+                data.description = query.getColumn(8).getString();
+                data.sort = query.getColumn(9);
+                data.createDateTime = query.getColumn(10).getString();
+                return true;
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
         throw std::runtime_error("there was exception, not found device data");
     }
 
-    void DeviceDal::getData(vector<DeviceModel *> &des_ptr)
+    vector<DeviceModel> DeviceDal::getData()
     {
-        string sql = "select * from " + _tableName;
-        SQLite::Statement query(getHandle(), sql);
-        while (query.executeStep())
+        vector<DeviceModel> devs;
+        try
         {
-            DeviceModel *dev_ptr = dataToObject(query);
-            des_ptr.push_back(dev_ptr);
+            string sql = "select " + _tableName + ".*, space.name as sName, category.name as cName  from " + _tableName;
+            sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id");
+            sql.append(" LEFT JOIN category ON " + _tableName + ".categoryId = category.id");
+            SQLite::Statement query(getHandle(), sql);
+            while (query.executeStep())
+            {
+                DeviceModel data = dataToObject(query);
+                devs.push_back(std::move(data));
+            }
         }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return devs;
     }
 
-    int DeviceDal::insertData(DeviceModel &data)
+    bool DeviceDal::insertData(const DeviceModel &data)
     {
-        string sql = "insert into " + _tableName;
-        sql.append("(categoryId,spaceId,name,mac,protocol,serialNumber,desc,sort)");
-        sql.append("values(:categoryId,:spaceId,:name,:mac,:protocol,:serialNumber,:desc,:sort)");
-        sql.append(" where id=:id");
-        SQLite::Statement query(getHandle(), sql);
-        query.bind(":id", data.id);
-        query.bind(":categoryId", data.categoryId);
-        query.bind(":spaceId", data.spaceId);
-        query.bind(":name", data.name);
-        query.bind(":mac", data.mac);
-        query.bind(":protocol", data.protocol);
-        query.bind(":serialNumber", data.serialNumber);
-        query.bind(":desc", data.desc);
-        query.bind(":sort", data.sort);
-        return query.exec();
+        try
+        {
+            string sql = "insert into " + _tableName;
+            sql.append("(categoryId,spaceId,remoteId,name,mac,protocol,serialNumber,description,sort)");
+            sql.append("values(:categoryId,:remoteId,:spaceId,:name,:mac,:protocol,:serialNumber,:description,:sort)");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":categoryId", data.categoryId);
+            query.bind(":spaceId", data.spaceId);
+            query.bind(":remoteId", data.remoteId);
+            query.bind(":name", data.name);
+            query.bind(":mac", data.mac);
+            query.bind(":protocol", data.protocol);
+            query.bind(":serialNumber", data.serialNumber);
+            query.bind(":description", data.description);
+            query.bind(":sort", data.sort);
+            query.exec();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
     }
 
-    int DeviceDal::updateData(DeviceModel &data)
+    bool DeviceDal::updateData(const DeviceModel &data)
     {
-        string sql = "update " + _tableName;
-        sql.append("set categoryId=:categoryId,spaceId=:spaceId,name=:name,mac=:mac,");
-        sql.append("protocol=:protocol,serialNumber=:serialNumber,desc=:desc,sort=:sort ");
-        sql.append("where id=:id");
-        SQLite::Statement query(getHandle(), sql);
-        query.bind(":id", data.id);
-        query.bind(":categoryId", data.categoryId);
-        query.bind(":spaceId", data.spaceId);
-        query.bind(":name", data.name);
-        query.bind(":mac", data.mac);
-        query.bind(":protocol", data.protocol);
-        query.bind(":serialNumber", data.serialNumber);
-        query.bind(":desc", data.desc);
-        query.bind(":sort", data.sort);
-        return query.exec();
+        try
+        {
+            string sql = "update " + _tableName;
+            sql.append("set categoryId=:categoryId,spaceId=:spaceId,remoteId=:remoteId,name=:name,mac=:mac,");
+            sql.append("protocol=:protocol,serialNumber=:serialNumber,description=:description,sort=:sort ");
+            sql.append("where id=:id");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", data.id);
+            query.bind(":categoryId", data.categoryId);
+            query.bind(":spaceId", data.spaceId);
+            query.bind(":remoteId", data.remoteId);
+            query.bind(":name", data.name);
+            query.bind(":mac", data.mac);
+            query.bind(":protocol", data.protocol);
+            query.bind(":serialNumber", data.serialNumber);
+            query.bind(":description", data.description);
+            query.bind(":sort", data.sort);
+            return query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
     }
 
-    int DeviceDal::deleteData(int &id)
+    bool DeviceDal::deleteData(const uint32_t &id)
     {
-        string sql = "delete from " + _tableName + " where id=:id";
-        SQLite::Statement query(getHandle(), sql);
-        query.bind(":id", id);
-        return query.exec();
+        try
+        {
+            string sql = "delete from " + _tableName + " where id=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", id);
+            return query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
     }
 }

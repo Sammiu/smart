@@ -1,0 +1,28 @@
+#pragma once
+
+#ifndef CONSTANTS_HPP
+#define CONSTANTS_HPP
+
+#include <unordered_map>
+#include <string>
+
+using namespace std;
+
+namespace Utils
+{
+
+    extern const int PROTOCOL_IR;
+    extern const int PROTOCOL_RF;
+    extern const int PROTOCOL_UNKNOWN;
+
+    extern const int DEVICE_AIR_CONDITIONER;
+    extern const int DEVICE_TELEVISION;
+    extern const int DEVICE_SWITCH;
+    extern const int DEVICE_SET_TOP_BOX;
+    extern const int DEVICE_UNKNOWN;
+
+    extern const unordered_map<int, string> mapOfProtocolName;
+    extern const unordered_map<int, string> mapOfDeviceTypeName;
+}
+
+#endif
