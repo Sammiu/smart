@@ -67,6 +67,13 @@ namespace SQLite
         check(ret);
     }
 
+        void Statement::bind(const int index, const uint32_t value)
+    {
+        const int ret = sqlite3_bind_int64(getPreparedStatement(), index, value);
+        check(ret);
+    }
+
+
     void Statement::bind(const int index, const double value)
     {
         const int ret = sqlite3_bind_double(getPreparedStatement(), index, value);
