@@ -13,6 +13,7 @@ namespace DataAccess
     {
         int id;
         string name;
+        int type;
         string description;
         vector<CategoryServiceModel> services;
         string createDateTime;

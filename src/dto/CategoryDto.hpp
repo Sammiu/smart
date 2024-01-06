@@ -15,6 +15,7 @@ public:
     DTO_INIT(CategoryDto, DTO);
 
     DTO_FIELD(Int32, id);
+    DTO_FIELD(Int32, type);
     DTO_FIELD(String, name);
     DTO_FIELD(String, description);
     DTO_FIELD(List<Object<CategoryServiceDto>>, services);

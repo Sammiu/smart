@@ -4,6 +4,7 @@ CategoryModel CategoryService::dtoToModel(const Object<CategoryDto> &dto)
 {
     CategoryModel crgModel;
     crgModel.name = dto->name;
+    crgModel.type = dto->type;
     if (dto->description)
     {
         crgModel.description = dto->description;
@@ -54,6 +55,7 @@ Object<ResponseDto<Vector<Object<CategoryDto>>>> CategoryService::getCategorys()
         auto cDto = CategoryDto::createShared();
         cDto->id = ct.id;
         cDto->name = ct.name;
+        cDto->type = ct.type;
         cDto->description = ct.description;
         cDto->createDateTime = ct.createDateTime;
 
@@ -72,6 +74,7 @@ Object<ResponseDto<Object<CategoryDto>>> CategoryService::getCategoryById(const 
     {
         auto ctg_ptr = Object<CategoryDto>::createShared();
         ctg_ptr->id = category.id;
+        ctg_ptr->type = category.type;
         ctg_ptr->name = category.name;
         ctg_ptr->description = category.description;
         if (category.services.size() > 0)

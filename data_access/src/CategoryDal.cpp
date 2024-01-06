@@ -14,6 +14,7 @@ namespace DataAccess
             string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[type] INTEGER,"
                        "[name] varchAR(50),"
                        "[description] VARCHAR(200),"
                        "[createDateTime] DATETIME DEFAULT (datetime()));");
@@ -38,9 +39,10 @@ namespace DataAccess
             {
                 CategoryModel category;
                 category.id = query.getColumn(0);
-                category.name = query.getColumn(1).getString();
-                category.description = query.getColumn(2).getString();
-                category.createDateTime = query.getColumn(3).getString();
+                category.type = query.getColumn(1);
+                category.name = query.getColumn(2).getString();
+                category.description = query.getColumn(3).getString();
+                category.createDateTime = query.getColumn(4).getString();
                 cs.push_back(std::move(category));
             }
         }
@@ -64,8 +66,9 @@ namespace DataAccess
             if (query.executeStep())
             {
                 category.id = query.getColumn(0);
-                category.name = query.getColumn(1).getString();
-                category.description = query.getColumn(2).getString();
+                category.type = query.getColumn(1);
+                category.name = query.getColumn(2).getString();
+                category.description = query.getColumn(3).getString();
 
                 CategoryServiceDal sevDal(_database_ptr);
 
@@ -99,9 +102,10 @@ namespace DataAccess
 
         try
         {
-            string sql = "INSERT INTO " + _tableName + "(name,description) VALUES(:name,:description)";
+            string sql = "INSERT INTO " + _tableName + "(name,type,description) VALUES(:name,:type,:description)";
             Statement query(getHandle(), sql);
             query.bind(":name", data.name);
+            query.bind(":type", data.type);
             query.bind(":description", data.description);
 
             int categoryId = query.execTheReturnRowId();
@@ -183,9 +187,10 @@ namespace DataAccess
 
     void CategoryDal::updateCategory(const CategoryModel &data)
     {
-        std::string sql = "UPDATE " + _tableName + " set name=:name, description=:description where id=:id";
+        std::string sql = "UPDATE " + _tableName + " set name=:name, type=:type, description=:description where id=:id";
         SQLite::Statement query(getHandle(), sql);
         query.bind(":name", data.name);
+        query.bind(":type", data.type);
         query.bind(":description", data.description);
         query.bind(":id", data.id);
         query.exec();
