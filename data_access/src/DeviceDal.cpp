@@ -1,6 +1,6 @@
-#include "dal/DeviceDal.h"
+#include "dal/DeviceDal.hpp"
 
-namespace DataAccess
+namespace dataAccess
 {
     inline DeviceModel DeviceDal::dataToObject(SQLite::Statement &query)
     {

@@ -1,27 +1,24 @@
 #include <iostream>
 
-#include "src/AppComponent.h"
-#include "src/BluetoothLE.h"
-#include "src/controller/UserController.hpp"
-#include "src/controller/CategoryController.hpp"
-#include "src/controller/DeviceController.hpp"
-#include "src/controller/SpaceController.hpp"
-#include "oatpp-1.3.0/oatpp/oatpp/network/Server.hpp"
+#include "AppComponent.h"
+#include "UserController.hpp"
+#include "CategoryController.hpp"
+#include "DeviceController.hpp"
+#include "FeatDefController.hpp"
+#include "InfraredController.hpp"
+#include "ProductController.hpp"
+#include "SpaceController.hpp"
+#include <oatpp/network/Server.hpp>
 
 #include "lib_sqlite/SQLiteCpp.h"
-#include "model/CategoryAttrModel.h"
-#include "model/CategoryModel.h"
-#include "model/CategoryServiceModel.h"
-#include "model/SpaceModel.h"
-#include "dal/Environment.h"
-
+#include "dal/Environment.hpp"
 #include "mqtt/async_client.h"
 
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
 
 using namespace std;
 using namespace SQLite;
-using namespace DataAccess;
+using namespace dataAccess;
 
 void run()
 {
@@ -35,6 +32,9 @@ void run()
     router->addController(std::make_shared<UserController>());
     router->addController(std::make_shared<CategoryController>());
     router->addController(std::make_shared<DeviceController>());
+    router->addController(std::make_shared<FeatDefController>());
+    router->addController(std::make_shared<InfraredController>());
+    router->addController(std::make_shared<ProductController>());
     router->addController(std::make_shared<SpaceController>());
 
     /* Get connection handler component */
@@ -95,29 +95,24 @@ void connect()
     client.disconnect()->wait();
 }
 
+void data_callback(std::vector<unsigned char> &data)
+{
+    std::cout << "data_callback thread ID: " << std::this_thread::get_id() << std::endl;
+    std::cout << "receive data length " << data.size() << std::endl;
+    std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned>(std::cout, " "));
+    std::cout << std::endl;
+}
+
 int main()
 {
-    DataAccess::Environment::initDataTable();
+    cout << "process starting..." << endl;
+
+    dataAccess::Environment::initDataTable();
 
     oatpp::base::Environment::init();
     run();
     oatpp::base::Environment::destroy();
 
-    // bool is_scan = false;
-    // if (is_scan)
-    // {
-    //     BluetoothLE::scan();
-    //     return 0;
-    // }
-
-    // BLEPP::log_level = BLEPP::LogLevels::Info;
-    // string address = "d1:56:24:2f:a6:9d";
-    // uint8_t data[4] = {0x11, 0x11, 0x33, 0x44};
-    // BluetoothLE ble;
-    // ble.connec(address);
-    // ble.write(data);
-
-    cout
-        << "执行完毕" << endl;
+    cout << "执行完毕" << endl;
     return 0;
 }

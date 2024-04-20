@@ -1,6 +1,6 @@
 #include "SpaceService.hpp"
 
-SpaceModel SpaceService::dtoToModel(const Object<SpaceDto> &dto)
+SpaceModel SpaceService::dtoToModel(const oatpp::Object<SpaceDto> &dto)
 {
     SpaceModel spaceM;
     if (dto->id)
@@ -13,9 +13,9 @@ SpaceModel SpaceService::dtoToModel(const Object<SpaceDto> &dto)
     return spaceM;
 }
 
-Object<SpaceDto> SpaceService::modelToDto(const SpaceModel &model)
+oatpp::Object<SpaceDto> SpaceService::modelToDto(const SpaceModel &model)
 {
-    Object<SpaceDto> dto = Object<SpaceDto>::createShared();
+    auto dto = Object<SpaceDto>::createShared();
     dto->id = model.id;
     dto->parentId = model.parentId;
     dto->name = model.name;
@@ -25,13 +25,13 @@ Object<SpaceDto> SpaceService::modelToDto(const SpaceModel &model)
     return dto;
 }
 
-Object<ResponseDto<Vector<Object<SpaceDto>>>> SpaceService::getSpaces()
+oatpp::Object<ResponseDto<Vector<oatpp::Object<SpaceDto>>>> SpaceService::getSpaces()
 {
-    auto resDto = ResponseDto<Vector<Object<SpaceDto>>>::createShared();
+    auto resDto = ResponseDto<Vector<oatpp::Object<SpaceDto>>>::createShared();
     auto spaces = _dal.getData();
     if (spaces.size() > 0)
     {
-        resDto->data = Vector<Object<SpaceDto>>::createShared();
+        resDto->data = Vector<oatpp::Object<SpaceDto>>::createShared();
         for (auto space : spaces)
         {
             auto dto = modelToDto(space);
@@ -41,10 +41,10 @@ Object<ResponseDto<Vector<Object<SpaceDto>>>> SpaceService::getSpaces()
     return resDto;
 }
 
-Object<ResponseDto<Object<SpaceDto>>> SpaceService::getSpaceById(const int &spaceId)
+oatpp::Object<ResponseDto<oatpp::Object<SpaceDto>>> SpaceService::getSpaceById(const int &spaceId)
 {
     SpaceModel space;
-    auto resDto = ResponseDto<Object<SpaceDto>>::createShared();
+    auto resDto = ResponseDto<oatpp::Object<SpaceDto>>::createShared();
     auto hasData = _dal.getSpaceById(spaceId, space);
     if (hasData)
     {
@@ -53,7 +53,7 @@ Object<ResponseDto<Object<SpaceDto>>> SpaceService::getSpaceById(const int &spac
     return resDto;
 }
 
-Object<ResponseDto<Boolean>> SpaceService::createSpace(const Object<SpaceDto> &cdto)
+oatpp::Object<ResponseDto<Boolean>> SpaceService::createSpace(const oatpp::Object<SpaceDto> &cdto)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
     auto data = dtoToModel(cdto);
@@ -62,7 +62,7 @@ Object<ResponseDto<Boolean>> SpaceService::createSpace(const Object<SpaceDto> &c
     return resDto;
 }
 
-Object<ResponseDto<Boolean>> SpaceService::updateSpace(const Object<SpaceDto> &cdto)
+oatpp::Object<ResponseDto<Boolean>> SpaceService::updateSpace(const oatpp::Object<SpaceDto> &cdto)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
     auto data = dtoToModel(cdto);
@@ -71,7 +71,7 @@ Object<ResponseDto<Boolean>> SpaceService::updateSpace(const Object<SpaceDto> &c
     return resDto;
 }
 
-Object<ResponseDto<Boolean>> SpaceService::deleteSpace(const int &spaceId)
+oatpp::Object<ResponseDto<Boolean>> SpaceService::deleteSpace(const int &spaceId)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
     resDto->success = _dal.deleteData(spaceId);

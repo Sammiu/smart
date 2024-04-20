@@ -1,11 +1,11 @@
 #pragma once
 
-#include "BaseDal.h"
-#include "model/UserModel.h"
+#include "BaseDal.hpp"
+#include "model/UserModel.hpp"
 
 using namespace SQLite;
 
-namespace DataAccess
+namespace dataAccess
 {
     class UserDal : public BaseDal<UserModel>
     {

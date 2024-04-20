@@ -1,16 +1,13 @@
 #pragma once
 
-#include <string>
-
 using namespace std;
 
-namespace DataAccess
+namespace dataAccess
 {
     struct WirelessModel
     {
         int id;
         int deviceId;
-        string service;
         string attr;
         int attrVal;
         string cmdKey;

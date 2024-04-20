@@ -2,13 +2,14 @@
 
 #include <iostream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include "lib_sqlite/SQLiteCpp.h"
 
 using namespace std;
 using namespace SQLite;
 
-namespace DataAccess
+namespace dataAccess
 {
     static const string DATABASE_NAME = "smart.db";
 

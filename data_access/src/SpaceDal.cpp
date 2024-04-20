@@ -1,10 +1,9 @@
-#include <string>
-#include "model/SpaceModel.h"
-#include "dal/SpaceDal.h"
+#include "model/SpaceModel.hpp"
+#include "dal/SpaceDal.hpp"
 
 using namespace std;
 
-namespace DataAccess
+namespace dataAccess
 {
     int SpaceDal::createTable()
     {

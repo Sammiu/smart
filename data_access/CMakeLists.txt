@@ -1,23 +1,23 @@
-project(DataAccess)
+project(dataAccess)
 
-set(DataAccess_DAL
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/CategoryAttrDal.cpp
+set(dataAccess_DAL
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CategoryDal.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/CategoryServiceDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/DeviceDal.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/FeatDefDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KnxDal.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/ProductDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SpaceDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UserDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/WirelessDal.cpp
 )
 
-source_group(src FILES ${DataAccess_DAL})
+source_group(src FILES ${dataAccess_DAL})
 
 add_library(${PROJECT_NAME} SHARED
-    ${DataAccess_DAL}
+    ${dataAccess_DAL}
 )
 
-add_library(lib::DataAccess ALIAS ${PROJECT_NAME})
+add_library(lib::dataAccess ALIAS ${PROJECT_NAME})
 
 message("${PROJECT_NAME} - ${CMAKE_CURRENT_SOURCE_DIR}/include")
 

@@ -1,20 +1,18 @@
 #pragma once
 
-#include <string>
 #include <iostream>
 
 using namespace std;
 
-namespace DataAccess
+namespace dataAccess
 {
-    struct SpaceModel
+    struct CategoryModel
     {
-    public:
-        SpaceModel() : id(0), parentId(0) {}
-
         int id;
-        int parentId;
+        string key;
         string name;
+        string icon;
+        string backgorund;
         string description;
         string createDateTime;
     };

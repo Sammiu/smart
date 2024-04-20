@@ -6,7 +6,7 @@
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/macro/component.hpp"
-#include "../service/DeviceService.hpp"
+#include "DeviceService.hpp"
 
 using namespace oatpp;
 using namespace std;
@@ -37,13 +37,13 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("POST", "/api/device/create", createDevice, BODY_DTO(Object<DeviceDto>, deviceDto))
+    ENDPOINT("POST", "/api/device/create", createDevice, BODY_DTO(oatpp::Object<DeviceDto>, deviceDto))
     {
         auto resDto = _service.createDevice(deviceDto);
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("PUT", "/api/device/update", updateDevice, BODY_DTO(Object<DeviceDto>, deviceDto))
+    ENDPOINT("PUT", "/api/device/update", updateDevice, BODY_DTO(oatpp::Object<DeviceDto>, deviceDto))
     {
         auto resDto = _service.updateDevice(deviceDto);
         return createDtoResponse(Status::CODE_200, resDto);

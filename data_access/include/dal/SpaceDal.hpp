@@ -1,11 +1,11 @@
 #pragma once
 
-#include "BaseDal.h"
-#include "model/SpaceModel.h"
+#include "BaseDal.hpp"
+#include "model/SpaceModel.hpp"
 
 using namespace std;
 
-namespace DataAccess
+namespace dataAccess
 {
     class SpaceDal : public BaseDal<SpaceModel>
     {

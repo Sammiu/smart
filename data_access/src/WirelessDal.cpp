@@ -1,6 +1,6 @@
-#include "dal/WirelessDal.h"
+#include "dal/WirelessDal.hpp"
 
-namespace DataAccess
+namespace dataAccess
 {
     int WirelessDal::createTable()
     {
@@ -25,8 +25,7 @@ namespace DataAccess
         {
             WirelessModel *wl_ptr = new WirelessModel();
             wl_ptr->id = query.getColumn(0);
-            wl_ptr->deviceId = query.getColumn(1);
-            wl_ptr->service = query.getColumn(2).getString();
+            wl_ptr->deviceId = query.getColumn(1);\
             wl_ptr->attr = query.getColumn(3).getString();
             wl_ptr->attrVal = query.getColumn(4);
             wl_ptr->cmdKey = query.getColumn(5).getString();
@@ -43,7 +42,6 @@ namespace DataAccess
         sql.append("values(:deviceId,:service,:attr,:attrVal,:cmdKey,:cmd)");
         Statement query(getHandle(), sql);
         query.bind(":deviceId", data.deviceId);
-        query.bind(":service", data.service);
         query.bind(":attr", data.attr);
         query.bind(":attrVal", data.attrVal);
         query.bind(":cmdKey", data.cmdKey);
@@ -58,7 +56,6 @@ namespace DataAccess
         sql.append(" where id=:id");
         Statement query(getHandle(), sql);
         query.bind(":id", data.id);
-        query.bind(":service", data.service);
         query.bind(":attr", data.attr);
         query.bind(":attrVal", data.attrVal);
         query.bind(":cmdKey", data.cmdKey);

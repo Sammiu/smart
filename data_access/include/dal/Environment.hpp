@@ -2,12 +2,12 @@
 
 #include <string>
 #include <lib_sqlite/DataBase.h>
-#include "DalCpp.h"
+#include "DalCpp.hpp"
 
 using namespace std;
 using namespace SQLite;
 
-namespace DataAccess
+namespace dataAccess
 {
     class Environment
     {
@@ -19,10 +19,10 @@ namespace DataAccess
         {
             shared_ptr<DataBase> database = make_shared<DataBase>(DATABASE_NAME);
             CategoryDal(database).createTable();
-            CategoryAttrDal(database).createTable();
-            CategoryServiceDal(database).createTable();
             DeviceDal(database).createTable();
+            FeatDefDal(database).createTable();
             KnxDal(database).createTable();
+            ProductDal(database).createTable();
             SpaceDal(database).createTable();
             UserDal(database).createTable();
             WirelessDal(database).createTable();

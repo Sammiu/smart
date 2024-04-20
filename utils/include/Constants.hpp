@@ -8,21 +8,28 @@
 
 using namespace std;
 
-namespace Utils
+namespace smart
 {
+    namespace utils
+    {
 
-    extern const int PROTOCOL_IR;
-    extern const int PROTOCOL_RF;
-    extern const int PROTOCOL_UNKNOWN;
+        extern const int PROTOCOL_IR;
+        extern const int PROTOCOL_RF;
+        extern const int PROTOCOL_UNKNOWN;
 
-    extern const int DEVICE_AIR_CONDITIONER;
-    extern const int DEVICE_TELEVISION;
-    extern const int DEVICE_SWITCH;
-    extern const int DEVICE_SET_TOP_BOX;
-    extern const int DEVICE_UNKNOWN;
+        extern const int DEVICE_AIR_CONDITIONER;
+        extern const int DEVICE_TELEVISION;
+        extern const int DEVICE_SWITCH;
+        extern const int DEVICE_SET_TOP_BOX;
+        extern const int DEVICE_UNKNOWN;
 
-    extern const unordered_map<int, string> mapOfProtocolName;
-    extern const unordered_map<int, string> mapOfDeviceTypeName;
+        extern const int NODE_TYPE_DEVICE;
+        extern const int NODE_TYPE_GATEWAY;
+
+        extern const unordered_map<int, string> mapOfProtocolName;
+        extern const unordered_map<int, string> mapOfDeviceTypeName;
+        extern const unordered_map<int, string> nodeTypeMap;
+    }
 }
 
 #endif

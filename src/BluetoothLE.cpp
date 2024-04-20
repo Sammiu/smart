@@ -1,0 +1,92 @@
+#include "BluetoothLE.hpp"
+
+namespace extend
+{
+
+    BluetoothLE::BluetoothLE(const std::string &mac) : _connected(false), _mac(mac)
+    {
+        this->init();
+    }
+
+    void BluetoothLE::init()
+    {
+        try
+        {
+            _manager = BluetoothManager::get_bluetooth_manager();
+        }
+        catch (const std::runtime_error &e)
+        {
+            std::cerr << "Error while initializing libtinyb: " << e.what() << std::endl;
+        }
+    }
+
+    void BluetoothLE::connec()
+    {
+        _manager->start_discovery();
+        auto device = _manager->find<BluetoothDevice>(nullptr, &_mac, nullptr, std::chrono::seconds(5));
+        _manager->stop_discovery();
+
+        if (device == nullptr)
+        {
+            _devicePtr.reset(nullptr);
+            throw std::runtime_error("Peripherals not found after 5 seconds");
+        }
+        device->enable_connected_notifications([this](BluetoothDevice &d, bool connected, void *usedata)
+                                               { this->_connected = connected; },
+                                               NULL);
+        device->connect();
+        _devicePtr = std::move(device);
+    }
+
+    void BluetoothLE::disconnect()
+    {
+        if (_devicePtr)
+        {
+            _connected = false;
+            _devicePtr->disconnect();
+        }
+    }
+
+    bool BluetoothLE::write(BluetoothGattCharacteristic *charac, const std::vector<unsigned char> &arg_value)
+    {
+        if (charac)
+        {
+            return charac->write_value(arg_value);
+        }
+        return false;
+    }
+
+    std::unique_ptr<BluetoothGattService> BluetoothLE::findService(BluetoothUUID &suuid)
+    {
+        auto sid_str = suuid.get_string();
+        auto service = _devicePtr->find(&sid_str);
+        if (service)
+        {
+            return service;
+        }
+        std::cout << "Failed to read peripheral service" << std::endl;
+        return nullptr;
+    }
+
+    std::unique_ptr<BluetoothGattCharacteristic> BluetoothLE::findCharacteristic(BluetoothUUID &suuid, BluetoothUUID &cuuid)
+    {
+        auto sid_str = suuid.get_string();
+        auto cid_str = cuuid.get_string();
+
+        auto service = _devicePtr->find(&sid_str);
+        if (service)
+        {
+            auto learnCharac = service->find(&cid_str);
+            if (learnCharac)
+            {
+                return learnCharac;
+            }
+            std::cout << "Failed to read peripheral characteristic" << std::endl;
+        }
+        else
+        {
+            std::cout << "Failed to read peripheral service" << std::endl;
+        }
+        return nullptr;
+    }
+}

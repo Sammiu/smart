@@ -3,7 +3,6 @@ cmake_minimum_required(VERSION 3.22)
 project(smart_home_service)
 
 # add_compile_options(-fno-elide-constructors)
-
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_CXX_STANDARD 14)
@@ -18,30 +17,45 @@ set(PAHO_MQTT_CPP_LIBRARIES paho-mqttpp3)
 add_subdirectory(sqlite_cpp)
 add_subdirectory(data_access)
 add_subdirectory(backward-cpp)
-add_subdirectory(libblepp)
+add_subdirectory(tinyb)
 add_subdirectory(utils)
 
-
 find_package(oatpp REQUIRED)
+find_package(nlohmann_json 3.11.3 REQUIRED)
 
 include_directories(
-    ${CMAKE_SOURCE_DIR}/include 
+    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/src/pool
     ${CMAKE_SOURCE_DIR}/src/queue
     ${CMAKE_SOURCE_DIR}/src/dal
+    ${CMAKE_SOURCE_DIR}/src/device
     ${CMAKE_SOURCE_DIR}/src/dto
     ${CMAKE_SOURCE_DIR}/src/service
     ${CMAKE_SOURCE_DIR}/src/controller
 )
 
-add_executable(${PROJECT_NAME} 
-src/pool/ThreadWorker.cpp
-src/pool/ThreadPool.cpp
-src/service/SpaceService.cpp
-src/service/CategoryService.cpp
-src/service/DeviceService.cpp
-main.cpp
-${BACKWARD_ENABLE}
+add_executable(${PROJECT_NAME}
+    src/pool/ThreadWorker.cpp
+    src/pool/ThreadPool.cpp
+    src/service/SpaceService.cpp
+    src/service/CategoryService.cpp
+    src/service/DeviceService.cpp
+    src/service/FeatDefService.cpp
+    src/service/ProductService.cpp
+    src/BluetoothLE.cpp
+    src/device/WirelessIR.cpp
+    main.cpp
+    ${BACKWARD_ENABLE}
 )
 
-target_link_libraries(${PROJECT_NAME} oatpp::oatpp SQLiteCpp DataAccess ble++ utils ${PAHO_MQTT_C_LIBRARIES} ${PAHO_MQTT_CPP_LIBRARIES})
+target_link_libraries(${PROJECT_NAME}
+    oatpp::oatpp
+    SQLiteCpp
+    tinyb
+    dataAccess
+    utils
+    nlohmann_json::nlohmann_json
+    ${PAHO_MQTT_C_LIBRARIES}
+    ${PAHO_MQTT_CPP_LIBRARIES}
+)

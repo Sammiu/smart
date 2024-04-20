@@ -6,7 +6,7 @@
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/macro/component.hpp"
-#include "../service/CategoryService.hpp"
+#include "CategoryService.hpp"
 
 using namespace oatpp;
 using namespace std;
@@ -37,13 +37,13 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("POST", "/api/category/create", createCategory, BODY_DTO(Object<CategoryDto>, categoryDto))
+    ENDPOINT("POST", "/api/category/create", createCategory, BODY_DTO(oatpp::Object<CategoryDto>, categoryDto))
     {
         auto resDto = _ctService.createCategory(categoryDto);
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("PUT", "/api/category/update", updateCategory, BODY_DTO(Object<CategoryDto>, categoryDto))
+    ENDPOINT("PUT", "/api/category/update", updateCategory, BODY_DTO(oatpp::Object<CategoryDto>, categoryDto))
     {
         auto resDto = _ctService.updateCategory(categoryDto);
         return createDtoResponse(Status::CODE_200, resDto);

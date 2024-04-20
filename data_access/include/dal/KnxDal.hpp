@@ -1,9 +1,9 @@
 #pragma once
 
-#include "BaseDal.h"
-#include "model/KnxModel.h"
+#include "BaseDal.hpp"
+#include "model/KnxModel.hpp"
 
-namespace DataAccess
+namespace dataAccess
 {
     class KnxDal : public BaseDal<KnxModel>
     {

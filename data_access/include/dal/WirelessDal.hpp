@@ -1,9 +1,9 @@
 #pragma once
 
-#include "dal/BaseDal.h"
-#include "model/WirelessModel.h"
+#include "dal/BaseDal.hpp"
+#include "model/WirelessModel.hpp"
 
-namespace DataAccess
+namespace dataAccess
 {
     class WirelessDal : public BaseDal<WirelessModel>
     {

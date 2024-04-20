@@ -1,7 +1,7 @@
-#include "dal/UserDal.h"
+#include "dal/UserDal.hpp"
 #include "lib_sqlite/Statement.h"
 
-namespace DataAccess
+namespace dataAccess
 {
     int UserDal::createTable()
     {

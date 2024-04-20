@@ -1,7 +1,7 @@
 #include "DeviceService.hpp"
 #include "Constants.hpp"
 
-DeviceModel DeviceService::dtoToModel(const Object<DeviceDto> &dto)
+DeviceModel DeviceService::dtoToModel(const oatpp::Object<DeviceDto> &dto)
 {
     DeviceModel model;
     model.id = dto->id;
@@ -27,9 +27,9 @@ DeviceModel DeviceService::dtoToModel(const Object<DeviceDto> &dto)
     return model;
 }
 
-Object<DeviceDto> DeviceService::modelToDto(const DeviceModel &model)
+oatpp::Object<DeviceDto> DeviceService::modelToDto(const DeviceModel &model)
 {
-    auto dto = Object<DeviceDto>::createShared();
+    auto dto = oatpp::Object<DeviceDto>::createShared();
     dto->id = model.id;
     dto->categoryId = model.categoryId;
     dto->spaceId = model.spaceId;
@@ -37,7 +37,7 @@ Object<DeviceDto> DeviceService::modelToDto(const DeviceModel &model)
     dto->name = model.name;
     dto->cName = model.cName;
     dto->sName = model.sName;
-    dto->pName = Utils::mapOfProtocolName.at(model.protocol);
+    dto->pName = smart::utils::mapOfProtocolName.at(model.protocol);
     dto->mac = model.mac;
     dto->protocol = model.protocol;
     dto->sort = model.sort;
@@ -46,13 +46,13 @@ Object<DeviceDto> DeviceService::modelToDto(const DeviceModel &model)
     return dto;
 }
 
-Object<ResponseDto<Vector<Object<DeviceDto>>>> DeviceService::getDevices()
+oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> DeviceService::getDevices()
 {
-    auto resDto = Object<ResponseDto<Vector<Object<DeviceDto>>>>::createShared();
+    auto resDto = oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>>::createShared();
     auto devices = _dal.getData();
     if (devices.size() > 0)
     {
-        resDto->data = Vector<Object<DeviceDto>>::createShared();
+        resDto->data = Vector<oatpp::Object<DeviceDto>>::createShared();
         for (auto &item : devices)
         {
             auto dto = modelToDto(item);
@@ -62,10 +62,10 @@ Object<ResponseDto<Vector<Object<DeviceDto>>>> DeviceService::getDevices()
     return resDto;
 }
 
-Object<ResponseDto<Object<DeviceDto>>> DeviceService::getDeviceById(const uint32_t &id)
+oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> DeviceService::getDeviceById(const uint32_t &id)
 {
     DeviceModel device;
-    auto resDto = ResponseDto<Object<DeviceDto>>::createShared();
+    auto resDto = ResponseDto<oatpp::Object<DeviceDto>>::createShared();
     auto hasData = _dal.getDeviceById(id, device);
     if (hasData)
     {
@@ -74,7 +74,7 @@ Object<ResponseDto<Object<DeviceDto>>> DeviceService::getDeviceById(const uint32
     return resDto;
 }
 
-Object<ResponseDto<Boolean>> DeviceService::createDevice(const Object<DeviceDto> &cdto)
+oatpp::Object<ResponseDto<Boolean>> DeviceService::createDevice(const oatpp::Object<DeviceDto> &cdto)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
     auto data = dtoToModel(cdto);
@@ -83,7 +83,7 @@ Object<ResponseDto<Boolean>> DeviceService::createDevice(const Object<DeviceDto>
     return resDto;
 }
 
-Object<ResponseDto<Boolean>> DeviceService::updateDevice(const Object<DeviceDto> &cdto)
+oatpp::Object<ResponseDto<Boolean>> DeviceService::updateDevice(const oatpp::Object<DeviceDto> &cdto)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
     auto data = dtoToModel(cdto);
@@ -92,7 +92,7 @@ Object<ResponseDto<Boolean>> DeviceService::updateDevice(const Object<DeviceDto>
     return resDto;
 }
 
-Object<ResponseDto<Boolean>> DeviceService::deleteDevice(const uint32_t &id)
+oatpp::Object<ResponseDto<Boolean>> DeviceService::deleteDevice(const uint32_t &id)
 {
     auto resDto = ResponseDto<Boolean>::createShared();
     resDto->success = _dal.deleteData(id);

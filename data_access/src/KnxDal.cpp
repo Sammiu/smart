@@ -1,9 +1,8 @@
-#include <string>
-#include "dal/KnxDal.h"
+#include "dal/KnxDal.hpp"
 
 using namespace std;
 
-namespace DataAccess
+namespace dataAccess
 {
     inline KnxModel *KnxDal::dataToObject(SQLite::Statement &query)
     {

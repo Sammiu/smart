@@ -10,8 +10,8 @@
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/macro/component.hpp"
-#include "../dto/ResponseDto.hpp"
-#include "../dto/CategoryDto.hpp"
+#include "ResponseDto.hpp"
+#include "CategoryDto.hpp"
 
 using namespace std;
 #include OATPP_CODEGEN_BEGIN(ApiController)

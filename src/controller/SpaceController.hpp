@@ -6,7 +6,7 @@
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/macro/component.hpp"
-#include "../service/SpaceService.hpp"
+#include "SpaceService.hpp"
 
 using namespace oatpp;
 using namespace std;
@@ -37,13 +37,13 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("POST", "/api/space/create", createSpace, BODY_DTO(Object<SpaceDto>, dto))
+    ENDPOINT("POST", "/api/space/create", createSpace, BODY_DTO(oatpp::Object<SpaceDto>, dto))
     {
         auto resDto = _spaceService.createSpace(dto);
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("PUT", "/api/space/update", updateSpace, BODY_DTO(Object<SpaceDto>, dto))
+    ENDPOINT("PUT", "/api/space/update", updateSpace, BODY_DTO(oatpp::Object<SpaceDto>, dto))
     {
         auto resDto = _spaceService.updateSpace(dto);
         return createDtoResponse(Status::CODE_200, resDto);

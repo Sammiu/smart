@@ -1,0 +1,218 @@
+#include "dal/FeatDefDal.hpp"
+
+namespace dataAccess
+{
+    std::unordered_map<std::string, std::string> FeatDefDal::jsonToMap(const std::string &jsonString)
+    {
+        nlohmann::json jsonObject = nlohmann::json::parse(jsonString);
+        std::unordered_map<std::string, std::string> resultMap;
+        for (auto &item : jsonObject.items())
+        {
+            resultMap[item.key()] = item.value();
+        }
+        return resultMap;
+    }
+
+    std::list<std::unordered_map<std::string, std::string>> FeatDefDal::jsonToArrayOfMaps(const std::string &jsonString)
+    {
+        nlohmann::json jsonObject = nlohmann::json::parse(jsonString);
+        std::list<std::unordered_map<std::string, std::string>> resultList;
+        for (auto &arrayItem : jsonObject)
+        {
+            std::unordered_map<std::string, std::string> mapItem;
+            for (auto item : arrayItem.items())
+            {
+                mapItem[item.key()] = item.value();
+            }
+            resultList.push_back(mapItem);
+        }
+        return resultList;
+    }
+
+    int FeatDefDal::createTable()
+    {
+        try
+        {
+            string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            sql.append("]("
+                       "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[productId] INTEGER,"
+                       "[name] VARCHAR(50),"
+                       "[identifier] VARCHAR(50),"
+                       "[dataType] VARCHAR(50),"
+                       "[dataTypeName] VARCHAR(50),"
+                       "[dataSpecs] VARCHAR(1000),"
+                       "[dataSpecsList] VARCHAR(1000),"
+                       "[rwFlag] VARCHAR(50),"
+                       "[description] VARCHAR(200),"
+                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+            _database_ptr->exec(sql);
+            return OK;
+        }
+        catch (const exception &e)
+        {
+            cerr << e.what() << '\n';
+            return NOT_OK;
+        }
+    }
+
+    vector<FeatDefModel> FeatDefDal::getData()
+    {
+        vector<FeatDefModel> fs;
+        try
+        {
+            string sql = "select * from " + _tableName;
+            Statement query(getHandle(), sql);
+            while (query.executeStep())
+            {
+                FeatDefModel category;
+                category.id = query.getColumn(0);
+                category.name = query.getColumn(2).getString();
+                category.description = query.getColumn(4).getString();
+                category.createDateTime = query.getColumn(5).getString();
+                fs.push_back(std::move(category));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return fs;
+    }
+
+    vector<FeatDefModel> FeatDefDal::getDataByProductId(const uint32_t &productId)
+    {
+        vector<FeatDefModel> fs;
+        try
+        {
+            string sql = "select * from " + _tableName + " where productId=:productId";
+            Statement query(getHandle(), sql);
+            query.bind(":productId", productId);
+            while (query.executeStep())
+            {
+                FeatDefModel feat;
+                feat.id = query.getColumn(0);
+                feat.productId = query.getColumn(1);
+                feat.name = query.getColumn(2).getString();
+                feat.identifier = query.getColumn(3).getString();
+                feat.dataType = query.getColumn(4).getString();
+                feat.dataTypeName = query.getColumn(5).getString();
+                feat.dataSpecs = jsonToMap(query.getColumn(6).getString());
+                feat.dataSpecsList = jsonToArrayOfMaps(query.getColumn(7).getString());
+                fs.push_back(std::move(feat));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return fs;
+    }
+
+    bool FeatDefDal::getDataById(const uint32_t &id, FeatDefModel &feat)
+    {
+        bool hasData = false;
+        try
+        {
+            string sql = "select * from " + _tableName + " where id = :id";
+            Statement query(getHandle(), sql);
+            query.bind(":id", id);
+
+            if (query.executeStep())
+            {
+                feat.id = query.getColumn(0);
+                feat.productId = query.getColumn(1);
+                feat.name = query.getColumn(2).getString();
+                feat.identifier = query.getColumn(3).getString();
+                feat.dataType = query.getColumn(4).getString();
+                feat.dataTypeName = query.getColumn(5).getString();
+                feat.dataSpecs = jsonToMap(query.getColumn(6).getString());
+                feat.dataSpecsList = jsonToArrayOfMaps(query.getColumn(7).getString());
+                feat.rwFlag = query.getColumn(8).getString();
+                hasData = true;
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return hasData;
+    }
+
+    bool FeatDefDal::insertData(const FeatDefModel &data)
+    {
+        try
+        {
+            nlohmann::json specsJsonStr = data.dataSpecs;
+            nlohmann::json specsListJsonStr = data.dataSpecsList;
+            string sql = "INSERT INTO " + _tableName;
+            sql.append("(productId,name,identifier,dataType,dataTypeName,dataSpecs,dataSpecsList,rwFlag,description) VALUES");
+            sql.append("(:productId,:name,:identifier,:dataType,:dataTypeName,:dataSpecs,:dataSpecsList,:rwFlag,:description)");
+            Statement query(getHandle(), sql);
+            query.bind(":productId", data.productId);
+            query.bind(":name", data.name);
+            query.bind(":identifier", data.identifier);
+            query.bind(":dataType", data.dataType);
+            query.bind(":dataTypeName", data.dataTypeName);
+            query.bind(":dataSpecs", specsJsonStr.dump());
+            query.bind(":dataSpecsList", specsListJsonStr.dump());
+            query.bind(":rwFlag", data.rwFlag);
+            query.bind(":description", data.description);
+            query.execTheReturnRowId();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return false;
+        }
+    }
+
+    bool FeatDefDal::updateData(const FeatDefModel &data)
+    {
+        try
+        {
+            nlohmann::json specsJsonStr = data.dataSpecs;
+            nlohmann::json specsListJsonStr = data.dataSpecsList;
+            std::string sql = "UPDATE " + _tableName + " set name=:name,productId=:productId,identifier=:identifier,dataType=:dataType,dataTypeName=:dataTypeName";
+            sql.append("dataSpecs=:dataSpecs,dataSpecsList=:dataSpecsList,rwFlag=:rwFlag,description=:description where id=:id");
+            Statement query(getHandle(), sql);
+            query.bind(":id", data.id);
+            query.bind(":productId", data.productId);
+            query.bind(":name", data.name);
+            query.bind(":identifier", data.identifier);
+            query.bind(":dataType", data.dataType);
+            query.bind(":dataTypeName", data.dataTypeName);
+            query.bind(":dataSpecs", specsJsonStr.dump());
+            query.bind(":dataSpecsList", specsListJsonStr.dump());
+            query.bind(":rwFlag", data.rwFlag);
+            query.bind(":description", data.description);
+            return query.exec() > 0;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return false;
+        }
+    }
+
+    bool FeatDefDal::deleteData(const uint32_t &id)
+    {
+        try
+        {
+            string sql = "DELETE FROM " + _tableName + " where id=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", id);
+            query.exec();
+            return true;
+        }
+        catch (const exception &e)
+        {
+            cerr << e.what() << '\n';
+            return false;
+        }
+    }
+}

@@ -1,11 +1,11 @@
 #pragma once
 
-#include "BaseDal.h"
-#include "model/DeviceModel.h"
+#include "BaseDal.hpp"
+#include "model/DeviceModel.hpp"
 
 using namespace std;
 
-namespace DataAccess
+namespace dataAccess
 {
     class DeviceDal : public BaseDal<DeviceModel>
     {

@@ -1,8 +1,6 @@
 #pragma once
 
-#include <string>
-
-namespace DataAccess
+namespace dataAccess
 {
     struct UserModel
     {

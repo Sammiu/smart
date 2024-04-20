@@ -3,15 +3,15 @@
 #ifndef DEVICE_SERVICE_HPP
 #define DEVICE_SERVICE_HPP
 
-#include "dal/DeviceDal.h"
-#include "../dto/ResponseDto.hpp"
-#include "../dto/DeviceDto.hpp"
+#include "dal/DeviceDal.hpp"
+#include "ResponseDto.hpp"
+#include "DeviceDto.hpp"
 
 #include "oatpp/core/macro/component.hpp"
 #include "oatpp/core/Types.hpp"
 
 using namespace oatpp;
-using namespace DataAccess;
+using namespace dataAccess;
 using namespace std;
 
 class DeviceService
@@ -20,18 +20,18 @@ private:
     DeviceDal _dal;
   
     
-    DeviceModel dtoToModel(const Object<DeviceDto> &dto);
-    Object<DeviceDto> modelToDto(const DeviceModel &model);
+    DeviceModel dtoToModel(const oatpp::Object<DeviceDto> &dto);
+    oatpp::Object<DeviceDto> modelToDto(const DeviceModel &model);
 
 public:
     DeviceService() : _dal(DeviceDal()){};
     virtual ~DeviceService(){};
 
-    Object<ResponseDto<Vector<Object<DeviceDto>>>> getDevices();
-    Object<ResponseDto<Object<DeviceDto>>> getDeviceById(const uint32_t &id);
-    Object<ResponseDto<Boolean>> createDevice(const Object<DeviceDto> &cdto);
-    Object<ResponseDto<Boolean>> updateDevice(const Object<DeviceDto> &cdto);
-    Object<ResponseDto<Boolean>> deleteDevice(const uint32_t &id);
+    oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> getDevices();
+    oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> getDeviceById(const uint32_t &id);
+    oatpp::Object<ResponseDto<Boolean>> createDevice(const oatpp::Object<DeviceDto> &cdto);
+    oatpp::Object<ResponseDto<Boolean>> updateDevice(const oatpp::Object<DeviceDto> &cdto);
+    oatpp::Object<ResponseDto<Boolean>> deleteDevice(const uint32_t &id);
 };
 
 #endif

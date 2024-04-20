@@ -1,10 +1,8 @@
 #pragma once
 
-#include <string>
-
 using namespace std;
 
-namespace DataAccess
+namespace dataAccess
 {
     struct DeviceModel
     {
