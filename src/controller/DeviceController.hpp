@@ -37,6 +37,12 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
+      ENDPOINT("GET", "/api/device/count/{productId}", getDeviceCount, PATH(Int32, productId))
+    {
+        auto resDto = _service.getDeviceCount(productId);
+        return createDtoResponse(Status::CODE_200, resDto);
+    }
+
     ENDPOINT("POST", "/api/device/create", createDevice, BODY_DTO(oatpp::Object<DeviceDto>, deviceDto))
     {
         auto resDto = _service.createDevice(deviceDto);

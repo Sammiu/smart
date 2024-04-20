@@ -4,6 +4,7 @@
 #define FEAT_DEF_SERVICE_HPP
 
 #include "dal/FeatDefDal.hpp"
+#include "dal/DeviceDal.hpp"
 #include "FeatDefDto.hpp"
 
 #include "oatpp/core/macro/component.hpp"

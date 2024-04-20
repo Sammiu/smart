@@ -14,17 +14,17 @@ public:
     DTO_INIT(DeviceDto, DTO);
 
     DTO_FIELD(Int32, id) = 0;
-    DTO_FIELD(Int32, categoryId) = 0;
+    DTO_FIELD(Int32, productId) = 0;
     DTO_FIELD(Int32, spaceId) = 0;
     DTO_FIELD(String, remoteId);
     DTO_FIELD(String, name);
-    DTO_FIELD(String, cName);
-    DTO_FIELD(String, sName);
+    DTO_FIELD(String, enName);
+    DTO_FIELD(String, productName);
+    DTO_FIELD(String, spaceName);
     DTO_FIELD(String, mac);
     DTO_FIELD(Int32, protocol) = 0;
-    DTO_FIELD(String, pName);
+    DTO_FIELD(String, protocolName);
     DTO_FIELD(String, serialNumber);
-    DTO_FIELD(Int32, sort) = 0;
     DTO_FIELD(String, description);
     DTO_FIELD(String, createDateTime);
 };

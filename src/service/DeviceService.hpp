@@ -18,8 +18,7 @@ class DeviceService
 {
 private:
     DeviceDal _dal;
-  
-    
+
     DeviceModel dtoToModel(const oatpp::Object<DeviceDto> &dto);
     oatpp::Object<DeviceDto> modelToDto(const DeviceModel &model);
 
@@ -29,8 +28,9 @@ public:
 
     oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> getDevices();
     oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> getDeviceById(const uint32_t &id);
-    oatpp::Object<ResponseDto<Boolean>> createDevice(const oatpp::Object<DeviceDto> &cdto);
-    oatpp::Object<ResponseDto<Boolean>> updateDevice(const oatpp::Object<DeviceDto> &cdto);
+    oatpp::Object<ResponseDto<Int32>> getDeviceCount(const uint32_t &productId);
+    oatpp::Object<ResponseDto<Boolean>> createDevice(const oatpp::Object<DeviceDto> &dto);
+    oatpp::Object<ResponseDto<Boolean>> updateDevice(const oatpp::Object<DeviceDto> &dto);
     oatpp::Object<ResponseDto<Boolean>> deleteDevice(const uint32_t &id);
 };
 

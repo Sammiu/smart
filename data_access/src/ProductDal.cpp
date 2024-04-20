@@ -120,7 +120,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "DELETE FROM" + _tableName + " where id=:id";
+            string sql = "delete from " + _tableName + " where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             query.exec();

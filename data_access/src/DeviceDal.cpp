@@ -2,22 +2,20 @@
 
 namespace dataAccess
 {
-    inline DeviceModel DeviceDal::dataToObject(SQLite::Statement &query)
+    inline void DeviceDal::dataToObject(SQLite::Statement &query, DeviceModel &data)
     {
-        DeviceModel data;
         data.id = query.getColumn(0);
-        data.categoryId = query.getColumn(1);
-        data.spaceId = query.getColumn(3);
+        data.productId = query.getColumn(1);
+        data.spaceId = query.getColumn(2);
         data.name = query.getColumn(4).getString();
-        data.mac = query.getColumn(5).getString();
-        data.protocol = query.getColumn(6);
-        data.serialNumber = query.getColumn(7).getString();
-        data.description = query.getColumn(8).getString();
-        data.sort = query.getColumn(9);
+        data.enName = query.getColumn(5).getString();
+        data.mac = query.getColumn(6).getString();
+        data.protocol = query.getColumn(7);
+        data.serialNumber = query.getColumn(8).getString();
+        data.description = query.getColumn(9).getString();
         data.createDateTime = query.getColumn(10).getString();
-        data.sName = query.getColumn(11).getString();
-        data.cName = query.getColumn(12).getString();
-        return data;
+        data.spaceName = query.getColumn(11).getString();
+        data.productName = query.getColumn(12).getString();
     }
 
     int DeviceDal::createTable()
@@ -27,15 +25,15 @@ namespace dataAccess
             std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                       "[categoryId] INTEGER,"
+                       "[productId] INTEGER,"
                        "[spaceId] INTEGER,"
-                       "[remoteId] VARCHAR(50) NULL,"
+                       "[remoteId] VARCHAR(50),"
                        "[name] VARCHAR(50) NOT NULL,"
+                       "[enName] VARCHAR(50),"
                        "[mac] varcHAR(50),"
                        "[protocol] INTEGER,"
                        "[serialNumber] INTEGER,"
                        "[description] VARCHAR(100),"
-                       "[sort] INTEGER,"
                        "[createDateTime] DATETIME DEFAULT (datetime()));");
             return _database_ptr->exec(sql);
         }
@@ -57,14 +55,14 @@ namespace dataAccess
             while (query.executeStep())
             {
                 data.id = query.getColumn(0);
-                data.categoryId = query.getColumn(1);
-                data.spaceId = query.getColumn(3);
+                data.productId = query.getColumn(1);
+                data.spaceId = query.getColumn(2);
                 data.name = query.getColumn(4).getString();
-                data.mac = query.getColumn(5).getString();
-                data.protocol = query.getColumn(6);
-                data.serialNumber = query.getColumn(7).getString();
-                data.description = query.getColumn(8).getString();
-                data.sort = query.getColumn(9);
+                data.enName = query.getColumn(5).getString();
+                data.mac = query.getColumn(6).getString();
+                data.protocol = query.getColumn(7);
+                data.serialNumber = query.getColumn(8).getString();
+                data.description = query.getColumn(9).getString();
                 data.createDateTime = query.getColumn(10).getString();
                 return true;
             }
@@ -81,13 +79,14 @@ namespace dataAccess
         vector<DeviceModel> devs;
         try
         {
-            string sql = "select " + _tableName + ".*, space.name as sName, category.name as cName  from " + _tableName;
+            string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName  from " + _tableName;
             sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id");
-            sql.append(" LEFT JOIN category ON " + _tableName + ".categoryId = category.id");
+            sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
             SQLite::Statement query(getHandle(), sql);
             while (query.executeStep())
             {
-                DeviceModel data = dataToObject(query);
+                DeviceModel data;
+                dataToObject(query, data);
                 devs.push_back(std::move(data));
             }
         }
@@ -99,23 +98,39 @@ namespace dataAccess
         return devs;
     }
 
+    int DeviceDal::getDeviceCount(const uint32_t &protocol)
+    {
+        try
+        {
+            string sql = "select count(id) as count from" + _tableName + " where protocol=:protocol";
+            SQLite::Statement query(getHandle(), sql);
+            while (query.executeStep())
+            {
+                return query.getColumn("count");
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return 0;
+    }
+
     bool DeviceDal::insertData(const DeviceModel &data)
     {
         try
         {
             string sql = "insert into " + _tableName;
-            sql.append("(categoryId,spaceId,remoteId,name,mac,protocol,serialNumber,description,sort)");
-            sql.append("values(:categoryId,:remoteId,:spaceId,:name,:mac,:protocol,:serialNumber,:description,:sort)");
+            sql.append("(productId,spaceId,name,mac,protocol,serialNumber,description)");
+            sql.append("values(:productId,:spaceId,:name,:mac,:protocol,:serialNumber,:description)");
             SQLite::Statement query(getHandle(), sql);
-            query.bind(":categoryId", data.categoryId);
+            query.bind(":productId", data.productId);
             query.bind(":spaceId", data.spaceId);
-            query.bind(":remoteId", data.remoteId);
             query.bind(":name", data.name);
             query.bind(":mac", data.mac);
             query.bind(":protocol", data.protocol);
             query.bind(":serialNumber", data.serialNumber);
             query.bind(":description", data.description);
-            query.bind(":sort", data.sort);
             query.exec();
             return true;
         }
@@ -131,20 +146,18 @@ namespace dataAccess
         try
         {
             string sql = "update " + _tableName;
-            sql.append("set categoryId=:categoryId,spaceId=:spaceId,remoteId=:remoteId,name=:name,mac=:mac,");
-            sql.append("protocol=:protocol,serialNumber=:serialNumber,description=:description,sort=:sort ");
+            sql.append(" set productId=:productId,spaceId=:spaceId,name=:name,mac=:mac,");
+            sql.append("protocol=:protocol,serialNumber=:serialNumber,description=:description ");
             sql.append("where id=:id");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", data.id);
-            query.bind(":categoryId", data.categoryId);
+            query.bind(":productId", data.productId);
             query.bind(":spaceId", data.spaceId);
-            query.bind(":remoteId", data.remoteId);
             query.bind(":name", data.name);
             query.bind(":mac", data.mac);
             query.bind(":protocol", data.protocol);
             query.bind(":serialNumber", data.serialNumber);
             query.bind(":description", data.description);
-            query.bind(":sort", data.sort);
             return query.exec();
         }
         catch (const std::exception &e)

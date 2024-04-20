@@ -105,24 +105,24 @@ oatpp::Object<ResponseDto<oatpp::Object<FeatDefDto>>> FeatDefService::getFeature
 
     if (hasData)
     {
-        auto fd_ptr = oatpp::Object<FeatDefDto>::createShared();
-        fd_ptr->id = feat.id;
-        fd_ptr->productId = feat.productId;
-        fd_ptr->name = feat.name;
-        fd_ptr->identifier = feat.identifier;
-        fd_ptr->dataType = feat.dataType;
-        fd_ptr->dataTypeName = feat.dataTypeName;
+        auto dto = oatpp::Object<FeatDefDto>::createShared();
+        dto->id = feat.id;
+        dto->productId = feat.productId;
+        dto->name = feat.name;
+        dto->identifier = feat.identifier;
+        dto->dataType = feat.dataType;
+        dto->dataTypeName = feat.dataTypeName;
         if (feat.dataSpecs.empty())
         {
-            fd_ptr->dataSpecsList = convertToOatppList(feat.dataSpecsList);
+            dto->dataSpecsList = convertToOatppList(feat.dataSpecsList);
         }
         else
         {
-            fd_ptr->dataSpecs = convertToOatppUnorderedMap(feat.dataSpecs);
+            dto->dataSpecs = convertToOatppUnorderedMap(feat.dataSpecs);
         }
-        fd_ptr->rwFlag = feat.rwFlag;
-        fd_ptr->description = feat.description;
-        res->data = fd_ptr;
+        dto->rwFlag = feat.rwFlag;
+        dto->description = feat.description;
+        res->data = dto;
     }
 
     return res;

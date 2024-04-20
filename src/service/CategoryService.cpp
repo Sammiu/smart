@@ -2,12 +2,14 @@
 
 CategoryModel CategoryService::dtoToModel(const oatpp::Object<CategoryDto> &dto)
 {
-    CategoryModel crgModel;
-    crgModel.name = dto->name;
-    crgModel.key = dto->key;
+    CategoryModel ct;
+    if (dto->id)
+        ct.id = dto->id;
+    ct.name = dto->name;
+    ct.key = dto->key;
     if (dto->description)
-        crgModel.description = dto->description;
-    return crgModel;
+        ct.description = dto->description;
+    return ct;
 }
 
 oatpp::Object<ResponseDto<Vector<oatpp::Object<CategoryDto>>>> CategoryService::getCategorys()

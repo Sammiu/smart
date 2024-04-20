@@ -5,18 +5,19 @@ DeviceModel DeviceService::dtoToModel(const oatpp::Object<DeviceDto> &dto)
 {
     DeviceModel model;
     model.id = dto->id;
-    model.categoryId = dto->categoryId;
+    model.productId = dto->productId;
     model.spaceId = dto->spaceId;
 
     if (dto->remoteId)
         model.remoteId = dto->remoteId;
-    else
-        model.remoteId = "122121";
 
     model.name = dto->name;
-    model.mac = dto->mac;
-    model.protocol = dto->protocol;
-    model.sort = dto->sort;
+
+    if (dto->name)
+        model.name = dto->name;
+
+    if (dto->protocol)
+        model.protocol = dto->protocol;
 
     if (dto->serialNumber)
         model.serialNumber = dto->serialNumber;
@@ -31,16 +32,14 @@ oatpp::Object<DeviceDto> DeviceService::modelToDto(const DeviceModel &model)
 {
     auto dto = oatpp::Object<DeviceDto>::createShared();
     dto->id = model.id;
-    dto->categoryId = model.categoryId;
+    dto->productId = model.productId;
     dto->spaceId = model.spaceId;
-    dto->remoteId = model.remoteId;
     dto->name = model.name;
-    dto->cName = model.cName;
-    dto->sName = model.sName;
-    dto->pName = smart::utils::mapOfProtocolName.at(model.protocol);
-    dto->mac = model.mac;
+    dto->productName = model.productName;
+    dto->spaceName = model.spaceName;
     dto->protocol = model.protocol;
-    dto->sort = model.sort;
+    dto->protocolName = smart::utils::mapOfProtocolName.at(model.protocol);
+    dto->mac = model.mac;
     dto->description = model.description;
     dto->createDateTime = model.createDateTime;
     return dto;
@@ -71,6 +70,13 @@ oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> DeviceService::getDeviceByI
     {
         resDto->data = modelToDto(device);
     }
+    return resDto;
+}
+
+oatpp::Object<ResponseDto<Int32>> DeviceService::getDeviceCount(const uint32_t &productId)
+{
+    auto resDto = ResponseDto<Int32>::createShared();
+    resDto->data = _dal.getDeviceCount(productId);
     return resDto;
 }
 
