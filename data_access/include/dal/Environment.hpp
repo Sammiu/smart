@@ -21,6 +21,7 @@ namespace dataAccess
             CategoryDal(database).createTable();
             DeviceDal(database).createTable();
             FeatDefDal(database).createTable();
+            InfraredDal(database).createTable();
             KnxDal(database).createTable();
             ProductDal(database).createTable();
             SpaceDal(database).createTable();

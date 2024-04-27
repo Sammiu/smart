@@ -98,12 +98,39 @@ namespace dataAccess
         return devs;
     }
 
-    int DeviceDal::getDeviceCount(const uint32_t &protocol)
+    vector<DeviceModel> DeviceDal::getDataByProtocol(const uint32_t &protocol)
+    {
+        vector<DeviceModel> devs;
+        try
+        {
+            string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName  from " + _tableName;
+            sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id ");
+            sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
+            sql.append(" where " + _tableName + ".protocol = :protocol");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":protocol", protocol);
+            while (query.executeStep())
+            {
+                DeviceModel data;
+                dataToObject(query, data);
+                devs.push_back(std::move(data));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return devs;
+    }
+
+    int DeviceDal::getDeviceCount(const uint32_t &productId)
     {
         try
         {
-            string sql = "select count(id) as count from" + _tableName + " where protocol=:protocol";
+            string sql = "select count(id) as count from " + _tableName + " where productId=:productId";
             SQLite::Statement query(getHandle(), sql);
+            query.bind(":productId", productId);
             while (query.executeStep())
             {
                 return query.getColumn("count");

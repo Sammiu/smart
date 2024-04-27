@@ -22,14 +22,22 @@ namespace extend
 
     void BluetoothLE::connec()
     {
-        _manager->start_discovery();
-        auto device = _manager->find<BluetoothDevice>(nullptr, &_mac, nullptr, std::chrono::seconds(5));
-        _manager->stop_discovery();
+        auto adapter = _manager->find<BluetoothAdapter>(nullptr, &ADAPTER_ADDRESS, nullptr, std::chrono::seconds(2));
+        if (adapter == nullptr)
+        {
+            throw std::runtime_error("Adapter not found");
+        }
+        vector<BluetoothUUID> uuid;
+        adapter->set_discovery_filter(uuid, 0, 0, TransportType::LE);
 
+        _manager->set_default_adapter(*adapter.get());
+        _manager->start_discovery();
+        auto device = _manager->find<BluetoothDevice>(nullptr, &_mac, nullptr, std::chrono::seconds(10));
+        _manager->stop_discovery();
         if (device == nullptr)
         {
             _devicePtr.reset(nullptr);
-            throw std::runtime_error("Peripherals not found after 5 seconds");
+            throw std::runtime_error("Peripherals not found after 15 seconds");
         }
         device->enable_connected_notifications([this](BluetoothDevice &d, bool connected, void *usedata)
                                                { this->_connected = connected; },

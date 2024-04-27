@@ -14,6 +14,9 @@
 #include "dal/Environment.hpp"
 #include "mqtt/async_client.h"
 
+#include <tinyb.hpp>
+
+
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
 
 using namespace std;
@@ -95,15 +98,7 @@ void connect()
     client.disconnect()->wait();
 }
 
-void data_callback(std::vector<unsigned char> &data)
-{
-    std::cout << "data_callback thread ID: " << std::this_thread::get_id() << std::endl;
-    std::cout << "receive data length " << data.size() << std::endl;
-    std::copy(data.begin(), data.end(), std::ostream_iterator<unsigned>(std::cout, " "));
-    std::cout << std::endl;
-}
-
-int main()
+int main(int argc, char **argv)
 {
     cout << "process starting..." << endl;
 

@@ -14,6 +14,8 @@ using namespace std;
 
 namespace extend
 {
+
+    static std::string ADAPTER_ADDRESS = "8A:88:1B:C0:07:A0";
     using Callback = std::function<void(std::vector<unsigned char> &)>;
 
     class BluetoothLE

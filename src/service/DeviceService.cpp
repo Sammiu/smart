@@ -19,6 +19,9 @@ DeviceModel DeviceService::dtoToModel(const oatpp::Object<DeviceDto> &dto)
     if (dto->protocol)
         model.protocol = dto->protocol;
 
+    if (dto->mac)
+        model.mac = dto->mac;
+
     if (dto->serialNumber)
         model.serialNumber = dto->serialNumber;
 
@@ -49,6 +52,22 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> DeviceService::getD
 {
     auto resDto = oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>>::createShared();
     auto devices = _dal.getData();
+    if (devices.size() > 0)
+    {
+        resDto->data = Vector<oatpp::Object<DeviceDto>>::createShared();
+        for (auto &item : devices)
+        {
+            auto dto = modelToDto(item);
+            resDto->data->push_back(std::move(dto));
+        }
+    }
+    return resDto;
+}
+
+oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> DeviceService::getDevicesByProtocol(const int &protocol)
+{
+    auto resDto = oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>>::createShared();
+    auto devices = _dal.getDataByProtocol(protocol);
     if (devices.size() > 0)
     {
         resDto->data = Vector<oatpp::Object<DeviceDto>>::createShared();

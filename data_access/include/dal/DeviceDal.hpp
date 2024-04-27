@@ -21,7 +21,8 @@ namespace dataAccess
         int createTable();
         bool getDeviceById(const uint32_t &id, DeviceModel &data);
         vector<DeviceModel> getData();
-        int getDeviceCount(const uint32_t &protocol);
+        vector<DeviceModel> getDataByProtocol(const uint32_t &protocol);
+        int getDeviceCount(const uint32_t &productId);
         bool insertData(const DeviceModel &data);
         bool updateData(const DeviceModel &data);
         bool deleteData(const uint32_t &id);

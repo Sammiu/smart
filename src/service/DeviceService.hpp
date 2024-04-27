@@ -27,6 +27,7 @@ public:
     virtual ~DeviceService(){};
 
     oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> getDevices();
+    oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> getDevicesByProtocol(const int &protocol);
     oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> getDeviceById(const uint32_t &id);
     oatpp::Object<ResponseDto<Int32>> getDeviceCount(const uint32_t &productId);
     oatpp::Object<ResponseDto<Boolean>> createDevice(const oatpp::Object<DeviceDto> &dto);

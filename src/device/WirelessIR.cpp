@@ -29,7 +29,7 @@ namespace device
             return;
         }
 
-        _learningData = smart::util::unsignedCharToHexString(data);
+        _learningData = util::Converter::unsignedCharToHexString(data);
         _learningSuccess = true;
         _cond_var.notify_all();
     }
@@ -55,6 +55,24 @@ namespace device
         else
         {
             throw std::runtime_error("Learning timeout");
+        }
+    }
+
+    bool WirelessIR::debugCommand(const std::string &command)
+    {
+        try
+        {
+            _ble.connec();
+
+            _commandCharacPtr = _ble.findCharacteristic(_suuid, _cuuid);
+            std::vector<unsigned char> learn_packet = util::Converter::hexStringToBytes(command);
+            _ble.write(_commandCharacPtr.get(), learn_packet);
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return false;
         }
     }
 }

@@ -7,7 +7,9 @@
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/macro/component.hpp"
 #include "device/WirelessIR.hpp"
-#include "CategoryService.hpp"
+#include "InfraredService.hpp"
+#include "Constants.hpp"
+#include "InfraredDebugDto.hpp"
 
 using namespace std;
 
@@ -16,7 +18,7 @@ using namespace std;
 class InfraredController : public oatpp::web::server::api::ApiController
 {
 private:
-    CategoryService _ctService;
+    InfraredService _service;
 
 public:
     InfraredController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
@@ -25,11 +27,12 @@ public:
     virtual ~InfraredController(){};
 
 public:
-    // ENDPOINT("GET", "/api/category/list", getCategorys)
-    // {
-    //     auto resDto = _ctService.getCategorys();
-    //     return createDtoResponse(Status::CODE_200, resDto);
-    // }
+    ENDPOINT("GET", "/api/infrared/device/list", getInfraredDevices)
+    {
+        DeviceService service;
+        auto resDto = service.getDevicesByProtocol(smart::utils::PROTOCOL_IR);
+        return createDtoResponse(Status::CODE_200, resDto);
+    }
 
     ENDPOINT("GET", "/api/infrared/learning/{mac}", learningCommand, PATH(String, mac))
     {
@@ -49,23 +52,40 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    // ENDPOINT("POST", "/api/category/create", createCategory, BODY_DTO(oatpp::Object<CategoryDto>, categoryDto))
-    // {
-    //     auto resDto = _ctService.createCategory(categoryDto);
-    //     return createDtoResponse(Status::CODE_200, resDto);
-    // }
+    ENDPOINT("POST", "/api/infrared/debug", debugCommand, BODY_DTO(oatpp::Object<InfraredDebugDto>, dto))
+    {
+        auto resDto = ResponseDto<Boolean>::createShared();
+        try
+        {
+            device::WirelessIR wir(dto->mac);
+            resDto->data = wir.debugCommand(dto->command);
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            resDto->success = false;
+            resDto->messagge = e.what();
+        }
+        return createDtoResponse(Status::CODE_200, resDto);
+    }
 
-    // ENDPOINT("PUT", "/api/category/update", updateCategory, BODY_DTO(oatpp::Object<CategoryDto>, categoryDto))
-    // {
-    //     auto resDto = _ctService.updateCategory(categoryDto);
-    //     return createDtoResponse(Status::CODE_200, resDto);
-    // }
+    ENDPOINT("POST", "/api/infrared/batchCreate", batchInsetData, BODY_DTO(Vector<oatpp::Object<InfraredDto>>, irs))
+    {
+        auto resDto = _service.batchInsetData(irs);
+        return createDtoResponse(Status::CODE_200, resDto);
+    }
 
-    // ENDPOINT("DELETE", "/api/category/delete/{categoryId}", deleteCategory, PATH(Int32, categoryId))
-    // {
-    //     auto resDto = _ctService.deleteCategory(categoryId);
-    //     return createDtoResponse(Status::CODE_200, resDto);
-    // }
+    ENDPOINT("GET", "/api/infrared/list/{deviceId}", getInfraredData, PATH(Int32, deviceId))
+    {
+        auto resDto = _service.getData(deviceId);
+        return createDtoResponse(Status::CODE_200, resDto);
+    }
+
+    ENDPOINT("DELETE", "/api/infrared/delete/{id}", deleteData, PATH(Int32, id))
+    {
+        auto resDto = _service.deleteData(id);
+        return createDtoResponse(Status::CODE_200, resDto);
+    }
 };
 
 #include OATPP_CODEGEN_END(ApiController)

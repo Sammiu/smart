@@ -41,6 +41,7 @@ namespace device
         ~WirelessIR(){};
 
         std::string getLearningCmd();
+        bool debugCommand(const std::string &command);
     };
 }
 

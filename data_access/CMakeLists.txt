@@ -4,6 +4,7 @@ set(dataAccess_DAL
     ${CMAKE_CURRENT_SOURCE_DIR}/src/CategoryDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/DeviceDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/FeatDefDal.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/InfraredDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KnxDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ProductDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SpaceDal.cpp

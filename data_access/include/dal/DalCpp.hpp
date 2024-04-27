@@ -6,6 +6,7 @@
 #include "CategoryDal.hpp"
 #include "DeviceDal.hpp"
 #include "FeatDefDal.hpp"
+#include "InfraredDal.hpp"
 #include "KnxDal.hpp"
 #include "ProductDal.hpp"
 #include "SpaceDal.hpp"
