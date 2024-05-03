@@ -40,9 +40,11 @@ namespace extend
             throw std::runtime_error("Peripherals not found after 15 seconds");
         }
         device->enable_connected_notifications([this](BluetoothDevice &d, bool connected, void *usedata)
-                                               { this->_connected = connected; },
+                                               { 
+                                                cout << "enable_connected_notifications connected = "<< connected << endl;
+                                                this->_connected = connected; },
                                                NULL);
-        device->connect();
+
         _devicePtr = std::move(device);
     }
 
@@ -53,6 +55,11 @@ namespace extend
             _connected = false;
             _devicePtr->disconnect();
         }
+    }
+
+    bool BluetoothLE::hasConnected()
+    {
+        return _connected;
     }
 
     bool BluetoothLE::write(BluetoothGattCharacteristic *charac, const std::vector<unsigned char> &arg_value)
@@ -81,19 +88,19 @@ namespace extend
         auto sid_str = suuid.get_string();
         auto cid_str = cuuid.get_string();
 
-        auto service = _devicePtr->find(&sid_str);
+        auto service = _devicePtr->find(&sid_str, std::chrono::seconds(3));
         if (service)
         {
-            auto learnCharac = service->find(&cid_str);
+            auto learnCharac = service->find(&cid_str, std::chrono::seconds(3));
             if (learnCharac)
             {
                 return learnCharac;
             }
-            std::cout << "Failed to read peripheral characteristic" << std::endl;
+            throw std::runtime_error("Failed to read peripheral characteristic");
         }
         else
         {
-            std::cout << "Failed to read peripheral service" << std::endl;
+            throw std::runtime_error("Failed to read peripheral service");
         }
         return nullptr;
     }

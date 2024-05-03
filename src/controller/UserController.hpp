@@ -42,7 +42,7 @@ public:
     // {
     //     auto resDto = ResponseDto::createShared();
     //     resDto->statusCode = 200;
-    //     resDto->messagge = "Hello world!";
+    //     resDto->message = "Hello world!";
     //     return createDtoResponse(Status::CODE_200, resDto);
     // }
 

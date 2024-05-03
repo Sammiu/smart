@@ -16,7 +16,7 @@ public:
 
     DTO_FIELD(Boolean, success) = true;
     DTO_FIELD(Int32, statusCode) = 200;
-    DTO_FIELD(String, messagge);
+    DTO_FIELD(String, message);
     DTO_FIELD(T, data);
 };
 

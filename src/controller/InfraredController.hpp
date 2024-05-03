@@ -47,7 +47,7 @@ public:
         {
             std::cerr << e.what() << '\n';
             resDto->success = false;
-            resDto->messagge = e.what();
+            resDto->message = e.what();
         }
         return createDtoResponse(Status::CODE_200, resDto);
     }
@@ -64,7 +64,7 @@ public:
         {
             std::cerr << e.what() << '\n';
             resDto->success = false;
-            resDto->messagge = e.what();
+            resDto->message = e.what();
         }
         return createDtoResponse(Status::CODE_200, resDto);
     }

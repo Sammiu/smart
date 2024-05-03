@@ -44,6 +44,7 @@ namespace extend
 
         void connec();
         void disconnect();
+        bool hasConnected();
         bool write(BluetoothGattCharacteristic *charac, const std::vector<unsigned char> &arg_value);
         std::unique_ptr<BluetoothGattService> findService(BluetoothUUID &suuid);
         std::unique_ptr<BluetoothGattCharacteristic> findCharacteristic(BluetoothUUID &suuid, BluetoothUUID &cuuid);

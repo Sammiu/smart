@@ -15,7 +15,7 @@
 #include "mqtt/async_client.h"
 
 #include <tinyb.hpp>
-
+#include "BluetoothLEManager.hpp"
 
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
 
@@ -98,9 +98,37 @@ void connect()
     client.disconnect()->wait();
 }
 
+std::vector<std::reference_wrapper<NotifyCallback>> functions;
+
+void push(NotifyCallback callback)
+{
+    functions.push_back(callback);
+}
+
 int main(int argc, char **argv)
 {
-    cout << "process starting..." << endl;
+
+    // std::string mac = "D1:56:24:2F:A6:9D";
+    std::string mac = "FA:25:66:01:09:66";
+    BluetoothLE ble(mac);
+    ble.connec();
+    std::this_thread::sleep_for(std::chrono::seconds(10));
+    ble.disconnect();
+
+    cout << "end" << endl;
+    // std::string HEX_SID = "ffe0";
+    // std::string HEX_CID = "ffe1";
+    // BLEDeviceInfo info(mac, HEX_SID, HEX_CID);
+
+    // auto a = std::bind(&callback1, std::placeholders::_1);
+    // auto b = std::bind(&callback1, std::placeholders::_1);
+
+    // BluetoothLEManager::getIns()->registerNotification(info, a);
+    // BluetoothLEManager::getIns()->registerNotification(info, b);
+    // BluetoothLEManager::getIns()->registerNotification(info, callback2);
+    // BluetoothLEManager::getIns()->registerNotification(info, callback1);
+
+    // BluetoothLEManager::getIns()->connect("D1:56:24:2F:A6:9D");
 
     dataAccess::Environment::initDataTable();
 

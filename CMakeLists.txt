@@ -44,6 +44,7 @@ add_executable(${PROJECT_NAME}
     src/service/InfraredService.cpp
     src/service/ProductService.cpp
     src/BluetoothLE.cpp
+    src/BluetoothLEManager.cpp
     src/device/WirelessIR.cpp
     src/util/Converter.cpp
     main.cpp

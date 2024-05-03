@@ -4,3 +4,4 @@ tinyb/*
 .vscode/*
 build/compile_commands.json
 .history
+smart.db
