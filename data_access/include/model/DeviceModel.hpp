@@ -15,6 +15,7 @@ namespace dataAccess
         uint32_t productId;
         uint32_t spaceId;
         string remoteId;
+        string categoryKey;
         string name;
         string mac;
         string enName;

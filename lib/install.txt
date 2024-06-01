@@ -1,0 +1,40 @@
+
+# 安装 sqlite3 开发包
+1. sudo apt install libsqlite3-dev
+
+
+
+# 安装 oatapp 1.3.0-latest web 框架
+1. cd lib/oatpp
+
+2. mkdir build && cd build
+
+3. cmake ..
+
+4. sudo make install
+
+
+
+# 安装 nlohmann_json库
+1. cd lib/json
+
+2. mkdir build && cd build
+
+3. cmake ..
+
+4. make
+
+5. sudo make install
+
+
+
+# 安装 tinyb 库
+1. cd lib/tinyb
+
+2. mkdir build && cd build
+
+3. cmake ..
+
+4. make
+
+5. sudo make install

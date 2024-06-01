@@ -5,3 +5,8 @@ tinyb/*
 build/compile_commands.json
 .history
 smart.db
+lib/backward-cpp
+lib/json
+lib/oatpp
+lib/SimpleBLE
+lib/tinyb

@@ -14,7 +14,8 @@ public:
     DTO_INIT(ProductDto, DTO);
 
     DTO_FIELD(Int32, id);
-    DTO_FIELD(Int32, type);
+    DTO_FIELD(Int32, categoryId);
+    DTO_FIELD(String, categoryName);
     DTO_FIELD(String, name);
     DTO_FIELD(Int32, nodeType);
     DTO_FIELD(String, nodeName);

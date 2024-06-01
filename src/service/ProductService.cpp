@@ -6,6 +6,8 @@ ProductModel ProductService::dtoToModel(const oatpp::Object<ProductDto> &dto)
     ProductModel prod;
     if (dto->id)
         prod.id = dto->id;
+    if (dto->categoryId)
+        prod.categoryId = dto->categoryId;
     prod.name = dto->name;
     prod.nodeType = dto->nodeType;
     if (dto->description)
@@ -23,9 +25,10 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<ProductDto>>>> ProductService::ge
     {
         auto pdto = ProductDto::createShared();
         pdto->id = pro.id;
+        pdto->categoryId = pro.categoryId;
+        pdto->categoryName = pro.categoryName;
         pdto->name = pro.name;
         pdto->nodeName = smart::utils::nodeTypeMap.at(pro.nodeType);
-        pdto->type = pro.type;
         pdto->description = pro.description;
         pdto->createDateTime = pro.createDateTime;
         pds->data->push_back(std::move(pdto));
@@ -43,7 +46,7 @@ oatpp::Object<ResponseDto<oatpp::Object<ProductDto>>> ProductService::getProduct
     {
         auto prod_ptr = oatpp::Object<ProductDto>::createShared();
         prod_ptr->id = product.id;
-        prod_ptr->type = product.type;
+        prod_ptr->categoryId = product.categoryId;
         prod_ptr->name = product.name;
         prod_ptr->nodeType = product.nodeType;
         prod_ptr->description = product.description;

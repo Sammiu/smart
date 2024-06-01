@@ -37,6 +37,7 @@ oatpp::Object<DeviceDto> DeviceService::modelToDto(const DeviceModel &model)
     dto->id = model.id;
     dto->productId = model.productId;
     dto->spaceId = model.spaceId;
+    dto->categoryKey = model.categoryKey;
     dto->name = model.name;
     dto->productName = model.productName;
     dto->spaceName = model.spaceName;

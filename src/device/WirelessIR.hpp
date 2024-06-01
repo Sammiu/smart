@@ -3,14 +3,14 @@
 #include <iterator>
 #include <iostream>
 #include <thread>
-#include "tinyb.hpp"
-#include "BluetoothLE.hpp"
+#include <condition_variable>
+#include "BLEManager.hpp"
 #include "Converter.hpp"
 
 #ifndef WIRELESS_IR_HPP
 #define WIRELESS_IR_HPP
 
-using namespace extend;
+using namespace ble;
 
 namespace device
 {
@@ -25,16 +25,13 @@ namespace device
     {
     private:
         bool _learningSuccess;
-        BluetoothLE _ble;
-        BluetoothUUID _cuuid;
-        BluetoothUUID _suuid;
+        std::string _mac;
         std::condition_variable _cond_var;
         std::mutex _mtx;
         std::string _learningData;
-        std::unique_ptr<BluetoothGattCharacteristic> _commandCharacPtr;
 
         void activateLearningMode();
-        void learningCommandcallback(std::vector<unsigned char> &data);
+        void learningCommandcallback(std::string command);
 
     public:
         WirelessIR(const std::string &mac);

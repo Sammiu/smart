@@ -49,7 +49,10 @@ namespace dataAccess
     {
         try
         {
-            string sql = "select * from " + _tableName + " where id=:id";
+            string sql = "select " + _tableName + ".*, category.key as categoryKey  from " + _tableName;
+            sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
+            sql.append(" LEFT JOIN category ON category.id = product.categoryId");
+            sql.append(" where " + _tableName + ".id=:id");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             while (query.executeStep())
@@ -64,6 +67,7 @@ namespace dataAccess
                 data.serialNumber = query.getColumn(8).getString();
                 data.description = query.getColumn(9).getString();
                 data.createDateTime = query.getColumn(10).getString();
+                data.categoryKey = query.getColumn(11).getString();
                 return true;
             }
         }
@@ -103,7 +107,7 @@ namespace dataAccess
         vector<DeviceModel> devs;
         try
         {
-            string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName  from " + _tableName;
+            string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName from " + _tableName;
             sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id ");
             sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
             sql.append(" where " + _tableName + ".protocol = :protocol");

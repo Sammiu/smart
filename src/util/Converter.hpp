@@ -14,7 +14,7 @@ namespace util
 
     public:
         static std::string unsignedCharToHexString(const std::vector<unsigned char> &data);
-        static std::vector<unsigned char> hexStringToBytes(const std::string &hexString);
+        static std::string hexStringToBytes(const std::string &hexString);
     };
 }
 

@@ -1,5 +1,8 @@
 #include <iostream>
+#include <csignal>
+#include <unistd.h>
 
+#include "backward.hpp"
 #include "AppComponent.h"
 #include "UserController.hpp"
 #include "CategoryController.hpp"
@@ -12,12 +15,14 @@
 
 #include "lib_sqlite/SQLiteCpp.h"
 #include "dal/Environment.hpp"
-#include "mqtt/async_client.h"
+// #include "mqtt/async_client.h"
 
-#include <tinyb.hpp>
-#include "BluetoothLEManager.hpp"
+#include "BLEManager.hpp"
+#include "WirelessIR.hpp"
 
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
+
+backward::SignalHandling sh;
 
 using namespace std;
 using namespace SQLite;
@@ -54,81 +59,43 @@ void run()
     server.run();
 }
 
-class MqttCallback : public virtual mqtt::callback
+// class MqttCallback : public virtual mqtt::callback
+// {
+// public:
+//     void connection_lost(const string &cause) override
+//     {
+//         cout << "Connection lost: " << cause << endl;
+//     }
+// };
+
+void exitHandler()
 {
-public:
-    void connection_lost(const string &cause) override
-    {
-        cout << "Connection lost: " << cause << endl;
-    }
-};
-
-void connect()
-{
-    const string clientId = "mqtt_publisher";
-    const string serverURI = "tcp://localhost:19880";
-
-    mqtt::async_client client(serverURI, clientId);
-
-    MqttCallback callback;
-    client.set_callback(callback);
-
-    mqtt::connect_options connOptions;
-    connOptions.set_user_name("sammiu");
-    connOptions.set_password("123456peng");
-    connOptions.set_keep_alive_interval(20);
-    connOptions.set_clean_session(true);
-
-    mqtt::token_ptr tok_ptr = client.connect(connOptions);
-    tok_ptr->wait();
-
-    const string topic = "mqtt_test_topic";
-    const string messageStr = "Hello,welcome to MQTT in the service";
-    mqtt::message_ptr pubMsg = mqtt::make_message(topic, messageStr);
-    pubMsg->set_qos(1);
-
-    client.publish(pubMsg)->wait();
-
-    while (true)
-    {
-        std::cout << "\nSleeping for 10 seconds..." << std::endl;
-        std::this_thread::sleep_for(std::chrono::seconds(10));
-    }
-
-    client.disconnect()->wait();
+    BLEManager::getIns()->release();
 }
 
-std::vector<std::reference_wrapper<NotifyCallback>> functions;
-
-void push(NotifyCallback callback)
+void signalHandler(int signum)
 {
-    functions.push_back(callback);
+    BLEManager::getIns()->release();
+    exit(signum);
+}
+
+void sigsegvHandler(int signum)
+{
+    BLEManager::getIns()->release();
+    exit(signum);
 }
 
 int main(int argc, char **argv)
 {
+    atexit(exitHandler);
+    signal(SIGTERM, signalHandler);
+    signal(SIGSEGV, sigsegvHandler);
 
-    // std::string mac = "D1:56:24:2F:A6:9D";
-    std::string mac = "FA:25:66:01:09:66";
-    BluetoothLE ble(mac);
-    ble.connec();
-    std::this_thread::sleep_for(std::chrono::seconds(10));
-    ble.disconnect();
+    // std::cout << "Hello, Backward-cpp!" << std::endl;
 
-    cout << "end" << endl;
-    // std::string HEX_SID = "ffe0";
-    // std::string HEX_CID = "ffe1";
-    // BLEDeviceInfo info(mac, HEX_SID, HEX_CID);
-
-    // auto a = std::bind(&callback1, std::placeholders::_1);
-    // auto b = std::bind(&callback1, std::placeholders::_1);
-
-    // BluetoothLEManager::getIns()->registerNotification(info, a);
-    // BluetoothLEManager::getIns()->registerNotification(info, b);
-    // BluetoothLEManager::getIns()->registerNotification(info, callback2);
-    // BluetoothLEManager::getIns()->registerNotification(info, callback1);
-
-    // BluetoothLEManager::getIns()->connect("D1:56:24:2F:A6:9D");
+    // // 模拟一个段错误
+    // int *ptr = nullptr;
+    // *ptr = 42;
 
     dataAccess::Environment::initDataTable();
 

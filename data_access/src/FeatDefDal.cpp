@@ -177,7 +177,7 @@ namespace dataAccess
         {
             nlohmann::json specsJsonStr = data.dataSpecs;
             nlohmann::json specsListJsonStr = data.dataSpecsList;
-            std::string sql = "UPDATE " + _tableName + " set name=:name,productId=:productId,identifier=:identifier,dataType=:dataType,dataTypeName=:dataTypeName";
+            std::string sql = "UPDATE " + _tableName + " set name=:name,productId=:productId,identifier=:identifier,dataType=:dataType,dataTypeName=:dataTypeName,";
             sql.append("dataSpecs=:dataSpecs,dataSpecsList=:dataSpecsList,rwFlag=:rwFlag,description=:description where id=:id");
             Statement query(getHandle(), sql);
             query.bind(":id", data.id);

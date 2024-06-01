@@ -11,20 +11,22 @@ set(CMAKE_CXX_FLAGS "-g -Wall -fPIC ${CMAKE_CXX_FLAGS}")
 
 set(CMAKE_BUILD_TYPE Debug)
 
-set(PAHO_MQTT_C_LIBRARIES paho-mqtt3a)
-set(PAHO_MQTT_CPP_LIBRARIES paho-mqttpp3)
+# set(PAHO_MQTT_C_LIBRARIES paho-mqtt3a)
+# set(PAHO_MQTT_CPP_LIBRARIES paho-mqttpp3)
 
 add_subdirectory(sqlite_cpp)
 add_subdirectory(data_access)
-add_subdirectory(backward-cpp)
-add_subdirectory(tinyb)
+add_subdirectory(lib/backward-cpp)
+# add_subdirectory(lib/tinyb)
+add_subdirectory(lib/SimpleBLE/simplebluez)
 add_subdirectory(utils)
 
-find_package(oatpp REQUIRED)
+find_package(oatpp 1.3.0 REQUIRED)
 find_package(nlohmann_json 3.11.3 REQUIRED)
 
 include_directories(
     ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/ble
     ${CMAKE_SOURCE_DIR}/src/pool
     ${CMAKE_SOURCE_DIR}/src/queue
     ${CMAKE_SOURCE_DIR}/src/device
@@ -32,6 +34,7 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/src/service
     ${CMAKE_SOURCE_DIR}/src/controller
     ${CMAKE_SOURCE_DIR}/src/util
+    ${CMAKE_SOURCE_DIR}/lib/backward-cpp
 )
 
 add_executable(${PROJECT_NAME}
@@ -43,21 +46,23 @@ add_executable(${PROJECT_NAME}
     src/service/FeatDefService.cpp
     src/service/InfraredService.cpp
     src/service/ProductService.cpp
-    src/BluetoothLE.cpp
-    src/BluetoothLEManager.cpp
+    src/ble/BluetoothLE.cpp
+    src/ble/BLEManager.cpp
     src/device/WirelessIR.cpp
     src/util/Converter.cpp
     main.cpp
-    ${BACKWARD_ENABLE}
 )
 
 target_link_libraries(${PROJECT_NAME}
+    backward
+    nlohmann_json::nlohmann_json
     oatpp::oatpp
     SQLiteCpp
-    tinyb
     dataAccess
+    simplebluez::simplebluez
+    # tinyb
     utils
-    nlohmann_json::nlohmann_json
-    ${PAHO_MQTT_C_LIBRARIES}
-    ${PAHO_MQTT_CPP_LIBRARIES}
+  
+    # ${PAHO_MQTT_C_LIBRARIES}
+    # ${PAHO_MQTT_CPP_LIBRARIES}
 )

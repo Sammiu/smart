@@ -21,7 +21,7 @@ namespace dataAccess
 
         int createTable();
         vector<ProductModel> getData();
-        bool getDataById(const int &categoryId, ProductModel &category);
+        bool getDataById(const int &pid, ProductModel &product);
         bool insertData(const ProductModel &data);
         bool updateData(const ProductModel &data);
         bool deleteData(const int &id);

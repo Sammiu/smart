@@ -6,14 +6,11 @@
     "tasks": [
         {
             "type": "shell",
-            "label": "root",
-            "command":"echo",
+            "label": "power",
+            "command":"bluetoothctl",
             "args": [
-                "1",
-                "|",
-                "sudo",
-                "-S",
-                "-i"
+                "power",
+                "on"
             ]
         },
         {
@@ -38,9 +35,18 @@
             "label": "Build",
             "dependsOrder": "sequence", // 按列出的顺序执行任务依赖项
             "dependsOn": [
-                // "root",
+                "power",
                 "cmake",
                 "make"
+            ]
+        },
+        {
+            "label": "cleanup",
+            "type": "shell",
+            "command":"bluetoothctl",
+            "args": [
+                "power",
+                "off"
             ]
         }
     ]

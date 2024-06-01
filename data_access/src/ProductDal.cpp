@@ -9,7 +9,7 @@ namespace dataAccess
             string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                       "[type] INTEGER,"
+                       "[categoryId] INTEGER,"
                        "[name] VARCHAR(50),"
                        "[nodeType] INTEGER,"
                        "[description] VARCHAR(200),"
@@ -26,20 +26,23 @@ namespace dataAccess
 
     vector<ProductModel> ProductDal::getData()
     {
-        vector<ProductModel> cs;
+        vector<ProductModel> prods;
         try
         {
-            string sql = "select * from " + _tableName;
+            string sql = "select " + _tableName + ".*,category.name,category.key from " + _tableName;
+            sql.append(" left join category on " + _tableName + ".categoryId = category.id");
             Statement query(getHandle(), sql);
             while (query.executeStep())
             {
-                ProductModel category;
-                category.id = query.getColumn(0);
-                category.name = query.getColumn(2).getString();
-                category.nodeType = query.getColumn(3);
-                category.description = query.getColumn(4).getString();
-                category.createDateTime = query.getColumn(5).getString();
-                cs.push_back(std::move(category));
+                ProductModel product;
+                product.id = query.getColumn(0);
+                product.categoryId = query.getColumn(1);
+                product.categoryName = query.getColumn(6).getString();
+                product.name = query.getColumn(2).getString();
+                product.nodeType = query.getColumn(3);
+                product.description = query.getColumn(4).getString();
+                product.createDateTime = query.getColumn(5).getString();
+                prods.push_back(std::move(product));
             }
         }
         catch (const std::exception &e)
@@ -47,25 +50,25 @@ namespace dataAccess
             std::cerr << e.what() << '\n';
         }
 
-        return cs;
+        return prods;
     }
 
-    bool ProductDal::getDataById(const int &categoryId, ProductModel &category)
+    bool ProductDal::getDataById(const int &pid, ProductModel &product)
     {
         bool hasData = false;
         try
         {
             string sql = "select * from " + _tableName + " where id = ?";
             Statement query(getHandle(), sql);
-            query.bind(1, categoryId);
+            query.bind(1, pid);
 
             if (query.executeStep())
             {
-                category.id = query.getColumn(0);
-                category.type = query.getColumn(1);
-                category.name = query.getColumn(2).getString();
-                category.nodeType = query.getColumn(3);
-                category.description = query.getColumn(4).getString();
+                product.id = query.getColumn(0);
+                product.categoryId = query.getColumn(1);
+                product.name = query.getColumn(2).getString();
+                product.nodeType = query.getColumn(3);
+                product.description = query.getColumn(4).getString();
                 hasData = true;
             }
         }
@@ -81,8 +84,9 @@ namespace dataAccess
     {
         try
         {
-            string sql = "INSERT INTO " + _tableName + "(name,nodeType,description) VALUES(:name,:nodeType,:description)";
+            string sql = "INSERT INTO " + _tableName + "(categoryId,name,nodeType,description) VALUES(:categoryId,:name,:nodeType,:description)";
             Statement query(getHandle(), sql);
+            query.bind(":categoryId", data.categoryId);
             query.bind(":name", data.name);
             query.bind(":nodeType", data.nodeType);
             query.bind(":description", data.description);
@@ -101,8 +105,9 @@ namespace dataAccess
     {
         try
         {
-            std::string sql = "UPDATE " + _tableName + " set name=:name, nodeType=:nodeType, description=:description where id=:id";
+            std::string sql = "UPDATE " + _tableName + " set categoryId=:categoryId, name=:name, nodeType=:nodeType, description=:description where id=:id";
             Statement query(getHandle(), sql);
+            query.bind(":categoryId", data.categoryId);
             query.bind(":name", data.name);
             query.bind(":nodeType", data.nodeType);
             query.bind(":description", data.description);

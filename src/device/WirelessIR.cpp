@@ -2,52 +2,54 @@
 
 namespace device
 {
-    const std::string HEX_SID = "ffe0";
-    const std::string HEX_CID = "ffe1";
+    const std::string SUUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
+    const std::string CUUID = "0000ffe1-0000-1000-8000-00805f9b34fb";
     const unsigned short int PACK_SIZE = 236;
     const unsigned char PACK_FOOTER = 0xfd;
     const unsigned char PACK_HEADER = 0xdf;
 
     WirelessIR::WirelessIR(const std::string &mac) : _learningSuccess(false),
-                                                     _ble(std::move(BluetoothLE(mac))),
-                                                     _cuuid(BluetoothUUID(HEX_CID)),
-                                                     _suuid(BluetoothUUID(HEX_SID))
+                                                     _mac(mac)
     {
     }
 
     void WirelessIR::activateLearningMode()
     {
         std::vector<unsigned char> learn_packet{0xfd, 0xfd, 0xf1, 0xf2, 0xdf};
-        _ble.write(_commandCharacPtr.get(), learn_packet);
+        BLELinkInfo linkInfo(_mac, SUUID, CUUID);
+        BLEManager::getIns()->writeValue(linkInfo, std::string(learn_packet.begin(), learn_packet.end()));
     }
 
-    void WirelessIR::learningCommandcallback(std::vector<unsigned char> &data)
+    void WirelessIR::learningCommandcallback(std::string command) 
     {
-        std::cout << "learningCommandcallback data length" << data.size() << std::endl;
-        if (data.size() < PACK_SIZE)
+        std::stringstream hexStringStream;
+        for (size_t i = 0; i < command.size(); ++i)
         {
-            return;
+            hexStringStream << std::hex << std::setw(2) << std::setfill('0') << static_cast<uint32_t>(static_cast<uint8_t>(command[i]));
+            if (i != command.size() - 1)
+            {
+                hexStringStream << " ";
+            }
         }
-
-        _learningData = util::Converter::unsignedCharToHexString(data);
+        _learningData = hexStringStream.str();
         _learningSuccess = true;
         _cond_var.notify_all();
     }
 
     std::string WirelessIR::getLearningCmd()
     {
-        _ble.connec();
 
-        auto callback = std::bind(&WirelessIR::learningCommandcallback, this, std::placeholders::_1);
-        _commandCharacPtr = _ble.findCharacteristic(_suuid, _cuuid);
-        _commandCharacPtr->enable_value_notifications(callback);
+        auto callback = make_shared<NotifyCallback>(std::bind(&WirelessIR::learningCommandcallback, this, std::placeholders::_1));
+        BLELinkInfo linkInfo(_mac, SUUID, CUUID);
+        BLEManager::getIns()->connect(_mac);
+        BLEManager::getIns()->putNotification(linkInfo, callback);
         _learningSuccess = false;
 
         activateLearningMode();
 
         std::unique_lock<std::mutex> lock(_mtx);
 
-        if (_cond_var.wait_for(lock, std::chrono::seconds(12), [this]
+        if (_cond_var.wait_for(lock, std::chrono::seconds(60), [this]
                                { return this->_learningSuccess; }))
         {
             return _learningData;
@@ -56,17 +58,18 @@ namespace device
         {
             throw std::runtime_error("Learning timeout");
         }
+
+        return "";
     }
 
     bool WirelessIR::debugCommand(const std::string &command)
     {
         try
         {
-            _ble.connec();
+            BLELinkInfo linkInfo(_mac, SUUID, CUUID);
 
-            _commandCharacPtr = _ble.findCharacteristic(_suuid, _cuuid);
-            std::vector<unsigned char> learn_packet = util::Converter::hexStringToBytes(command);
-            _ble.write(_commandCharacPtr.get(), learn_packet);
+            std::string packet = util::Converter::hexStringToBytes(command);
+            BLEManager::getIns()->writeValue(linkInfo, std::move(packet));
             return true;
         }
         catch (const std::exception &e)
@@ -74,5 +77,7 @@ namespace device
             std::cerr << e.what() << '\n';
             return false;
         }
+
+        return false;
     }
 }

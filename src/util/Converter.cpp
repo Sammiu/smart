@@ -15,8 +15,8 @@ namespace util
         return value;
     }
 
-    std::vector<unsigned char> Converter::hexStringToBytes(const std::string &hexString)
-     {
+    std::string Converter::hexStringToBytes(const std::string &hexString)
+    {
         std::istringstream iss(hexString);
         std::string token;
         std::vector<unsigned char> bytes;
@@ -27,6 +27,6 @@ namespace util
             bytes.push_back(byte);
         }
 
-        return bytes;
+        return std::string(bytes.begin(), bytes.end());
     }
 }

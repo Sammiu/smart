@@ -19,6 +19,7 @@ public:
     DTO_FIELD(String, remoteId);
     DTO_FIELD(String, name);
     DTO_FIELD(String, enName);
+    DTO_FIELD(String, categoryKey);
     DTO_FIELD(String, productName);
     DTO_FIELD(String, spaceName);
     DTO_FIELD(String, mac);

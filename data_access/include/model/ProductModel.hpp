@@ -8,7 +8,8 @@ namespace dataAccess
     {
         int id;
         string name;
-        int type;
+        int categoryId;
+        string categoryName;
         int nodeType;
         string description;
         string createDateTime;
