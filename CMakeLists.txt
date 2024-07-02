@@ -40,16 +40,20 @@ include_directories(
 add_executable(${PROJECT_NAME}
     src/pool/ThreadWorker.cpp
     src/pool/ThreadPool.cpp
-    src/service/SpaceService.cpp
+
     src/service/CategoryService.cpp
     src/service/DeviceService.cpp
     src/service/FeatDefService.cpp
     src/service/InfraredService.cpp
     src/service/ProductService.cpp
+    src/service/RFrequencyService.cpp
+    src/service/SpaceService.cpp
     src/ble/BluetoothLE.cpp
     src/ble/BLEManager.cpp
     src/device/WirelessIR.cpp
+    src/device/WirelessRF.cpp
     src/util/Converter.cpp
+    src/util/SerialPort.cpp
     main.cpp
 )
 

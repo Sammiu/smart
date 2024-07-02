@@ -69,6 +69,7 @@ namespace device
             BLELinkInfo linkInfo(_mac, SUUID, CUUID);
 
             std::string packet = util::Converter::hexStringToBytes(command);
+            BLEManager::getIns()->connect(_mac);
             BLEManager::getIns()->writeValue(linkInfo, std::move(packet));
             return true;
         }

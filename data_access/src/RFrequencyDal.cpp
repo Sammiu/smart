@@ -1,0 +1,144 @@
+#include "dal/RFrequencyDal.hpp"
+
+namespace dataAccess
+{
+    int RFrequencyDal::createTable()
+    {
+        try
+        {
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            sql.append("]("
+                       "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[deviceId] INTEGER,"
+                       "[name] VARCHAR(50),"
+                       "[value] VARCHAR(50),"
+                       "[command] VARCHAR(60),"
+                       "[desc] VARCHAR(80),"
+                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+            return _database_ptr->exec(sql);
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return NOT_OK;
+    }
+
+    vector<RFrequencyModel> RFrequencyDal::getConfigByDeviceId(const uint32_t &deviceId)
+    {
+        vector<RFrequencyModel> irs;
+        try
+        {
+            string sql = "select * from " + _tableName + " where deviceId=:deviceId";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":deviceId", deviceId);
+            while (query.executeStep())
+            {
+                RFrequencyModel data;
+                data.id = query.getColumn(0);
+                data.deviceId = query.getColumn(1);
+                data.name = query.getColumn(2).getString();
+                data.value = query.getColumn(3).getString();
+                data.command = query.getColumn(4).getString();
+                data.desc = query.getColumn(5).getString();
+                data.createTime = query.getColumn(6).getString();
+                irs.push_back(std::move(data));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return irs;
+    }
+
+    bool RFrequencyDal::insertData(const RFrequencyModel &data)
+    {
+        try
+        {
+            string sql = "insert into " + _tableName;
+            sql.append("(deviceId,name,value,command,desc)");
+            sql.append("values(:deviceId,:name,:value,:command,:desc)");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":deviceId", data.deviceId);
+            query.bind(":name", data.name);
+            query.bind(":value", data.value);
+            query.bind(":command", data.command);
+            query.bind(":desc", data.desc);
+            query.exec();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
+    }
+
+    bool RFrequencyDal::updateData(const RFrequencyModel &data)
+    {
+        try
+        {
+            string sql = "update " + _tableName;
+            sql.append(" set name=:name, value=:value, command=:command, desc=:desc");
+            sql.append("where id=:id");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", data.id);
+            query.bind(":name", data.name);
+            query.bind(":value", data.value);
+            query.bind(":command", data.command);
+            query.bind(":desc", data.desc);
+            return query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
+    }
+
+    bool RFrequencyDal::deleteData(const uint32_t &deviceId)
+    {
+        try
+        {
+            string sql = "delete from " + _tableName + " where deviceId=:deviceId";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":deviceId", deviceId);
+            return query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
+    }
+
+    bool RFrequencyDal::saveData(const vector<RFrequencyModel> &data)
+    {
+        Transaction trans(getDatabase());
+        try
+        {
+            for (auto &item : data)
+            {
+                if (item.id > 0)
+                {
+                    updateData(item);
+                }
+                else
+                {
+                    insertData(item);
+                }
+            }
+            trans.commit();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            trans.rollback();
+            std::cerr << e.what() << '\n';
+        }
+        return false;
+    }
+}

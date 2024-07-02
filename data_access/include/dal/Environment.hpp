@@ -24,6 +24,7 @@ namespace dataAccess
             InfraredDal(database).createTable();
             KnxDal(database).createTable();
             ProductDal(database).createTable();
+            RFrequencyDal(database).createTable();
             SpaceDal(database).createTable();
             UserDal(database).createTable();
             WirelessDal(database).createTable();

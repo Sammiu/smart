@@ -10,6 +10,7 @@
 #include "FeatDefController.hpp"
 #include "InfraredController.hpp"
 #include "ProductController.hpp"
+#include "RFrequencyController.hpp"
 #include "SpaceController.hpp"
 #include <oatpp/network/Server.hpp>
 
@@ -19,6 +20,7 @@
 
 #include "BLEManager.hpp"
 #include "WirelessIR.hpp"
+#include "WirelessRF.hpp"
 
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
 
@@ -43,6 +45,7 @@ void run()
     router->addController(std::make_shared<FeatDefController>());
     router->addController(std::make_shared<InfraredController>());
     router->addController(std::make_shared<ProductController>());
+    router->addController(std::make_shared<RFrequencyController>());
     router->addController(std::make_shared<SpaceController>());
 
     /* Get connection handler component */
@@ -68,6 +71,10 @@ void run()
 //     }
 // };
 
+void receiveRFData(std::string data)
+{
+}
+
 void exitHandler()
 {
     BLEManager::getIns()->release();
@@ -91,13 +98,13 @@ int main(int argc, char **argv)
     signal(SIGTERM, signalHandler);
     signal(SIGSEGV, sigsegvHandler);
 
-    // std::cout << "Hello, Backward-cpp!" << std::endl;
-
-    // // 模拟一个段错误
-    // int *ptr = nullptr;
-    // *ptr = 42;
-
     dataAccess::Environment::initDataTable();
+
+    // auto callback = make_shared<ReceiverCallback>(receiveRFData);
+    // std::string portName = "/dev/ttyUSB0";
+    // WirelessRF wRF(portName, B9600);
+    // wRF.openPort();
+    // wRF.runAsyncReceiver(callback);
 
     oatpp::base::Environment::init();
     run();

@@ -16,7 +16,7 @@ namespace dataAccess
         inline FeatDefModel dataToObject(SQLite::Statement &query);
 
         std::unordered_map<std::string, std::string> jsonToMap(const std::string &jsonString);
-        std::list<std::unordered_map<std::string, std::string>> jsonToArrayOfMaps(const std::string& jsonString);
+        std::list<std::unordered_map<std::string, std::string>> jsonToArrayOfMaps(const std::string &jsonString);
 
     public:
         FeatDefDal() : BaseDal<FeatDefModel>(FEAT_DEF_TABLE_NAME) {}
@@ -28,6 +28,7 @@ namespace dataAccess
         bool getDataById(const uint32_t &id, FeatDefModel &feat);
         vector<FeatDefModel> getData();
         vector<FeatDefModel> getDataByProductId(const uint32_t &productId);
+        vector<FeatDefModel> getButtons(const uint32_t &productId);
         bool insertData(const FeatDefModel &data);
         bool updateData(const FeatDefModel &data);
         bool deleteData(const uint32_t &id);

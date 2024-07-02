@@ -7,6 +7,7 @@ set(dataAccess_DAL
     ${CMAKE_CURRENT_SOURCE_DIR}/src/InfraredDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/KnxDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ProductDal.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/RFrequencyDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SpaceDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UserDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/WirelessDal.cpp

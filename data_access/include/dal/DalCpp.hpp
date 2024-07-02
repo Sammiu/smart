@@ -9,6 +9,7 @@
 #include "InfraredDal.hpp"
 #include "KnxDal.hpp"
 #include "ProductDal.hpp"
+#include "RFrequencyDal.hpp"
 #include "SpaceDal.hpp"
 #include "UserDal.hpp"
 #include "WirelessDal.hpp"

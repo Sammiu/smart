@@ -58,7 +58,7 @@ namespace dataAccess
 
     vector<FeatDefModel> FeatDefDal::getData()
     {
-        vector<FeatDefModel> fs;
+        vector<FeatDefModel> feats;
         try
         {
             string sql = "select * from " + _tableName;
@@ -70,7 +70,7 @@ namespace dataAccess
                 category.name = query.getColumn(2).getString();
                 category.description = query.getColumn(4).getString();
                 category.createDateTime = query.getColumn(5).getString();
-                fs.push_back(std::move(category));
+                feats.push_back(std::move(category));
             }
         }
         catch (const std::exception &e)
@@ -78,12 +78,12 @@ namespace dataAccess
             std::cerr << e.what() << '\n';
         }
 
-        return fs;
+        return feats;
     }
 
     vector<FeatDefModel> FeatDefDal::getDataByProductId(const uint32_t &productId)
     {
-        vector<FeatDefModel> fs;
+        vector<FeatDefModel> feats;
         try
         {
             string sql = "select * from " + _tableName + " where productId=:productId";
@@ -100,7 +100,7 @@ namespace dataAccess
                 feat.dataTypeName = query.getColumn(5).getString();
                 feat.dataSpecs = jsonToMap(query.getColumn(6).getString());
                 feat.dataSpecsList = jsonToArrayOfMaps(query.getColumn(7).getString());
-                fs.push_back(std::move(feat));
+                feats.push_back(std::move(feat));
             }
         }
         catch (const std::exception &e)
@@ -108,7 +108,33 @@ namespace dataAccess
             std::cerr << e.what() << '\n';
         }
 
-        return fs;
+        return feats;
+    }
+
+     vector<FeatDefModel> FeatDefDal::getButtons(const uint32_t &productId)
+    {
+        vector<FeatDefModel> feats;
+        try
+        {
+            string sql = "select * from " + _tableName + " where productId=:productId and identifier like 'button_'";
+            Statement query(getHandle(), sql);
+            query.bind(":productId", productId);
+            while (query.executeStep())
+            {
+                FeatDefModel feat;
+                feat.id = query.getColumn(0);
+                feat.productId = query.getColumn(1);
+                feat.name = query.getColumn(2).getString();
+                feat.identifier = query.getColumn(3).getString();
+                feats.push_back(std::move(feat));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return feats;
     }
 
     bool FeatDefDal::getDataById(const uint32_t &id, FeatDefModel &feat)
