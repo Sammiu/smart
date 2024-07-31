@@ -18,6 +18,12 @@ namespace SQLite
         return sqlite3_column_name(_stmtPtr.get(), _index);
     }
 
+    bool Column::getBool() const noexcept
+    {
+        int colVal = sqlite3_column_int(_stmtPtr.get(), _index);
+        return (colVal != 0);
+    }
+
     int32_t Column::getInt() const noexcept
     {
         return sqlite3_column_int(_stmtPtr.get(), _index);

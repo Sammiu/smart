@@ -18,12 +18,13 @@ namespace SQLite
 
         const char *getName() const noexcept;
 
+        bool getBool() const noexcept;
         int32_t getInt() const noexcept;
         uint32_t getUInt() const noexcept;
         int64_t getInt64() const noexcept;
         double getDouble() const noexcept;
 
-        const char *getText(const char* defValue = "") const noexcept;
+        const char *getText(const char *defValue = "") const noexcept;
         const void *getBlod() const noexcept;
         std::string getString() const noexcept;
         int getType() const noexcept;

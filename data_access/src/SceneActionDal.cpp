@@ -1,0 +1,168 @@
+#include "dal/SceneActionDal.hpp"
+
+namespace dataAccess
+{
+    std::unordered_map<std::string, std::string> SceneActionDal::jsonToMap(const std::string &jsonString)
+    {
+        nlohmann::json jsonObject = nlohmann::json::parse(jsonString);
+        std::unordered_map<std::string, std::string> resultMap;
+        for (auto &item : jsonObject.items())
+        {
+            resultMap[item.key()] = item.value();
+        }
+        return resultMap;
+    }
+
+    int SceneActionDal::createTable()
+    {
+        try
+        {
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            sql.append("]("
+                       "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[sceneId] INTEGER CONSTRAINT[foreign_key] REFERENCES[scene]([id]) ON DELETE CASCADE,"
+                       "[thingId] INTEGER,"
+                       "[type] VARCHAR(50),"
+                       "[params] VARCHAR(1000),"
+                       "[enable] INTEGER,"
+                       "[execMode] VARCHAR(50),"
+                       "[delay] INTEGER,"
+                       "[description] INTEGER,"
+                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+            return _database_ptr->exec(sql);
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return NOT_OK;
+    }
+
+    vector<SceneActionModel> SceneActionDal::getData(const uint32_t &sceneId)
+    {
+        vector<SceneActionModel> actions;
+        try
+        {
+            std::string sql = "select " + _tableName + ".*,device.name as dName,scene.name as sName from " + _tableName;
+            sql.append(" left join device on device.id =" + _tableName + ".thingId");
+            sql.append(" left join scene on scene.id =" + _tableName + ".thingId");
+            sql.append(" where " + _tableName + ".sceneId=:sceneId");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":sceneId", sceneId);
+            while (query.executeStep())
+            {
+                SceneActionModel action;
+                action.id = query.getColumn(0);
+                action.sceneId = query.getColumn(1);
+                action.thingId = query.getColumn(2);
+                action.type = query.getColumn(3).getString();
+                action.params = jsonToMap(query.getColumn(4).getString());
+                action.enable = query.getColumn(5).getBool();
+                action.execMode = query.getColumn(6).getString();
+                action.delay = query.getColumn(7);
+                action.description = query.getColumn(8).getString();
+                if (action.type == "smart_device_action")
+                {
+                    action.thingName = query.getColumn(10).getString();
+                }
+                else if (action.type == "smart_scene_action")
+                {
+                    action.thingName = query.getColumn(11).getString();
+                }
+
+                actions.push_back(std::move(action));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return actions;
+    }
+
+    bool SceneActionDal::batchInsetData(const vector<SceneActionModel> &actions)
+    {
+        try
+        {
+            for (auto &item : actions)
+            {
+                insertData(item);
+            }
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return false;
+        }
+    }
+
+    bool SceneActionDal::insertData(const SceneActionModel &data)
+    {
+        std::string sql = "insert into " + _tableName;
+        sql.append(" (sceneId,thingId,type,params,enable,execMode,delay,description)");
+        sql.append("values(:sceneId,:thingId,:type,:params,:enable,:execMode,:delay,:description)");
+        SQLite::Statement query(getHandle(), sql);
+        query.bind(":sceneId", data.sceneId);
+        query.bind(":thingId", data.thingId);
+        query.bind(":type", data.type);
+        if (data.params.empty())
+        {
+            query.bind(":params", nullptr);
+        }
+        else
+        {
+            nlohmann::json paramsJson = data.params;
+            query.bind(":params", paramsJson.dump());
+        }
+        query.bind(":enable", data.enable);
+        query.bind(":execMode", data.execMode);
+        query.bind(":delay", data.delay);
+        query.bind(":description", data.description);
+        query.exec();
+        return true;
+    }
+
+    bool SceneActionDal::updateData(const SceneActionModel &data)
+    {
+        try
+        {
+            std::string sql = "update " + _tableName;
+            sql.append(" set sceneId=:sceneId,thingId=:thingId,type=:type,params=:params,");
+            sql.append("enable=:enable,execMode=:execMode,delay=:delay,description=:description");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":sceneId", data.sceneId);
+            query.bind(":thingId", data.thingId);
+            query.bind(":type", data.type);
+            if (data.params.empty())
+            {
+                query.bind(":params", nullptr);
+            }
+            else
+            {
+                nlohmann::json paramsJson = data.params;
+                query.bind(":params", paramsJson.dump());
+            }
+            query.bind(":enable", data.enable);
+            query.bind(":execMode", data.execMode);
+            query.bind(":delay", data.delay);
+            query.bind(":description", data.description);
+            query.exec();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return false;
+        }
+    }
+
+    bool SceneActionDal::deleteBySceneId(const uint32_t &sceneId)
+    {
+        string sql = "delete from " + _tableName + " where sceneId=:sceneId";
+        SQLite::Statement query(getHandle(), sql);
+        query.bind(":sceneId", sceneId);
+        return query.exec();
+    }
+}

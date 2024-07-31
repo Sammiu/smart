@@ -1,0 +1,220 @@
+#include "dal/SceneDal.hpp"
+#include "dal/SceneActionDal.hpp"
+#include "dal/SceneTriggerDal.hpp"
+
+namespace dataAccess
+{
+    int SceneDal::createTable()
+    {
+        std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+        sql.append("]("
+                   "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                   "[spaceId] INTEGER,"
+                   "[name] VARCHAR(50),"
+                   "[enable] INTEGER,"
+                   "[description] VARCHAR(100),"
+                   "[createTime] DATETIME DEFAULT(datetime()));");
+        return _database_ptr->exec(sql);
+    }
+
+    vector<SceneModel> SceneDal::getData()
+    {
+        vector<SceneModel> scenes;
+        try
+        {
+            std::string sql = "select * from " + _tableName;
+            SQLite::Statement query(getHandle(), sql);
+            while (query.executeStep())
+            {
+                SceneModel scene;
+                scene.id = query.getColumn(0);
+                scene.spaceId = query.getColumn(1);
+                scene.name = query.getColumn(2).getString();
+                scene.enable = query.getColumn(3).getBool();
+                scene.createDateTime = query.getColumn(5).getString();
+                scenes.push_back(scene);
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return scenes;
+    }
+
+    vector<SceneModel> SceneDal::getDataWithNotInclude(const int &sceneId)
+    {
+        vector<SceneModel> scenes;
+        try
+        {
+            std::string sql = "select * from " + _tableName + " where id !=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", sceneId);
+            while (query.executeStep())
+            {
+                SceneModel scene;
+                scene.id = query.getColumn(0);
+                scene.spaceId = query.getColumn(1);
+                scene.name = query.getColumn(2).getString();
+                scene.enable = query.getColumn(3).getBool();
+                scene.createDateTime = query.getColumn(5).getString();
+                scenes.push_back(scene);
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return scenes;
+    }
+
+    bool SceneDal::getDataById(const int &sceneId, SceneModel &scene)
+    {
+        try
+        {
+            std::string sql = "select * from " + _tableName + " where id=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", sceneId);
+            while (query.executeStep())
+            {
+                scene.id = query.getColumn(0);
+                scene.spaceId = query.getColumn(1);
+                scene.name = query.getColumn(2).getString();
+                scene.enable = query.getColumn(3).getBool();
+                scene.description = query.getColumn(4).getString();
+                return true;
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
+    }
+
+    bool SceneDal::updateStatus(const int &sceneId, bool enable)
+    {
+        try
+        {
+            std::string sql = "update " + _tableName + " set enable=:enable where id=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":enable", enable);
+            query.bind(":id", sceneId);
+            query.exec();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return false;
+        }
+    }
+
+    bool SceneDal::insertData(const SceneModel &data)
+    {
+        Transaction trans(getDatabase());
+        try
+        {
+            std::string sql = "insert into " + _tableName;
+            sql.append("(spaceId,name,enable,description)");
+            sql.append("values(:spaceId,:name,:enable,:description)");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":spaceId", data.spaceId);
+            query.bind(":name", data.name);
+            query.bind(":enable", data.enable);
+            query.bind(":description", data.description);
+            int sceneId = query.execTheReturnRowId();
+
+            SceneActionDal actionDal(_database_ptr);
+            for (auto action : data.actions)
+            {
+                action.sceneId = sceneId;
+                actionDal.insertData(action);
+            }
+
+            SceneTriggerDal triggerDal(_database_ptr);
+
+            for (auto trigger : data.triggers)
+            {
+                trigger.sceneId = sceneId;
+                triggerDal.insertData(trigger);
+            }
+
+            trans.commit();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            trans.rollback();
+        }
+        return false;
+    }
+
+    bool SceneDal::updateData(const SceneModel &data)
+    {
+        Transaction trans(getDatabase());
+        try
+        {
+            std::string sql = "update " + _tableName;
+            sql.append(" set spaceId=:spaceId, name=:name, description=:description where id=:id");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", data.id);
+            query.bind(":spaceId", data.spaceId);
+            query.bind(":name", data.name);
+            query.bind(":description", data.description);
+            query.exec();
+
+            SceneActionDal actionDal(_database_ptr);
+            actionDal.deleteBySceneId(data.id);
+            for (auto action : data.actions)
+            {
+                action.sceneId = data.id;
+                actionDal.insertData(action);
+            }
+
+            SceneTriggerDal triggerDal(_database_ptr);
+            triggerDal.deleteBySceneId(data.id);
+            for (auto trigger : data.triggers)
+            {
+                trigger.sceneId = data.id;
+                triggerDal.insertData(trigger);
+            }
+
+            trans.commit();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            trans.rollback();
+        }
+        return false;
+    }
+
+    bool SceneDal::deleteData(const uint32_t &id)
+    {
+        Transaction trans(getDatabase());
+        try
+        {
+            string sql = "delete from " + _tableName + " where id=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", id);
+            query.exec();
+
+            SceneActionDal actionDal(_database_ptr);
+            actionDal.deleteBySceneId(id);
+            SceneTriggerDal triggerDal(_database_ptr);
+            triggerDal.deleteBySceneId(id);
+
+            trans.commit();
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            trans.rollback();
+        }
+        return false;
+    }
+}

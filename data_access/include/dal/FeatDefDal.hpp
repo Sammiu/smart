@@ -1,5 +1,6 @@
 #pragma once
 
+#include <set>
 #include "BaseDal.hpp"
 #include "model/FeatDefModel.hpp"
 #include <nlohmann/json.hpp>
@@ -28,7 +29,8 @@ namespace dataAccess
         bool getDataById(const uint32_t &id, FeatDefModel &feat);
         vector<FeatDefModel> getData();
         vector<FeatDefModel> getDataByProductId(const uint32_t &productId);
-        vector<FeatDefModel> getButtons(const uint32_t &productId);
+        bool getButton(const uint32_t &productId, FeatDefModel &data);
+        vector<FeatDefModel> getFeatDataOfScene(std::set<int> prodSet);
         bool insertData(const FeatDefModel &data);
         bool updateData(const FeatDefModel &data);
         bool deleteData(const uint32_t &id);

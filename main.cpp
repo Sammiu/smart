@@ -11,6 +11,7 @@
 #include "InfraredController.hpp"
 #include "ProductController.hpp"
 #include "RFrequencyController.hpp"
+#include "SceneController.hpp"
 #include "SpaceController.hpp"
 #include <oatpp/network/Server.hpp>
 
@@ -46,6 +47,7 @@ void run()
     router->addController(std::make_shared<InfraredController>());
     router->addController(std::make_shared<ProductController>());
     router->addController(std::make_shared<RFrequencyController>());
+    router->addController(std::make_shared<SceneController>());
     router->addController(std::make_shared<SpaceController>());
 
     /* Get connection handler component */

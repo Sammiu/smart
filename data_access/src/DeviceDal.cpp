@@ -128,6 +128,36 @@ namespace dataAccess
         return devs;
     }
 
+    vector<SmartDeviceModel> DeviceDal::getSmartDeviceOfScene()
+    {
+        vector<SmartDeviceModel> devs;
+        try
+        {
+            std::string sql = "select " + _tableName + ".id," + _tableName + ".name";
+            sql.append(",category.id,category.key,category.name,product.id,product.name from " + _tableName);
+            sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
+            sql.append(" LEFT JOIN category ON category.id = product.categoryId");
+            SQLite::Statement quey(getHandle(), sql);
+            while (quey.executeStep())
+            {
+                SmartDeviceModel smDev;
+                smDev.devId = quey.getColumn(0);
+                smDev.devName = quey.getColumn(1).getString();
+                smDev.categoryId = quey.getColumn(2);
+                smDev.categoryKey = quey.getColumn(3).getString();
+                smDev.categoryName = quey.getColumn(4).getString();
+                smDev.productId = quey.getColumn(5);
+                smDev.productName = quey.getColumn(6).getString();
+                devs.push_back(std::move(smDev));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return devs;
+    }
+
     int DeviceDal::getDeviceCount(const uint32_t &productId)
     {
         try

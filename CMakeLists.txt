@@ -47,6 +47,7 @@ add_executable(${PROJECT_NAME}
     src/service/InfraredService.cpp
     src/service/ProductService.cpp
     src/service/RFrequencyService.cpp
+    src/service/SceneService.cpp
     src/service/SpaceService.cpp
     src/ble/BluetoothLE.cpp
     src/ble/BLEManager.cpp

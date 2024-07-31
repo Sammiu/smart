@@ -33,14 +33,17 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<RadioFrequencyDto>>>> RFrequencyS
         auto exist = devDal.getDeviceById(deviceId, devItem);
         if (exist)
         {
-            auto buttons = _featDal.getButtons(devItem.productId);
-            for (auto &button : buttons)
+            FeatDefModel feat;
+            if (_featDal.getButton(devItem.productId, feat))
             {
-                auto dto = oatpp::Object<RadioFrequencyDto>::createShared();
-                dto->deviceId = deviceId;
-                dto->name = button.name;
-                dto->value = button.identifier;
-                resDto->data->push_back(std::move(dto));
+                for (auto &spec : feat.dataSpecsList)
+                {
+                    auto dto = oatpp::Object<RadioFrequencyDto>::createShared();
+                    dto->deviceId = deviceId;
+                    dto->name = spec["label"];
+                    dto->value = spec["name"];
+                    resDto->data->push_back(std::move(dto));
+                }
             }
         }
     }
@@ -63,7 +66,7 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<RadioFrequencyDto>>>> RFrequencyS
 
 oatpp::Object<ResponseDto<Boolean>> RFrequencyService::saveData(const Vector<oatpp::Object<RadioFrequencyDto>> &conf)
 {
-        auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<Boolean>::createShared();
     vector<RFrequencyModel> rfs;
 
     for (auto &rf : *conf)
