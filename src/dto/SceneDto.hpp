@@ -3,7 +3,8 @@
 #ifndef SCENE_DTO_hpp
 #define SCENE_DTO_hpp
 
-#include "ResponseDto.hpp"
+#include "oatpp/core/macro/codegen.hpp"
+#include "oatpp/core/Types.hpp"
 #include "SceneActionDto.hpp"
 #include "SceneTriggerDto.hpp"
 

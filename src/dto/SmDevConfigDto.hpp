@@ -3,7 +3,8 @@
 #ifndef SMART_DEVICE_CONFIG_DTO_hpp
 #define SMART_DEVICE_CONFIG_DTO_hpp
 
-#include "ResponseDto.hpp"
+#include "oatpp/core/macro/codegen.hpp"
+#include "oatpp/core/Types.hpp"
 #include "SmartDevDto.hpp"
 #include "SmDevFeatDto.hpp"
 

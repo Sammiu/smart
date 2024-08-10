@@ -3,7 +3,8 @@
 #ifndef InfraredDto_hpp
 #define InfraredDto_hpp
 
-#include "ResponseDto.hpp"
+#include "oatpp/core/macro/codegen.hpp"
+#include "oatpp/core/Types.hpp"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

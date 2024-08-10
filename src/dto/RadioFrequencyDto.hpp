@@ -3,7 +3,8 @@
 #ifndef REDIO_FREQUENCY_DTO_HPP
 #define REDIO_FREQUENCY_DTO_HPP
 
-#include "ResponseDto.hpp"
+#include "oatpp/core/macro/codegen.hpp"
+#include "oatpp/core/Types.hpp"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 

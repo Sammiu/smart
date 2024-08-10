@@ -5,6 +5,7 @@
 
 #include "dal/ProductDal.hpp"
 #include "ProductDto.hpp"
+#include "ResponseDto.hpp"
 
 #include "oatpp/core/macro/component.hpp"
 #include "oatpp/core/Types.hpp"

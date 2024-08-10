@@ -1,6 +1,12 @@
+
 #include <iostream>
-#include <csignal>
-#include <unistd.h>
+#include <ifaddrs.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <set>
+#include <string>
+#include <vector>
+#include <map>
 
 #include "backward.hpp"
 #include "AppComponent.h"
@@ -9,6 +15,7 @@
 #include "DeviceController.hpp"
 #include "FeatDefController.hpp"
 #include "InfraredController.hpp"
+#include "NetworkConfController.hpp"
 #include "ProductController.hpp"
 #include "RFrequencyController.hpp"
 #include "SceneController.hpp"
@@ -45,6 +52,7 @@ void run()
     router->addController(std::make_shared<DeviceController>());
     router->addController(std::make_shared<FeatDefController>());
     router->addController(std::make_shared<InfraredController>());
+    router->addController(std::make_shared<NetworkConfController>());
     router->addController(std::make_shared<ProductController>());
     router->addController(std::make_shared<RFrequencyController>());
     router->addController(std::make_shared<SceneController>());
@@ -94,12 +102,54 @@ void sigsegvHandler(int signum)
     exit(signum);
 }
 
+
+void printNetworkInterfaces()
+{
+    struct ifaddrs *ifaddr, *ifa;
+
+    if (getifaddrs(&ifaddr) == -1)
+    {
+        perror("getifaddrs");
+        return;
+    }
+
+    for (ifa = ifaddr; ifa != nullptr; ifa = ifa->ifa_next)
+    {
+        if (ifa->ifa_addr == nullptr)
+            continue;
+
+        if (ifa->ifa_addr->sa_family == AF_INET || ifa->ifa_addr->sa_family == AF_INET6)
+        {
+            int family = ifa->ifa_addr->sa_family;
+            std::cout << "Interface: " << ifa->ifa_name << std::endl;
+            char host[1025];
+            if (family == AF_INET)
+            {
+                struct sockaddr_in *addr_in = (struct sockaddr_in *)ifa->ifa_addr;
+                inet_ntop(AF_INET, &addr_in->sin_addr, host, sizeof(host));
+                std::cout << "address: " << host << std::endl;
+            }
+            else if (family == AF_INET6)
+            {
+                struct sockaddr_in6 *addr_in6 = (struct sockaddr_in6 *)ifa->ifa_addr;
+                inet_ntop(AF_INET6, &addr_in6->sin6_addr, host, sizeof(host));
+                std::cout << "address: " << host << std::endl;
+            }
+            else
+            {
+                continue;
+            }
+        }
+    }
+    freeifaddrs(ifaddr);
+}
+
 int main(int argc, char **argv)
 {
     atexit(exitHandler);
     signal(SIGTERM, signalHandler);
     signal(SIGSEGV, sigsegvHandler);
-
+    // printNetworkInterfaces();
     dataAccess::Environment::initDataTable();
 
     // auto callback = make_shared<ReceiverCallback>(receiveRFData);
