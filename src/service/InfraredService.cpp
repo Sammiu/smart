@@ -1,8 +1,8 @@
 #include "InfraredService.hpp"
-
-InfraredModel InfraredService::dtoToModel(const oatpp::Object<InfraredDto> &dto)
+ 
+dataAccess::InfraredModel InfraredService::dtoToModel(const oatpp::Object<InfraredDto> &dto)
 {
-    InfraredModel model;
+    dataAccess::InfraredModel model;
 
     if (dto->id)
         model.id = dto->id;
@@ -25,13 +25,13 @@ InfraredModel InfraredService::dtoToModel(const oatpp::Object<InfraredDto> &dto)
     return model;
 }
 
-oatpp::Object<ResponseDto<Vector<oatpp::Object<InfraredDto>>>> InfraredService::getData(const uint32_t &deviceId)
+oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<InfraredDto>>>> InfraredService::getData(const uint32_t &deviceId)
 {
-    auto resDto = oatpp::Object<ResponseDto<Vector<oatpp::Object<InfraredDto>>>>::createShared();
+    auto resDto = oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<InfraredDto>>>>::createShared();
     auto irs = _dal.getData(deviceId);
     if (irs.size() > 0)
     {
-        resDto->data = Vector<oatpp::Object<InfraredDto>>::createShared();
+        resDto->data = oatpp::Vector<oatpp::Object<InfraredDto>>::createShared();
         for (auto &ir : irs)
         {
             auto dto = InfraredDto::createShared();
@@ -48,10 +48,10 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<InfraredDto>>>> InfraredService::
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> InfraredService::batchInsetData(const Vector<oatpp::Object<InfraredDto>> &irs)
+oatpp::Object<ResponseDto<oatpp::Boolean>> InfraredService::batchInsetData(const oatpp::Vector<oatpp::Object<InfraredDto>> &irs)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
-    vector<InfraredModel> vecIR;
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
+    std::vector<dataAccess::InfraredModel> vecIR;
 
     for (auto &ir : *irs)
     {
@@ -63,18 +63,18 @@ oatpp::Object<ResponseDto<Boolean>> InfraredService::batchInsetData(const Vector
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> InfraredService::insertData(const oatpp::Object<InfraredDto> ir)
+oatpp::Object<ResponseDto<oatpp::Boolean>> InfraredService::insertData(const oatpp::Object<InfraredDto> ir)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     auto data = dtoToModel(ir);
     resDto->success = _dal.insertData(data);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> InfraredService::deleteData(const uint32_t &id)
+oatpp::Object<ResponseDto<oatpp::Boolean>> InfraredService::deleteData(const uint32_t &id)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.deleteData(id);
     resDto->data = resDto->success;
     return resDto;

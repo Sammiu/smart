@@ -60,7 +60,7 @@ void ThreadPool::wakeupAllWorker()
 
 void ThreadPool::init()
 {
-    shared_ptr<ThreadPool> pool_ptr = shared_from_this();
+    std::shared_ptr<ThreadPool> pool_ptr = shared_from_this();
     for (size_t i = 0; i < _size; i++)
     {
         ThreadWorker *worker = new ThreadWorker(i, pool_ptr);

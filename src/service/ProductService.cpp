@@ -1,9 +1,9 @@
 #include "ProductService.hpp"
 #include "Constants.hpp"
 
-ProductModel ProductService::dtoToModel(const oatpp::Object<ProductDto> &dto)
+dataAccess::ProductModel ProductService::dtoToModel(const oatpp::Object<ProductDto> &dto)
 {
-    ProductModel prod;
+    dataAccess::ProductModel prod;
     if (dto->id)
         prod.id = dto->id;
     if (dto->categoryId)
@@ -15,10 +15,10 @@ ProductModel ProductService::dtoToModel(const oatpp::Object<ProductDto> &dto)
     return prod;
 }
 
-oatpp::Object<ResponseDto<Vector<oatpp::Object<ProductDto>>>> ProductService::getProducts()
+oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<ProductDto>>>> ProductService::getProducts()
 {
-    auto pds = ResponseDto<Vector<oatpp::Object<ProductDto>>>::createShared();
-    pds->data = Vector<oatpp::Object<ProductDto>>::createShared();
+    auto pds = ResponseDto<oatpp::Vector<oatpp::Object<ProductDto>>>::createShared();
+    pds->data = oatpp::Vector<oatpp::Object<ProductDto>>::createShared();
 
     auto products = _dal.getData();
     for (auto &pro : products)
@@ -39,7 +39,7 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<ProductDto>>>> ProductService::ge
 oatpp::Object<ResponseDto<oatpp::Object<ProductDto>>> ProductService::getProductById(const int &productId)
 {
     auto res_ptr = ResponseDto<oatpp::Object<ProductDto>>::createShared();
-    ProductModel product;
+    dataAccess::ProductModel product;
     bool hasData = _dal.getDataById(productId, product);
 
     if (hasData)
@@ -56,27 +56,27 @@ oatpp::Object<ResponseDto<oatpp::Object<ProductDto>>> ProductService::getProduct
     return res_ptr;
 }
 
-oatpp::Object<ResponseDto<Boolean>> ProductService::createProduct(const oatpp::Object<ProductDto> &dto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> ProductService::createProduct(const oatpp::Object<ProductDto> &dto)
 {
-    ProductModel pmodel = dtoToModel(dto);
-    auto resDto = ResponseDto<Boolean>::createShared();
+    dataAccess::ProductModel pmodel = dtoToModel(dto);
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.insertData(pmodel);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> ProductService::updateProduct(const oatpp::Object<ProductDto> &dto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> ProductService::updateProduct(const oatpp::Object<ProductDto> &dto)
 {
-    ProductModel model = dtoToModel(dto);
-    auto resDto = ResponseDto<Boolean>::createShared();
+    dataAccess::ProductModel model = dtoToModel(dto);
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.updateData(model);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> ProductService::deleteProduct(const int &productId)
+oatpp::Object<ResponseDto<oatpp::Boolean>> ProductService::deleteProduct(const int &productId)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.deleteData(productId);
     resDto->data = resDto->success;
     return resDto;

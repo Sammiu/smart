@@ -17,9 +17,9 @@ namespace dataAccess
         return _database_ptr->exec(sql);
     }
 
-    vector<SceneModel> SceneDal::getData()
+    std::vector<SceneModel> SceneDal::getData()
     {
-        vector<SceneModel> scenes;
+        std::vector<SceneModel> scenes;
         try
         {
             std::string sql = "select * from " + _tableName;
@@ -42,9 +42,9 @@ namespace dataAccess
         return scenes;
     }
 
-    vector<SceneModel> SceneDal::getDataWithNotInclude(const int &sceneId)
+    std::vector<SceneModel> SceneDal::getDataWithNotInclude(const int &sceneId)
     {
-        vector<SceneModel> scenes;
+        std::vector<SceneModel> scenes;
         try
         {
             std::string sql = "select * from " + _tableName + " where id !=:id";
@@ -112,7 +112,7 @@ namespace dataAccess
 
     bool SceneDal::insertData(const SceneModel &data)
     {
-        Transaction trans(getDatabase());
+        SQLite::Transaction trans(getDatabase());
         try
         {
             std::string sql = "insert into " + _tableName;
@@ -153,7 +153,7 @@ namespace dataAccess
 
     bool SceneDal::updateData(const SceneModel &data)
     {
-        Transaction trans(getDatabase());
+        SQLite::Transaction trans(getDatabase());
         try
         {
             std::string sql = "update " + _tableName;
@@ -194,10 +194,10 @@ namespace dataAccess
 
     bool SceneDal::deleteData(const uint32_t &id)
     {
-        Transaction trans(getDatabase());
+        SQLite::Transaction trans(getDatabase());
         try
         {
-            string sql = "delete from " + _tableName + " where id=:id";
+            std::string sql = "delete from " + _tableName + " where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             query.exec();

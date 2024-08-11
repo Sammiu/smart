@@ -1,6 +1,5 @@
-#pragma once
-
-using namespace std;
+#ifndef IFRARED_MODEL_HPP
+#define IFRARED_MODEL_HPP
 
 namespace dataAccess
 {
@@ -8,10 +7,12 @@ namespace dataAccess
     {
         int id;
         int deviceId;
-        string ctlAttr;
-        string ctlAttrDesc;
-        string ctlAttrValue;
-        string command;
-        string createTime;
+        std::string ctlAttr;
+        std::string ctlAttrDesc;
+        std::string ctlAttrValue;
+        std::string command;
+        std::string createTime;
     };
 }
+
+#endif

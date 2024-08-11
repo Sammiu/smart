@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef SpaceDto_hpp
 #define SpaceDto_hpp
 

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef USER_MODEL_HPP
+#define USER_MODEL_HPP
 
 namespace dataAccess
 {
@@ -11,3 +12,5 @@ namespace dataAccess
         std::string createTime;
     };
 }
+
+#endif

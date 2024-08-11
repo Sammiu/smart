@@ -1,8 +1,6 @@
 #include "ThreadPool.h"
 #include "ThreadWorker.h"
 
-using namespace std;
-
 bool ThreadWorker::enqueue(task_func &func)
 {
     return _queue.enqueue(func);
@@ -27,7 +25,7 @@ void ThreadWorker::run()
 {
     PoolState state;
     task_func func;
-    shared_ptr<ThreadPool> pool_ptr;
+    std::shared_ptr<ThreadPool> pool_ptr;
     while ((pool_ptr = _pool.lock()))
     {
         state = pool_ptr->_state.load();
@@ -47,7 +45,7 @@ void ThreadWorker::run()
                 break;
             else
             {
-                std::unique_lock<mutex> locker(_mtx);
+                std::unique_lock<std::mutex> locker(_mtx);
                 _condi_var.wait(locker);
             }
         }

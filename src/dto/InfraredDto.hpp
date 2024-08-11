@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef InfraredDto_hpp
 #define InfraredDto_hpp
 

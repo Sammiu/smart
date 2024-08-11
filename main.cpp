@@ -1,13 +1,3 @@
-
-#include <iostream>
-#include <ifaddrs.h>
-#include <netinet/in.h>
-#include <arpa/inet.h>
-#include <set>
-#include <string>
-#include <vector>
-#include <map>
-
 #include "backward.hpp"
 #include "AppComponent.h"
 #include "UserController.hpp"
@@ -33,10 +23,6 @@
 // #define _GLIBCXX_USE_CXX11_ABI = 0;
 
 backward::SignalHandling sh;
-
-using namespace std;
-using namespace SQLite;
-using namespace dataAccess;
 
 void run()
 {
@@ -87,61 +73,19 @@ void receiveRFData(std::string data)
 
 void exitHandler()
 {
-    BLEManager::getIns()->release();
+    ble::BLEManager::getIns()->release();
 }
 
 void signalHandler(int signum)
 {
-    BLEManager::getIns()->release();
+    ble::BLEManager::getIns()->release();
     exit(signum);
 }
 
 void sigsegvHandler(int signum)
 {
-    BLEManager::getIns()->release();
+    ble::BLEManager::getIns()->release();
     exit(signum);
-}
-
-
-void printNetworkInterfaces()
-{
-    struct ifaddrs *ifaddr, *ifa;
-
-    if (getifaddrs(&ifaddr) == -1)
-    {
-        perror("getifaddrs");
-        return;
-    }
-
-    for (ifa = ifaddr; ifa != nullptr; ifa = ifa->ifa_next)
-    {
-        if (ifa->ifa_addr == nullptr)
-            continue;
-
-        if (ifa->ifa_addr->sa_family == AF_INET || ifa->ifa_addr->sa_family == AF_INET6)
-        {
-            int family = ifa->ifa_addr->sa_family;
-            std::cout << "Interface: " << ifa->ifa_name << std::endl;
-            char host[1025];
-            if (family == AF_INET)
-            {
-                struct sockaddr_in *addr_in = (struct sockaddr_in *)ifa->ifa_addr;
-                inet_ntop(AF_INET, &addr_in->sin_addr, host, sizeof(host));
-                std::cout << "address: " << host << std::endl;
-            }
-            else if (family == AF_INET6)
-            {
-                struct sockaddr_in6 *addr_in6 = (struct sockaddr_in6 *)ifa->ifa_addr;
-                inet_ntop(AF_INET6, &addr_in6->sin6_addr, host, sizeof(host));
-                std::cout << "address: " << host << std::endl;
-            }
-            else
-            {
-                continue;
-            }
-        }
-    }
-    freeifaddrs(ifaddr);
 }
 
 int main(int argc, char **argv)
@@ -149,7 +93,7 @@ int main(int argc, char **argv)
     atexit(exitHandler);
     signal(SIGTERM, signalHandler);
     signal(SIGSEGV, sigsegvHandler);
-    // printNetworkInterfaces();
+
     dataAccess::Environment::initDataTable();
 
     // auto callback = make_shared<ReceiverCallback>(receiveRFData);
@@ -162,6 +106,6 @@ int main(int argc, char **argv)
     run();
     oatpp::base::Environment::destroy();
 
-    cout << "执行完毕" << endl;
+    std::cout << "执行完毕" << std::endl;
     return 0;
 }

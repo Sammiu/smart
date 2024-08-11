@@ -42,14 +42,14 @@ namespace dataAccess
             std::cerr << e.what() << '\n';
         }
 
-        return NOT_OK;
+        return SQLite::NOT_OK;
     }
 
     bool DeviceDal::getDeviceById(const uint32_t &id, DeviceModel &data)
     {
         try
         {
-            string sql = "select " + _tableName + ".*, category.key as categoryKey  from " + _tableName;
+            std::string sql = "select " + _tableName + ".*, category.key as categoryKey  from " + _tableName;
             sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
             sql.append(" LEFT JOIN category ON category.id = product.categoryId");
             sql.append(" where " + _tableName + ".id=:id");
@@ -78,12 +78,12 @@ namespace dataAccess
         throw std::runtime_error("there was exception, not found device data");
     }
 
-    vector<DeviceModel> DeviceDal::getData()
+    std::vector<DeviceModel> DeviceDal::getData()
     {
-        vector<DeviceModel> devs;
+        std::vector<DeviceModel> devs;
         try
         {
-            string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName  from " + _tableName;
+            std::string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName  from " + _tableName;
             sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id");
             sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
             SQLite::Statement query(getHandle(), sql);
@@ -102,12 +102,12 @@ namespace dataAccess
         return devs;
     }
 
-    vector<DeviceModel> DeviceDal::getDataByProtocol(const uint32_t &protocol)
+    std::vector<DeviceModel> DeviceDal::getDataByProtocol(const uint32_t &protocol)
     {
-        vector<DeviceModel> devs;
+        std::vector<DeviceModel> devs;
         try
         {
-            string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName from " + _tableName;
+            std::string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName from " + _tableName;
             sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id ");
             sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
             sql.append(" where " + _tableName + ".protocol = :protocol");
@@ -128,9 +128,9 @@ namespace dataAccess
         return devs;
     }
 
-    vector<SmartDeviceModel> DeviceDal::getSmartDeviceOfScene()
+    std::vector<SmartDeviceModel> DeviceDal::getSmartDeviceOfScene()
     {
-        vector<SmartDeviceModel> devs;
+        std::vector<SmartDeviceModel> devs;
         try
         {
             std::string sql = "select " + _tableName + ".id," + _tableName + ".name";
@@ -162,7 +162,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "select count(id) as count from " + _tableName + " where productId=:productId";
+            std::string sql = "select count(id) as count from " + _tableName + " where productId=:productId";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":productId", productId);
             while (query.executeStep())
@@ -181,7 +181,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "insert into " + _tableName;
+            std::string sql = "insert into " + _tableName;
             sql.append("(productId,spaceId,name,mac,protocol,serialNumber,description)");
             sql.append("values(:productId,:spaceId,:name,:mac,:protocol,:serialNumber,:description)");
             SQLite::Statement query(getHandle(), sql);
@@ -206,7 +206,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "update " + _tableName;
+            std::string sql = "update " + _tableName;
             sql.append(" set productId=:productId,spaceId=:spaceId,name=:name,mac=:mac,");
             sql.append("protocol=:protocol,serialNumber=:serialNumber,description=:description ");
             sql.append("where id=:id");
@@ -232,7 +232,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "delete from " + _tableName + " where id=:id";
+            std::string sql = "delete from " + _tableName + " where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             return query.exec();

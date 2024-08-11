@@ -6,8 +6,6 @@
 #include <unordered_map>
 #include <string>
 
-using namespace std;
-
 namespace smart
 {
     namespace utils
@@ -26,9 +24,9 @@ namespace smart
         extern const int NODE_TYPE_DEVICE;
         extern const int NODE_TYPE_GATEWAY;
 
-        extern const unordered_map<int, string> mapOfProtocolName;
-        extern const unordered_map<int, string> mapOfDeviceTypeName;
-        extern const unordered_map<int, string> nodeTypeMap;
+        extern const std::unordered_map<int, std::string> mapOfProtocolName;
+        extern const std::unordered_map<int, std::string> mapOfDeviceTypeName;
+        extern const std::unordered_map<int, std::string> nodeTypeMap;
     }
 }
 

@@ -22,12 +22,12 @@ namespace dataAccess
             std::cerr << e.what() << '\n';
         }
 
-        return NOT_OK;
+        return SQLite::NOT_OK;
     }
 
-    bool InfraredDal::checkDataExist(const uint32_t &deviceId, const string &ctlAttr)
+    bool InfraredDal::checkDataExist(const uint32_t &deviceId, const std::string &ctlAttr)
     {
-        string sql = "SELECT COUNT(*) FROM " + _tableName + " WHERE deviceId=:deviceId and ctlAttr=:ctlAttr";
+        std::string sql = "SELECT COUNT(*) FROM " + _tableName + " WHERE deviceId=:deviceId and ctlAttr=:ctlAttr";
         SQLite::Statement query(getHandle(), sql);
         query.bind(":deviceId", deviceId);
         query.bind(":ctlAttr", ctlAttr);
@@ -40,12 +40,12 @@ namespace dataAccess
         return false; // Error occurred or data not found
     }
 
-    vector<InfraredModel> InfraredDal::getData(const uint32_t &deviceId)
+    std::vector<InfraredModel> InfraredDal::getData(const uint32_t &deviceId)
     {
-        vector<InfraredModel> irs;
+        std::vector<InfraredModel> irs;
         try
         {
-            string sql = "select * from " + _tableName + " where deviceId=:deviceId";
+            std::string sql = "select * from " + _tableName + " where deviceId=:deviceId";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":deviceId", deviceId);
             while (query.executeStep())
@@ -69,9 +69,9 @@ namespace dataAccess
         return irs;
     }
 
-    bool InfraredDal::batchInsetData(const vector<InfraredModel> &irs)
+    bool InfraredDal::batchInsetData(const std::vector<InfraredModel> &irs)
     {
-        Transaction trans(getDatabase());
+        SQLite::Transaction trans(getDatabase());
         try
         {
             for (const auto &ir : irs)
@@ -93,7 +93,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "insert into " + _tableName;
+            std::string sql = "insert into " + _tableName;
             sql.append("(deviceId,ctlAttr,ctlAttrDesc,ctlAttrValue,command)");
             sql.append("values(:deviceId,:ctlAttr,:ctlAttrDesc,:ctlAttrValue,:command)");
             SQLite::Statement query(getHandle(), sql);
@@ -116,7 +116,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "update " + _tableName;
+            std::string sql = "update " + _tableName;
             sql.append(" set ctlAttrDesc=:ctlAttrDesc,");
             sql.append("ctlAttrValue=:ctlAttrValue,command=:command");
             sql.append("where deviceId=:deviceId and ctlAttr=:ctlAttr");
@@ -140,7 +140,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "delete from " + _tableName + " where id=:id";
+            std::string sql = "delete from " + _tableName + " where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             return query.exec();

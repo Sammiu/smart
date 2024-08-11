@@ -33,7 +33,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                        "[productId] INTEGER,"
@@ -47,22 +47,22 @@ namespace dataAccess
                        "[description] VARCHAR(200),"
                        "[createDateTime] DATETIME DEFAULT (datetime()));");
             _database_ptr->exec(sql);
-            return OK;
+            return SQLite::OK;
         }
-        catch (const exception &e)
+        catch (const std::exception &e)
         {
-            cerr << e.what() << '\n';
-            return NOT_OK;
+            std::cerr << e.what() << '\n';
+            return SQLite::NOT_OK;
         }
     }
 
-    vector<FeatDefModel> FeatDefDal::getData()
+    std::vector<FeatDefModel> FeatDefDal::getData()
     {
-        vector<FeatDefModel> feats;
+        std::vector<FeatDefModel> feats;
         try
         {
-            string sql = "select * from " + _tableName;
-            Statement query(getHandle(), sql);
+            std::string sql = "select * from " + _tableName;
+            SQLite::Statement query(getHandle(), sql);
             while (query.executeStep())
             {
                 FeatDefModel category;
@@ -81,13 +81,13 @@ namespace dataAccess
         return feats;
     }
 
-    vector<FeatDefModel> FeatDefDal::getDataByProductId(const uint32_t &productId)
+    std::vector<FeatDefModel> FeatDefDal::getDataByProductId(const uint32_t &productId)
     {
-        vector<FeatDefModel> feats;
+        std::vector<FeatDefModel> feats;
         try
         {
-            string sql = "select * from " + _tableName + " where productId=:productId";
-            Statement query(getHandle(), sql);
+            std::string sql = "select * from " + _tableName + " where productId=:productId";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":productId", productId);
             while (query.executeStep())
             {
@@ -115,8 +115,8 @@ namespace dataAccess
     {
         try
         {
-            string sql = "select * from " + _tableName + " where productId=:productId and identifier='button'";
-            Statement query(getHandle(), sql);
+            std::string sql = "select * from " + _tableName + " where productId=:productId and identifier='button'";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":productId", productId);
             while (query.executeStep())
             {
@@ -134,9 +134,9 @@ namespace dataAccess
         return false;
     }
 
-    vector<FeatDefModel> FeatDefDal::getFeatDataOfScene(std::set<int> prodSet)
+    std::vector<FeatDefModel> FeatDefDal::getFeatDataOfScene(std::set<int> prodSet)
     {
-        vector<FeatDefModel> feats;
+        std::vector<FeatDefModel> feats;
         if (!prodSet.empty())
         {
             try
@@ -148,7 +148,7 @@ namespace dataAccess
                                                        return a + ',' + std::to_string(b);
                                                    });
                 std::string sql = "select * from " + _tableName + " where productId in (" + pids + ")";
-                Statement query(getHandle(), sql);
+                SQLite::Statement query(getHandle(), sql);
                 while (query.executeStep())
                 {
                     FeatDefModel feat;
@@ -175,8 +175,8 @@ namespace dataAccess
         bool hasData = false;
         try
         {
-            string sql = "select * from " + _tableName + " where id = :id";
-            Statement query(getHandle(), sql);
+            std::string sql = "select * from " + _tableName + " where id = :id";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
 
             if (query.executeStep())
@@ -207,10 +207,10 @@ namespace dataAccess
         {
             nlohmann::json specsJsonStr = data.dataSpecs;
             nlohmann::json specsListJsonStr = data.dataSpecsList;
-            string sql = "INSERT INTO " + _tableName;
+            std::string sql = "INSERT INTO " + _tableName;
             sql.append("(productId,name,identifier,dataType,dataTypeName,dataSpecs,dataSpecsList,rwFlag,description) VALUES");
             sql.append("(:productId,:name,:identifier,:dataType,:dataTypeName,:dataSpecs,:dataSpecsList,:rwFlag,:description)");
-            Statement query(getHandle(), sql);
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":productId", data.productId);
             query.bind(":name", data.name);
             query.bind(":identifier", data.identifier);
@@ -238,7 +238,7 @@ namespace dataAccess
             nlohmann::json specsListJsonStr = data.dataSpecsList;
             std::string sql = "UPDATE " + _tableName + " set name=:name,productId=:productId,identifier=:identifier,dataType=:dataType,dataTypeName=:dataTypeName,";
             sql.append("dataSpecs=:dataSpecs,dataSpecsList=:dataSpecsList,rwFlag=:rwFlag,description=:description where id=:id");
-            Statement query(getHandle(), sql);
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":id", data.id);
             query.bind(":productId", data.productId);
             query.bind(":name", data.name);
@@ -262,15 +262,15 @@ namespace dataAccess
     {
         try
         {
-            string sql = "DELETE FROM " + _tableName + " where id=:id";
+            std::string sql = "DELETE FROM " + _tableName + " where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             query.exec();
             return true;
         }
-        catch (const exception &e)
+        catch (const std::exception &e)
         {
-            cerr << e.what() << '\n';
+            std::cerr << e.what() << '\n';
             return false;
         }
     }

@@ -10,7 +10,7 @@ std::unordered_map<std::string, std::string> FeatDefService::convertToStdMap(con
     return stdMap;
 }
 
-std::list<std::unordered_map<std::string, std::string>> FeatDefService::convertToStdList(const oatpp::List<oatpp::UnorderedFields<String>> &oatppList)
+std::list<std::unordered_map<std::string, std::string>> FeatDefService::convertToStdList(const oatpp::List<oatpp::UnorderedFields<oatpp::String>> &oatppList)
 {
     std::list<std::unordered_map<std::string, std::string>> stdList;
     for (auto it = oatppList->begin(); it != oatppList->end(); ++it)
@@ -45,9 +45,9 @@ oatpp::List<oatpp::UnorderedMap<oatpp::String, oatpp::String>> FeatDefService::c
     return oatppList;
 }
 
-FeatDefModel FeatDefService::dtoToModel(const oatpp::Object<FeatDefDto> &dto)
+dataAccess::FeatDefModel FeatDefService::dtoToModel(const oatpp::Object<FeatDefDto> &dto)
 {
-    FeatDefModel feat;
+    dataAccess::FeatDefModel feat;
     if (dto->id)
         feat.id = dto->id;
     if (dto->productId)
@@ -68,10 +68,10 @@ FeatDefModel FeatDefService::dtoToModel(const oatpp::Object<FeatDefDto> &dto)
 
 
 
-oatpp::Object<ResponseDto<Vector<oatpp::Object<FeatDefDto>>>> FeatDefService::getFeaturesByProduct(const uint32_t &productId)
+oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<FeatDefDto>>>> FeatDefService::getFeaturesByProduct(const uint32_t &productId)
 {
-    auto feats = ResponseDto<Vector<oatpp::Object<FeatDefDto>>>::createShared();
-    feats->data = Vector<oatpp::Object<FeatDefDto>>::createShared();
+    auto feats = ResponseDto<oatpp::Vector<oatpp::Object<FeatDefDto>>>::createShared();
+    feats->data = oatpp::Vector<oatpp::Object<FeatDefDto>>::createShared();
 
     auto fts = _dal.getDataByProductId(productId);
     for (auto &ft : fts)
@@ -100,7 +100,7 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<FeatDefDto>>>> FeatDefService::ge
 oatpp::Object<ResponseDto<oatpp::Object<FeatDefDto>>> FeatDefService::getFeatureById(const uint32_t &id)
 {
     auto res = ResponseDto<oatpp::Object<FeatDefDto>>::createShared();
-    FeatDefModel feat;
+    dataAccess::FeatDefModel feat;
     bool hasData = _dal.getDataById(id, feat);
 
     if (hasData)
@@ -128,27 +128,27 @@ oatpp::Object<ResponseDto<oatpp::Object<FeatDefDto>>> FeatDefService::getFeature
     return res;
 }
 
-oatpp::Object<ResponseDto<Boolean>> FeatDefService::createFeature(const oatpp::Object<FeatDefDto> &dto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> FeatDefService::createFeature(const oatpp::Object<FeatDefDto> &dto)
 {
-    FeatDefModel feat = dtoToModel(dto);
-    auto resDto = ResponseDto<Boolean>::createShared();
+    dataAccess::FeatDefModel feat = dtoToModel(dto);
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.insertData(feat);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> FeatDefService::updateFeature(const oatpp::Object<FeatDefDto> &dto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> FeatDefService::updateFeature(const oatpp::Object<FeatDefDto> &dto)
 {
-    FeatDefModel feat = dtoToModel(dto);
-    auto resDto = ResponseDto<Boolean>::createShared();
+    dataAccess::FeatDefModel feat = dtoToModel(dto);
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.updateData(feat);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> FeatDefService::deleteFeature(const uint32_t &id)
+oatpp::Object<ResponseDto<oatpp::Boolean>> FeatDefService::deleteFeature(const uint32_t &id)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.deleteData(id);
     resDto->data = resDto->success;
     return resDto;

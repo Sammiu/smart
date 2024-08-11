@@ -1,28 +1,20 @@
-#pragma once
-
 #ifndef ProductController_hpp
 #define ProductController_hpp
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "ProductService.hpp"
-
-using namespace oatpp;
-using namespace std;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class ProductController : public oatpp::web::server::api::ApiController
+class ProductController : public BaseController
 {
 private:
     ProductService _service;
 
 public:
-    ProductController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
+    ProductController() {}
 
-    virtual ~ProductController(){};
+    ~ProductController() {}
 
 public:
     ENDPOINT("GET", "/api/product/list", getProducts)

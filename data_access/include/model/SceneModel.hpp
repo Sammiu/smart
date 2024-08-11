@@ -1,10 +1,8 @@
-#pragma once
+#ifndef SCENE_MODEL_HPP
+#define SCENE_MODEL_HPP
 
-#include <vector>
 #include "SceneActionModel.hpp"
 #include "SceneTriggerModel.hpp"
-
-using namespace std;
 
 namespace dataAccess
 {
@@ -12,12 +10,14 @@ namespace dataAccess
     {
         int id;
         int spaceId;
-        string spaceName;
-        string name;
+        std::string spaceName;
+        std::string name;
         bool enable;
-        vector<SceneActionModel> actions;
-        vector<SceneTriggerModel> triggers;
-        string description;
-        string createDateTime;
+        std::vector<SceneActionModel> actions;
+        std::vector<SceneTriggerModel> triggers;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

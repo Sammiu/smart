@@ -1,14 +1,14 @@
-#pragma once
+#ifndef SCENE_ACTION_DAL_HPP
+#define SCENE_ACTION_DAL_HPP
 
 #include <nlohmann/json.hpp>
 #include "BaseDal.hpp"
 #include "model/SceneActionModel.hpp"
 
-using namespace std;
 
 namespace dataAccess
 {
-    const string SCENE_ACTION_TABLE_NAME = "scene_action";
+    const std::string SCENE_ACTION_TABLE_NAME = "scene_action";
 
     class SceneActionDal : public BaseDal<SceneActionModel>
     {
@@ -19,14 +19,16 @@ namespace dataAccess
     public:
         SceneActionDal() : BaseDal<SceneActionModel>(SCENE_ACTION_TABLE_NAME) {}
 
-        explicit SceneActionDal(shared_ptr<DataBase> &database)
+        explicit SceneActionDal(std::shared_ptr<SQLite::DataBase> &database)
             : BaseDal<SceneActionModel>(SCENE_ACTION_TABLE_NAME, database) {}
 
         int createTable();
-        vector<SceneActionModel> getData(const uint32_t &sceneId);
-        bool batchInsetData(const vector<SceneActionModel> &actions);
+        std::vector<SceneActionModel> getData(const uint32_t &sceneId);
+        bool batchInsetData(const std::vector<SceneActionModel> &actions);
         bool insertData(const SceneActionModel &data);
         bool updateData(const SceneActionModel &data);
         bool deleteBySceneId(const uint32_t &sceneId);
     };
 }
+
+#endif

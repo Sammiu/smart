@@ -1,6 +1,5 @@
-#pragma once
-
-using namespace std;
+#ifndef SCENE_ACTION_MODEL_HPP
+#define SCENE_ACTION_MODEL_HPP
 
 namespace dataAccess
 {
@@ -9,13 +8,15 @@ namespace dataAccess
         int id;
         int sceneId;
         int thingId;
-        string thingName;
-        string type;
-        std::unordered_map<string, string> params;
+        std::string thingName;
+        std::string type;
+        std::unordered_map<std::string, std::string> params;
         bool enable;
-        string execMode;
+        std::string execMode;
         int delay;
-        string description;
-        string createDateTime;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

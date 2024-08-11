@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef NetworkConfController_hpp
 #define NetworkConfController_hpp
 
@@ -7,25 +5,19 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
-
+#include "BaseController.hpp"
 #include "NetworkConfDto.hpp"
 
-using namespace oatpp;
-using namespace std;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class NetworkConfController : public oatpp::web::server::api::ApiController
+class NetworkConfController : public BaseController
 {
 private:
 public:
-    NetworkConfController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
+    NetworkConfController(){}
 
-    virtual ~NetworkConfController() {};
+ ~NetworkConfController() {};
 
     oatpp::List<oatpp::Object<NetworkConfDto>> getNetworkConfs()
     {

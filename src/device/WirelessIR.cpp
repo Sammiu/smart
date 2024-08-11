@@ -16,8 +16,8 @@ namespace device
     void WirelessIR::activateLearningMode()
     {
         std::vector<unsigned char> learn_packet{0xfd, 0xfd, 0xf1, 0xf2, 0xdf};
-        BLELinkInfo linkInfo(_mac, SUUID, CUUID);
-        BLEManager::getIns()->writeValue(linkInfo, std::string(learn_packet.begin(), learn_packet.end()));
+        ble::BLELinkInfo linkInfo(_mac, SUUID, CUUID);
+        ble::BLEManager::getIns()->writeValue(linkInfo, std::string(learn_packet.begin(), learn_packet.end()));
     }
 
     void WirelessIR::learningCommandcallback(std::string command) 
@@ -39,10 +39,10 @@ namespace device
     std::string WirelessIR::getLearningCmd()
     {
 
-        auto callback = make_shared<NotifyCallback>(std::bind(&WirelessIR::learningCommandcallback, this, std::placeholders::_1));
-        BLELinkInfo linkInfo(_mac, SUUID, CUUID);
-        BLEManager::getIns()->connect(_mac);
-        BLEManager::getIns()->putNotification(linkInfo, callback);
+        auto callback = std::make_shared<ble::NotifyCallback>(std::bind(&WirelessIR::learningCommandcallback, this, std::placeholders::_1));
+        ble::BLELinkInfo linkInfo(_mac, SUUID, CUUID);
+        ble::BLEManager::getIns()->connect(_mac);
+        ble::BLEManager::getIns()->putNotification(linkInfo, callback);
         _learningSuccess = false;
 
         activateLearningMode();
@@ -66,11 +66,11 @@ namespace device
     {
         try
         {
-            BLELinkInfo linkInfo(_mac, SUUID, CUUID);
+            ble::BLELinkInfo linkInfo(_mac, SUUID, CUUID);
 
             std::string packet = util::Converter::hexStringToBytes(command);
-            BLEManager::getIns()->connect(_mac);
-            BLEManager::getIns()->writeValue(linkInfo, std::move(packet));
+            ble::BLEManager::getIns()->connect(_mac);
+            ble::BLEManager::getIns()->writeValue(linkInfo, std::move(packet));
             return true;
         }
         catch (const std::exception &e)

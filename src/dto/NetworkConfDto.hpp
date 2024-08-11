@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef NetworkConfDto_hpp
 #define NetworkConfDto_hpp
 

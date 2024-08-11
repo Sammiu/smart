@@ -1,6 +1,6 @@
 #include "SceneService.hpp"
 
-std::unordered_map<std::string, std::string> SceneService::convertToStdMap(const UnorderedMap<String, String> &oatppMap)
+std::unordered_map<std::string, std::string> SceneService::convertToStdMap(const oatpp::UnorderedMap<oatpp::String, oatpp::String> &oatppMap)
 {
     std::unordered_map<std::string, std::string> stdMap;
     for (auto &pair : *oatppMap.get())
@@ -9,10 +9,10 @@ std::unordered_map<std::string, std::string> SceneService::convertToStdMap(const
     }
     return stdMap;
 }
-
-SceneModel SceneService::dtoToModel(const oatpp::Object<SceneDto> &dto)
+ 
+dataAccess::SceneModel SceneService::dtoToModel(const oatpp::Object<SceneDto> &dto)
 {
-    SceneModel scene;
+    dataAccess::SceneModel scene;
     scene.name = dto->name;
     if (dto->id)
         scene.id = dto->id;
@@ -29,10 +29,10 @@ SceneModel SceneService::dtoToModel(const oatpp::Object<SceneDto> &dto)
 
     if (dto->actions)
     {
-        scene.actions = vector<SceneActionModel>();
+        scene.actions = std::vector<dataAccess::SceneActionModel>();
         for (auto it = dto->actions->begin(); it != dto->actions->end(); ++it)
         {
-            SceneActionModel act;
+            dataAccess::SceneActionModel act;
             oatpp::Object<SceneActionDto> actDto = *it;
             if (actDto->id)
                 act.id = actDto->id;
@@ -58,10 +58,10 @@ SceneModel SceneService::dtoToModel(const oatpp::Object<SceneDto> &dto)
 
     if (dto->triggers)
     {
-        scene.triggers = vector<SceneTriggerModel>();
+        scene.triggers = std::vector<dataAccess::SceneTriggerModel>();
         for (auto it = dto->triggers->begin(); it != dto->triggers->end(); ++it)
         {
-            SceneTriggerModel trigger;
+            dataAccess::SceneTriggerModel trigger;
             oatpp::Object<SceneTriggerDto> triDto = *it;
             if (triDto->id)
                 trigger.id = triDto->id;
@@ -109,9 +109,9 @@ oatpp::List<oatpp::UnorderedMap<oatpp::String, oatpp::String>> SceneService::con
     return oatppList;
 }
 
-oatpp::Object<SceneDto> SceneService::modelToDto(const SceneModel &model)
+oatpp::Object<SceneDto> SceneService::modelToDto(const dataAccess::SceneModel &model)
 {
-    auto dto = Object<SceneDto>::createShared();
+    auto dto = oatpp::Object<SceneDto>::createShared();
     dto->id = model.id;
     dto->spaceId = model.spaceId;
     dto->spaceName = model.spaceName;
@@ -123,13 +123,13 @@ oatpp::Object<SceneDto> SceneService::modelToDto(const SceneModel &model)
     return dto;
 }
 
-oatpp::Object<ResponseDto<Vector<oatpp::Object<SceneDto>>>> SceneService::getScenes()
+oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>> SceneService::getScenes()
 {
-    auto resDto = ResponseDto<Vector<oatpp::Object<SceneDto>>>::createShared();
+    auto resDto = ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>::createShared();
     auto scenes = _dal.getData();
     if (scenes.size() > 0)
     {
-        resDto->data = Vector<oatpp::Object<SceneDto>>::createShared();
+        resDto->data = oatpp::Vector<oatpp::Object<SceneDto>>::createShared();
         for (auto scene : scenes)
         {
             auto dto = modelToDto(scene);
@@ -139,13 +139,13 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<SceneDto>>>> SceneService::getSce
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Vector<oatpp::Object<SceneDto>>>> SceneService::getScenesWithNotInclude(const int &sceneId)
+oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>> SceneService::getScenesWithNotInclude(const int &sceneId)
 {
-    auto resDto = ResponseDto<Vector<oatpp::Object<SceneDto>>>::createShared();
+    auto resDto = ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>::createShared();
     auto scenes = _dal.getDataWithNotInclude(sceneId);
     if (scenes.size() > 0)
     {
-        resDto->data = Vector<oatpp::Object<SceneDto>>::createShared();
+        resDto->data = oatpp::Vector<oatpp::Object<SceneDto>>::createShared();
         for (auto scene : scenes)
         {
             auto dto = modelToDto(scene);
@@ -163,7 +163,7 @@ oatpp::Object<ResponseDto<oatpp::Object<SmDevConfigDto>>> SceneService::getSmart
     resDto->data->smartDevFeats = oatpp::Vector<oatpp::Object<SmDevFeatDto>>::createShared();
 
     std::set<int> prodSet;
-    auto smDevs = DeviceDal().getSmartDeviceOfScene();
+    auto smDevs = dataAccess::DeviceDal().getSmartDeviceOfScene();
     for (auto &smDev : smDevs)
     {
         auto smDevDto = oatpp::Object<SmartDevDto>::createShared();
@@ -179,7 +179,7 @@ oatpp::Object<ResponseDto<oatpp::Object<SmDevConfigDto>>> SceneService::getSmart
         prodSet.insert(smDev.productId);
     }
 
-    auto smDevFeats = FeatDefDal().getFeatDataOfScene(prodSet);
+    auto smDevFeats = dataAccess::FeatDefDal().getFeatDataOfScene(prodSet);
     for (auto &feat : smDevFeats)
     {
         auto featDto = oatpp::Object<SmDevFeatDto>::createShared();
@@ -211,13 +211,13 @@ oatpp::Object<ResponseDto<oatpp::Object<SceneDto>>> SceneService::getSceneById(c
 {
     auto resDto = ResponseDto<oatpp::Object<SceneDto>>::createShared();
 
-    SceneModel scene;
+    dataAccess::SceneModel scene;
     bool hasData = _dal.getDataById(sceneId, scene);
 
     if (hasData)
     {
-        SceneActionDal actionDal;
-        SceneTriggerDal triggerDal;
+        dataAccess::SceneActionDal actionDal;
+        dataAccess::SceneTriggerDal triggerDal;
         auto sceDto = oatpp::Object<SceneDto>::createShared();
         sceDto->id = scene.id;
         sceDto->spaceId = scene.spaceId;
@@ -228,10 +228,10 @@ oatpp::Object<ResponseDto<oatpp::Object<SceneDto>>> SceneService::getSceneById(c
         auto actions = actionDal.getData(sceneId);
         if (actions.size() > 0)
         {
-            sceDto->actions = Vector<Object<SceneActionDto>>::createShared();
+            sceDto->actions = oatpp::Vector<oatpp::Object<SceneActionDto>>::createShared();
             for (const auto &action : actions)
             {
-                auto actDto = Object<SceneActionDto>::createShared();
+                auto actDto = oatpp::Object<SceneActionDto>::createShared();
                 actDto->id = action.id;
                 actDto->sceneId = action.sceneId;
                 actDto->thingId = action.thingId;
@@ -249,10 +249,10 @@ oatpp::Object<ResponseDto<oatpp::Object<SceneDto>>> SceneService::getSceneById(c
         auto triggers = triggerDal.getData(sceneId);
         if (triggers.size() > 0)
         {
-            sceDto->triggers = Vector<Object<SceneTriggerDto>>::createShared();
+            sceDto->triggers = oatpp::Vector<oatpp::Object<SceneTriggerDto>>::createShared();
             for (const auto &trigger : triggers)
             {
-                auto trigDto = Object<SceneTriggerDto>::createShared();
+                auto trigDto = oatpp::Object<SceneTriggerDto>::createShared();
                 trigDto->id = trigger.id;
                 trigDto->sceneId = trigger.sceneId;
                 trigDto->thingId = trigger.thingId;
@@ -272,35 +272,35 @@ oatpp::Object<ResponseDto<oatpp::Object<SceneDto>>> SceneService::getSceneById(c
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> SceneService::createScene(const oatpp::Object<SceneDto> &sceneDto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> SceneService::createScene(const oatpp::Object<SceneDto> &sceneDto)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     auto data = dtoToModel(sceneDto);
     resDto->success = _dal.insertData(data);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> SceneService::updateStatus(const int &sceneId, bool enable)
+oatpp::Object<ResponseDto<oatpp::Boolean>> SceneService::updateStatus(const int &sceneId, bool enable)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.updateStatus(sceneId, enable);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> SceneService::updateScene(const oatpp::Object<SceneDto> &sceDto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> SceneService::updateScene(const oatpp::Object<SceneDto> &sceDto)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     auto data = dtoToModel(sceDto);
     resDto->success = _dal.updateData(data);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> SceneService::deleteScene(const int &sceneId)
+oatpp::Object<ResponseDto<oatpp::Boolean>> SceneService::deleteScene(const int &sceneId)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.deleteData(sceneId);
     resDto->data = resDto->success;
     return resDto;

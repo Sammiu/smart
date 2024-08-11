@@ -1,17 +1,18 @@
-#pragma once
-
-using namespace std;
+#ifndef CATEGORY_MODEL_HPP
+#define CATEGORY_MODEL_HPP
 
 namespace dataAccess
 {
     struct CategoryModel
     {
         int id;
-        string key;
-        string name;
-        string icon;
-        string backgorund;
-        string description;
-        string createDateTime;
+        std::string key;
+        std::string name;
+        std::string icon;
+        std::string backgorund;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

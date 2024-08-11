@@ -7,28 +7,21 @@
 #include "ResponseDto.hpp"
 #include "InfraredDto.hpp"
 
-#include "oatpp/core/macro/component.hpp"
-#include "oatpp/core/Types.hpp"
-
-using namespace oatpp;
-using namespace dataAccess;
-using namespace std;
-
 class InfraredService
 {
 private:
-    InfraredDal _dal;
+    dataAccess::InfraredDal _dal;
 
-    InfraredModel dtoToModel(const oatpp::Object<InfraredDto> &dto);
+    dataAccess::InfraredModel dtoToModel(const oatpp::Object<InfraredDto> &dto);
 
 public:
-    InfraredService() : _dal(InfraredDal()){};
+    InfraredService() : _dal(dataAccess::InfraredDal()){};
     virtual ~InfraredService(){};
 
-    oatpp::Object<ResponseDto<Vector<oatpp::Object<InfraredDto>>>> getData(const uint32_t &deviceId);
-    oatpp::Object<ResponseDto<Boolean>> batchInsetData(const Vector<oatpp::Object<InfraredDto>> &irs);
-    oatpp::Object<ResponseDto<Boolean>> insertData(const oatpp::Object<InfraredDto> ir);
-    oatpp::Object<ResponseDto<Boolean>> deleteData(const uint32_t &id);
+    oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<InfraredDto>>>> getData(const uint32_t &deviceId);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> batchInsetData(const oatpp::Vector<oatpp::Object<InfraredDto>> &irs);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> insertData(const oatpp::Object<InfraredDto> ir);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> deleteData(const uint32_t &id);
 };
 
 #endif

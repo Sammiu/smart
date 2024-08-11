@@ -1,43 +1,32 @@
-#pragma once
-
 #ifndef UserController_hpp
 #define UserController_hpp
 
-#include <iostream>
-#include <string>
 #include <sys/stat.h>
 #include <unistd.h>
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "ResponseDto.hpp"
 #include "CategoryDto.hpp"
 
-using namespace std;
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class UserController : public oatpp::web::server::api::ApiController
+class UserController : public BaseController
 {
 public:
-    UserController(OATPP_COMPONENT(std::shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper)
-    {
-    }
+    UserController() {}
 
 private:
     oatpp::String loadFile(const oatpp::String &filepath)
     {
-        string filename = *filepath.get();
+        std::string filename = *filepath.get();
         return oatpp::String::loadFromFile(filename.c_str());
     }
 
-    inline bool existFile(const string &filename)
+    inline bool existFile(const std::string &filename)
     {
         return (access(filename.c_str(), F_OK) != -1);
     }
 
 public:
-
     // ENDPOINT("GET", "/", root)
     // {
     //     auto resDto = ResponseDto::createShared();

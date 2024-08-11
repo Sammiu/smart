@@ -1,28 +1,20 @@
-#pragma once
-
 #ifndef FeatDefController_hpp
 #define FeatDefController_hpp
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "FeatDefService.hpp"
-
-using namespace oatpp;
-using namespace std;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class FeatDefController : public oatpp::web::server::api::ApiController
+class FeatDefController : public BaseController
 {
 private:
     FeatDefService _service;
 
 public:
-    FeatDefController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
+    FeatDefController() {}
 
-    virtual ~FeatDefController(){};
+    ~FeatDefController() {}
 
 public:
     ENDPOINT("GET", "/api/feature/{productId}/list", getFeaturesByProduct, PATH(Int32, productId))

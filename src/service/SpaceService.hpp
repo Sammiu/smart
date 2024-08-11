@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef SPACE_SERVICE_HPP
 #define SPACE_SERVICE_HPP
 
@@ -7,30 +5,23 @@
 #include "ResponseDto.hpp"
 #include "SpaceDto.hpp"
 
-#include "oatpp/core/macro/component.hpp"
-#include "oatpp/core/Types.hpp"
-
-using namespace oatpp;
-using namespace dataAccess;
-using namespace std;
-
 class SpaceService
 {
 private:
-    SpaceDal _dal;
+    dataAccess::SpaceDal _dal;
 
-    SpaceModel dtoToModel(const oatpp::Object<SpaceDto> &dto);
-    oatpp::Object<SpaceDto> modelToDto(const SpaceModel &model);
+    dataAccess::SpaceModel dtoToModel(const oatpp::Object<SpaceDto> &dto);
+    oatpp::Object<SpaceDto> modelToDto(const dataAccess::SpaceModel &model);
 
 public:
-    SpaceService() : _dal(SpaceDal()){};
+    SpaceService() : _dal(dataAccess::SpaceDal()){};
     virtual ~SpaceService(){};
 
-    oatpp::Object<ResponseDto<Vector<oatpp::Object<SpaceDto>>>> getSpaces();
+    oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SpaceDto>>>> getSpaces();
     oatpp::Object<ResponseDto<oatpp::Object<SpaceDto>>> getSpaceById(const int &spaceId);
-    oatpp::Object<ResponseDto<Boolean>> createSpace(const oatpp::Object<SpaceDto> &cdto);
-    oatpp::Object<ResponseDto<Boolean>> updateSpace(const oatpp::Object<SpaceDto> &cdto);
-    oatpp::Object<ResponseDto<Boolean>> deleteSpace(const int &spaceId);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> createSpace(const oatpp::Object<SpaceDto> &cdto);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> updateSpace(const oatpp::Object<SpaceDto> &cdto);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> deleteSpace(const int &spaceId);
 };
 
 #endif

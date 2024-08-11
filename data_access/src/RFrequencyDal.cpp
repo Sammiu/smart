@@ -22,15 +22,15 @@ namespace dataAccess
             std::cerr << e.what() << '\n';
         }
 
-        return NOT_OK;
+        return SQLite::NOT_OK;
     }
 
-    vector<RFrequencyModel> RFrequencyDal::getConfigByDeviceId(const uint32_t &deviceId)
+    std::vector<RFrequencyModel> RFrequencyDal::getConfigByDeviceId(const uint32_t &deviceId)
     {
-        vector<RFrequencyModel> irs;
+        std::vector<RFrequencyModel> irs;
         try
         {
-            string sql = "select * from " + _tableName + " where deviceId=:deviceId";
+            std::string sql = "select * from " + _tableName + " where deviceId=:deviceId";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":deviceId", deviceId);
             while (query.executeStep())
@@ -58,7 +58,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "insert into " + _tableName;
+            std::string sql = "insert into " + _tableName;
             sql.append("(deviceId,name,value,command,desc)");
             sql.append("values(:deviceId,:name,:value,:command,:desc)");
             SQLite::Statement query(getHandle(), sql);
@@ -81,7 +81,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "update " + _tableName;
+            std::string sql = "update " + _tableName;
             sql.append(" set name=:name, value=:value, command=:command, desc=:desc");
             sql.append("where id=:id");
             SQLite::Statement query(getHandle(), sql);
@@ -103,7 +103,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "delete from " + _tableName + " where deviceId=:deviceId";
+            std::string sql = "delete from " + _tableName + " where deviceId=:deviceId";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":deviceId", deviceId);
             return query.exec();
@@ -115,9 +115,9 @@ namespace dataAccess
         return false;
     }
 
-    bool RFrequencyDal::saveData(const vector<RFrequencyModel> &data)
+    bool RFrequencyDal::saveData(const std::vector<RFrequencyModel> &data)
     {
-        Transaction trans(getDatabase());
+        SQLite::Transaction trans(getDatabase());
         try
         {
             for (auto &item : data)

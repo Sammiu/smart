@@ -1,40 +1,38 @@
-#pragma once
+#ifndef BASE_DAL_HPP
+#define BASE_DAL_HPP
+
 
 #include <iostream>
-#include <string>
-#include <unordered_map>
 #include <vector>
+#include <unordered_map>
 #include "lib_sqlite/SQLiteCpp.h"
-
-using namespace std;
-using namespace SQLite;
 
 namespace dataAccess
 {
-    static const string DATABASE_NAME = "smart.db";
+    static const std::string DATABASE_NAME = "smart.db";
 
     template <typename T>
     class BaseDal
     {
     protected:
-        string _tableName;
-        shared_ptr<DataBase> _database_ptr;
+        std::string _tableName;
+        std::shared_ptr<SQLite::DataBase> _database_ptr;
 
     public:
-        BaseDal(string tableName)
-            : _tableName(tableName), _database_ptr(make_shared<DataBase>(DATABASE_NAME)) {}
+        BaseDal(std::string tableName)
+            : _tableName(tableName), _database_ptr(std::make_shared<SQLite::DataBase>(DATABASE_NAME)) {}
 
-        BaseDal(string tableName, shared_ptr<DataBase> &database)
+        BaseDal(std::string tableName, std::shared_ptr<SQLite::DataBase> &database)
             : _tableName(tableName), _database_ptr(database)
         {
         }
 
-        DataBase *getHandle() const noexcept
+        SQLite::DataBase *getHandle() const noexcept
         {
             return _database_ptr.get();
         }
 
-        DataBase &getDatabase() const noexcept
+        SQLite::DataBase &getDatabase() const noexcept
         {
             return *_database_ptr.get();
         }
@@ -44,3 +42,5 @@ namespace dataAccess
         virtual int createTable() = 0;
     };
 }
+
+#endif

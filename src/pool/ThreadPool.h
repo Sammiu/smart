@@ -4,14 +4,8 @@
 #include <future>
 #include <functional>
 #include <iostream>
-#include <thread>
-#include <mutex>
-#include <vector>
-#include <condition_variable>
 #include "SafeQueue.h"
 #include "ThreadWorker.h"
-
-using namespace std;
 
 const unsigned int MAX_TASK_STEAL_RANGE = 1;
 
@@ -30,7 +24,7 @@ enum PoolState
     terminated = 5
 };
 
-class ThreadPool : public enable_shared_from_this<ThreadPool>
+class ThreadPool : public std::enable_shared_from_this<ThreadPool>
 {
 
 public:
@@ -39,10 +33,10 @@ public:
 private:
     size_t _size;
     EnqueuePolicyOrder _order;
-    atomic<int> _polling;
-    atomic<PoolState> _state;
-    vector<thread> _threads;
-    vector<ThreadWorker *> _workers;
+    std::atomic<int> _polling;
+    std::atomic<PoolState> _state;
+    std::vector<std::thread> _threads;
+    std::vector<ThreadWorker *> _workers;
     SafeQueue<task_func> _queue;
 
     void advanceRunState(const PoolState &state);
@@ -55,15 +49,15 @@ public:
                                   _order(EnqueuePolicyOrder::polling),
                                   _polling(0),
                                   _state(PoolState::running),
-                                  _threads(vector<thread>(poolSize)),
-                                  _workers(vector<ThreadWorker *>(poolSize)) {}
+                                  _threads(std::vector<std::thread>(poolSize)),
+                                  _workers(std::vector<ThreadWorker *>(poolSize)) {}
 
     ThreadPool(size_t &&poolSize, EnqueuePolicyOrder &&order) : _size(poolSize < 1 ? 1 : poolSize),
                                                                 _order(order),
                                                                 _polling(0),
                                                                 _state(PoolState::running),
-                                                                _threads(vector<thread>(poolSize)),
-                                                                _workers(vector<ThreadWorker *>(poolSize)) {}
+                                                                _threads(std::vector<std::thread>(poolSize)),
+                                                                _workers(std::vector<ThreadWorker *>(poolSize)) {}
 
     ~ThreadPool()
     {
@@ -76,7 +70,7 @@ public:
             }
         }
 
-        cout << "thread pool destructor" << endl;
+        std::cout << "thread pool destructor" << std::endl;
     }
 
     ThreadPool(const ThreadPool &) = delete;

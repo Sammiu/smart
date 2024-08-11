@@ -1,30 +1,23 @@
-#pragma once
-
 #ifndef InFraredController_hpp
 #define InFraredController_hpp
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "device/WirelessIR.hpp"
 #include "InfraredService.hpp"
 #include "Constants.hpp"
 #include "InfraredDebugDto.hpp"
 
-using namespace std;
-
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class InfraredController : public oatpp::web::server::api::ApiController
+class InfraredController : public BaseController
 {
 private:
     InfraredService _service;
 
 public:
-    InfraredController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
+    InfraredController() {}
 
-    virtual ~InfraredController(){};
+    ~InfraredController() {}
 
 public:
     ENDPOINT("GET", "/api/infrared/device/list", getInfraredDevices)
@@ -69,19 +62,19 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("POST", "/api/infrared/batchCreate", batchInsetData, BODY_DTO(Vector<oatpp::Object<InfraredDto>>, irs))
+    ENDPOINT("POST", "/api/infrared/batchCreate", batchInsetData, BODY_DTO(oatpp::Vector<oatpp::Object<InfraredDto>>, irs))
     {
         auto resDto = _service.batchInsetData(irs);
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("GET", "/api/infrared/list/{deviceId}", getInfraredData, PATH(Int32, deviceId))
+    ENDPOINT("GET", "/api/infrared/list/{deviceId}", getInfraredData, PATH(oatpp::Int32, deviceId))
     {
         auto resDto = _service.getData(deviceId);
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("DELETE", "/api/infrared/delete/{id}", deleteData, PATH(Int32, id))
+    ENDPOINT("DELETE", "/api/infrared/delete/{id}", deleteData, PATH(oatpp::Int32, id))
     {
         auto resDto = _service.deleteData(id);
         return createDtoResponse(Status::CODE_200, resDto);

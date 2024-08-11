@@ -7,32 +7,25 @@
 #include "ResponseDto.hpp"
 #include "DeviceDto.hpp"
 
-#include "oatpp/core/macro/component.hpp"
-#include "oatpp/core/Types.hpp"
-
-using namespace oatpp;
-using namespace dataAccess;
-using namespace std;
-
 class DeviceService
 {
 private:
-    DeviceDal _dal;
+    dataAccess::DeviceDal _dal;
 
-    DeviceModel dtoToModel(const oatpp::Object<DeviceDto> &dto);
-    oatpp::Object<DeviceDto> modelToDto(const DeviceModel &model);
+    dataAccess::DeviceModel dtoToModel(const oatpp::Object<DeviceDto> &dto);
+    oatpp::Object<DeviceDto> modelToDto(const dataAccess::DeviceModel &model);
 
 public:
-    DeviceService() : _dal(DeviceDal()){};
+    DeviceService() : _dal(dataAccess::DeviceDal()){};
     virtual ~DeviceService(){};
 
-    oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> getDevices();
-    oatpp::Object<ResponseDto<Vector<oatpp::Object<DeviceDto>>>> getDevicesByProtocol(const int &protocol);
+    oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<DeviceDto>>>> getDevices();
+    oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<DeviceDto>>>> getDevicesByProtocol(const int &protocol);
     oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> getDeviceById(const uint32_t &id);
-    oatpp::Object<ResponseDto<Int32>> getDeviceCount(const uint32_t &productId);
-    oatpp::Object<ResponseDto<Boolean>> createDevice(const oatpp::Object<DeviceDto> &dto);
-    oatpp::Object<ResponseDto<Boolean>> updateDevice(const oatpp::Object<DeviceDto> &dto);
-    oatpp::Object<ResponseDto<Boolean>> deleteDevice(const uint32_t &id);
+    oatpp::Object<ResponseDto<oatpp::Int32>> getDeviceCount(const uint32_t &productId);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> createDevice(const oatpp::Object<DeviceDto> &dto);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> updateDevice(const oatpp::Object<DeviceDto> &dto);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> deleteDevice(const uint32_t &id);
 };
 
 #endif

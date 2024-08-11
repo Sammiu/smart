@@ -1,28 +1,20 @@
-#pragma once
-
 #ifndef SpaceController_hpp
 #define SpaceController_hpp
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "SpaceService.hpp"
-
-using namespace oatpp;
-using namespace std;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class SpaceController : public oatpp::web::server::api::ApiController
+class SpaceController : public BaseController
 {
 private:
     SpaceService _spaceService;
 
 public:
-    SpaceController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
+    SpaceController() {}
 
-    virtual ~SpaceController(){};
+    ~SpaceController() {}
 
 public:
     ENDPOINT("GET", "/api/space/list", getSpaces)

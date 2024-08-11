@@ -1,4 +1,5 @@
-#pragma once
+#ifndef SMART_DEVICE_MODEL_HPP
+#define SMART_DEVICE_MODEL_HPP
 
 namespace dataAccess
 {
@@ -13,3 +14,5 @@ namespace dataAccess
         std::string productName;
     };
 }
+
+#endif

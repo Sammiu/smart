@@ -1,9 +1,8 @@
-#pragma once
+#ifndef SPACE_DAL_HPP
+#define SPACE_DAL_HPP
 
 #include "BaseDal.hpp"
 #include "model/SpaceModel.hpp"
-
-using namespace std;
 
 namespace dataAccess
 {
@@ -12,14 +11,16 @@ namespace dataAccess
     public:
         SpaceDal() : BaseDal<SpaceModel>("space") {}
 
-        explicit SpaceDal(shared_ptr<DataBase> &database)
+        explicit SpaceDal(std::shared_ptr<SQLite::DataBase> &database)
             : BaseDal<SpaceModel>("space", database) {}
 
         int createTable();
-        vector<SpaceModel> getData();
+        std::vector<SpaceModel> getData();
         bool getSpaceById(const int &id, SpaceModel &space);
         bool insertData(const SpaceModel &data);
         bool updateData(const SpaceModel &data);
         bool deleteData(const int &id);
     };
 }
+
+#endif

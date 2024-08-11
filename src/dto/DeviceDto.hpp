@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef DeviceDto_hpp
 #define DeviceDto_hpp
 

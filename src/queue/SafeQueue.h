@@ -3,29 +3,20 @@
 #include <iostream>
 #include <deque>
 #include <vector>
-#include <mutex>
-
-using namespace std;
 
 template <typename T>
 class SafeQueue
 {
 private:
     size_t _capacity;
-    mutex _mutex;
-    deque<T> _queue;
+    std::mutex _mutex;
+    std::deque<T> _queue;
 
 public:
     SafeQueue() : _capacity(1000000) {}
-    SafeQueue(size_t &&capacity) : _capacity(capacity)
-    {
-        cout << "task queue constructor" << endl;
-    }
+    SafeQueue(size_t &&capacity) : _capacity(capacity) {}
 
-    ~SafeQueue()
-    {
-        cout << "task queue destructor" << endl;
-    }
+    ~SafeQueue() {}
 
     bool empty();
     bool dequeue(T &task);

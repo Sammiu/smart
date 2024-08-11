@@ -10,8 +10,6 @@
 #ifndef WIRELESS_IR_HPP
 #define WIRELESS_IR_HPP
 
-using namespace ble;
-
 namespace device
 {
 

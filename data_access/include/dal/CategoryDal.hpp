@@ -1,9 +1,8 @@
-#pragma once
+#ifndef CATEGORY_DAL_HPP
+#define CATEGORY_DAL_HPP
 
 #include "BaseDal.hpp"
 #include "model/CategoryModel.hpp"
-
-using namespace std;
 
 namespace dataAccess
 {
@@ -12,13 +11,13 @@ namespace dataAccess
     public:
         CategoryDal() : BaseDal<CategoryModel>("category") {}
 
-        explicit CategoryDal(shared_ptr<DataBase> &database)
+        explicit CategoryDal(std::shared_ptr<SQLite::DataBase> &database)
             : BaseDal<CategoryModel>("category", database) {}
 
         virtual ~CategoryDal() {}
 
         int createTable();
-        vector<CategoryModel> getData();
+        std::vector<CategoryModel> getData();
         bool getCategoryById(const int &categoryId, CategoryModel &category);
         bool insertData(const CategoryModel &data);
         bool updateData(const CategoryModel &data);
@@ -28,3 +27,5 @@ namespace dataAccess
         void updateCategory(const CategoryModel &data);
     };
 }
+
+#endif

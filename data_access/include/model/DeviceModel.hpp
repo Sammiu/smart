@@ -1,6 +1,5 @@
-#pragma once
-
-using namespace std;
+#ifndef DEVICE_MODEL_HPP
+#define DEVICE_MODEL_HPP
 
 namespace dataAccess
 {
@@ -11,19 +10,21 @@ namespace dataAccess
         {
         }
 
-        uint32_t id;
-        uint32_t productId;
+        std::uint32_t id;
+        std::uint32_t productId;
         uint32_t spaceId;
-        string remoteId;
-        string categoryKey;
-        string name;
-        string mac;
-        string enName;
-        string productName;
-        string spaceName;
-        uint32_t protocol;
-        string serialNumber;
-        string description;
-        string createDateTime;
+        std::string remoteId;
+        std::string categoryKey;
+        std::string name;
+        std::string mac;
+        std::string enName;
+        std::string productName;
+        std::string spaceName;
+        std::uint32_t protocol;
+        std::string serialNumber;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

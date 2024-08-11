@@ -1,13 +1,13 @@
-#pragma once
+#ifndef RFREQUNCY_DAL_HPP
+#define RFREQUNCY_DAL_HPP
 
 #include "BaseDal.hpp"
 #include "model/RFrequencyModel.hpp"
 
-using namespace std;
 
 namespace dataAccess
 {
-    const string TABLE_NAME = "radio_frequency";
+    const std::string TABLE_NAME = "radio_frequency";
 
     class RFrequencyDal : public BaseDal<RFrequencyModel>
     {
@@ -16,14 +16,16 @@ namespace dataAccess
     public:
         RFrequencyDal() : BaseDal<RFrequencyModel>(TABLE_NAME) {}
 
-        explicit RFrequencyDal(shared_ptr<DataBase> &database)
+        explicit RFrequencyDal(std::shared_ptr<SQLite::DataBase> &database)
             : BaseDal<RFrequencyModel>(TABLE_NAME, database) {}
 
         int createTable();
-        vector<RFrequencyModel> getConfigByDeviceId(const uint32_t &deviceId);
+        std::vector<RFrequencyModel> getConfigByDeviceId(const uint32_t &deviceId);
         bool insertData(const RFrequencyModel &data);
         bool updateData(const RFrequencyModel &data);
         bool deleteData(const uint32_t &deviceId);
-        bool saveData(const vector<RFrequencyModel> &data);
+        bool saveData(const std::vector<RFrequencyModel> &data);
     };
 }
+
+#endif

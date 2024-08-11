@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef REDIO_FREQUENCY_DTO_HPP
 #define REDIO_FREQUENCY_DTO_HPP
 

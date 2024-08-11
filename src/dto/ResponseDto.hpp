@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef ResponseDto_hpp
 #define ResponseDto_hpp
 

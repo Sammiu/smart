@@ -1,28 +1,20 @@
-#pragma once
-
 #ifndef DeviceController_hpp
 #define DeviceController_hpp
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "DeviceService.hpp"
-
-using namespace oatpp;
-using namespace std;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class DeviceController : public oatpp::web::server::api::ApiController
+class DeviceController : public BaseController
 {
 private:
     DeviceService _service;
 
 public:
-    DeviceController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
-        
-    virtual ~DeviceController(){};
+    DeviceController() {}
+
+    ~DeviceController() {}
 
 public:
     ENDPOINT("GET", "/api/device/list", getDevices)
@@ -37,7 +29,7 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-      ENDPOINT("GET", "/api/device/count/{productId}", getDeviceCount, PATH(Int32, productId))
+    ENDPOINT("GET", "/api/device/count/{productId}", getDeviceCount, PATH(Int32, productId))
     {
         auto resDto = _service.getDeviceCount(productId);
         return createDtoResponse(Status::CODE_200, resDto);

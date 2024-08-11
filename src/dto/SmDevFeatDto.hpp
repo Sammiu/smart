@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef SMART_DEVICE_FEAT_DTO_hpp
 #define SMART_DEVICE_FEAT_DTO_hpp
 

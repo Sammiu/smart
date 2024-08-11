@@ -1,8 +1,5 @@
-#pragma once
-
-#include <string>
-
-using namespace std;
+#ifndef SCENE_TRIGGER_MODEL_HPP
+#define SCENE_TRIGGER_MODEL_HPP
 
 namespace dataAccess
 {
@@ -11,12 +8,14 @@ namespace dataAccess
         int id;
         int sceneId;
         int thingId;
-        string thingName;
-        string type;
-        std::unordered_map<string, string> params;
-        string event;
-        string execMode;
-        string description;
-        string createDateTime;
+        std::string thingName;
+        std::string type;
+        std::unordered_map<std::string, std::string> params;
+        std::string event;
+        std::string execMode;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

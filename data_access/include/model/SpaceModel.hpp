@@ -1,8 +1,7 @@
-#pragma once
+#ifndef SPACE_MODEL_HPP
+#define SPACE_MODEL_HPP
 
 #include <string>
-
-using namespace std;
 
 namespace dataAccess
 {
@@ -13,8 +12,10 @@ namespace dataAccess
 
         int id;
         int parentId;
-        string name;
-        string description;
-        string createDateTime;
+        std::string name;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

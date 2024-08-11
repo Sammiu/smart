@@ -1,17 +1,18 @@
-#pragma once
-
-using namespace std;
+#ifndef PRODUCT_MODEL_HPP
+#define PRODUCE_MODEL_HPP
 
 namespace dataAccess
 {
     struct ProductModel
     {
         int id;
-        string name;
+        std::string name;
         int categoryId;
-        string categoryName;
+        std::string categoryName;
         int nodeType;
-        string description;
-        string createDateTime;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

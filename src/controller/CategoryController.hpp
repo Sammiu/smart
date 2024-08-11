@@ -1,28 +1,20 @@
-#pragma once
-
 #ifndef CategortController_hpp
 #define CategortController_hpp
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "CategoryService.hpp"
-
-using namespace oatpp;
-using namespace std;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class CategoryController : public oatpp::web::server::api::ApiController
+class CategoryController : public BaseController
 {
 private:
     CategoryService _ctService;
 
 public:
-    CategoryController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
-        
-    virtual ~CategoryController(){};
+    CategoryController() {};
+
+    ~CategoryController() {};
 
 public:
     ENDPOINT("GET", "/api/category/list", getCategorys)

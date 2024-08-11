@@ -1,11 +1,8 @@
-#pragma once
+#ifndef ENV_DAL_HPP
+#define ENV_DAL_HPP
 
-#include <string>
 #include <lib_sqlite/DataBase.h>
 #include "DalCpp.hpp"
-
-using namespace std;
-using namespace SQLite;
 
 namespace dataAccess
 {
@@ -17,12 +14,11 @@ namespace dataAccess
 
         static void initDataTable()
         {
-            shared_ptr<DataBase> database = make_shared<DataBase>(DATABASE_NAME);
+            std::shared_ptr<SQLite::DataBase> database = std::make_shared<SQLite::DataBase>(DATABASE_NAME);
             CategoryDal(database).createTable();
             DeviceDal(database).createTable();
             FeatDefDal(database).createTable();
             InfraredDal(database).createTable();
-            KnxDal(database).createTable();
             ProductDal(database).createTable();
             RFrequencyDal(database).createTable();
             SceneActionDal(database).createTable();
@@ -34,3 +30,5 @@ namespace dataAccess
         }
     };
 }
+
+#endif

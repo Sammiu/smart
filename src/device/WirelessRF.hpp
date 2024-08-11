@@ -9,8 +9,6 @@
 #include <thread>
 #include "SerialPort.hpp"
 
-using namespace std;
-
 extern const unsigned short int PACK_SIZE;
 extern const unsigned char PACK_FOOTER;
 extern const unsigned char PACK_HEADER;
@@ -31,7 +29,7 @@ private:
     std::string _portName;
     SerialPort _serialPort;
     unsigned short int _state;
-    std::shared_ptr<thread> _receiveThread;
+    std::shared_ptr<std::thread> _receiveThread;
 
     void asyncReceiverFunc(std::weak_ptr<ReceiverCallback> callback);
 

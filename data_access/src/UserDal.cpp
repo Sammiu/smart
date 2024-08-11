@@ -5,41 +5,77 @@ namespace dataAccess
 {
     int UserDal::createTable()
     {
-        string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
-        sql.append("]("
-                   "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                   "[userName] varcHAR(50),"
-                   "[userPassword] VARCHAR(50),"
-                   "[updateTime] DATETIME,"
-                   "[createTime] DATETIME DEFAULT(datetime()));");
-        return _database_ptr->exec(sql);
+        try
+        {
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            sql.append("]("
+                       "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[userName] varcHAR(50),"
+                       "[userPassword] VARCHAR(50),"
+                       "[updateTime] DATETIME,"
+                       "[createTime] DATETIME DEFAULT(datetime()));");
+            _database_ptr->exec(sql);
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return SQLite::NOT_OK;
+        }
+        return SQLite::OK;
     }
 
-    bool UserDal::exitsUser(const string &userName, const string &userPassword)
+    bool UserDal::exitsUser(const std::string &userName, const std::string &userPassword)
     {
-        string sql = "select count(id) from " + _tableName;
-        sql.append(" where userNamme = :userName and userPassword = :userPassword");
-        Statement query(getHandle(), sql);
-        query.bind(":userName", userName);
-        query.bind(":userPassword", userPassword);
-        return _database_ptr->execForGet(query.getQuery()).getInt() > 0;
+        try
+        {
+
+            std::string sql = "select count(id) from " + _tableName;
+            sql.append(" where userNamme = :userName and userPassword = :userPassword");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":userName", userName);
+            query.bind(":userPassword", userPassword);
+            _database_ptr->execForGet(query.getQuery()).getInt();
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return SQLite::NOT_OK;
+        }
+        return SQLite::OK;
     }
 
-    int UserDal::updatePassword(const int &id, const string &newPwd)
+    int UserDal::updatePassword(const int &id, const std::string &newPwd)
     {
-        string sql = "update " + _tableName + "set password = :newPassword where id = :id";
-        Statement query(getHandle(), sql);
-        query.bind(":id", id);
-        query.bind(":newPassword", newPwd);
-        return query.exec();
+        try
+        {
+            std::string sql = "update " + _tableName + "set password = :newPassword where id = :id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", id);
+            query.bind(":newPassword", newPwd);
+            query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return SQLite::NOT_OK;
+        }
+        return SQLite::OK;
     }
 
     int UserDal::deleteData(const int &id)
     {
-
-        std::string sql = "delete from " + _tableName + " where id = :id";
-        SQLite::Statement query(getHandle(), sql);
-        query.bind(":id", id);
-        return query.exec();
+        try
+        {
+            std::string sql = "delete from " + _tableName + " where id = :id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", id);
+            query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return SQLite::NOT_OK;
+        }
+        return SQLite::OK;
     }
 }

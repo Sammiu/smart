@@ -35,12 +35,12 @@ namespace dataAccess
             std::cerr << e.what() << '\n';
         }
 
-        return NOT_OK;
+        return SQLite::NOT_OK;
     }
 
-    vector<SceneTriggerModel> SceneTriggerDal::getData(const uint32_t &sceneId)
+    std::vector<SceneTriggerModel> SceneTriggerDal::getData(const uint32_t &sceneId)
     {
-        vector<SceneTriggerModel> triggers;
+        std::vector<SceneTriggerModel> triggers;
         try
         {
             std::string sql = "select " + _tableName + ".*,device.name from " + _tableName;
@@ -78,7 +78,7 @@ namespace dataAccess
         return triggers;
     }
 
-    bool SceneTriggerDal::batchInsetData(const vector<SceneTriggerModel> &triggers)
+    bool SceneTriggerDal::batchInsetData(const std::vector<SceneTriggerModel> &triggers)
     {
         try
         {
@@ -165,7 +165,7 @@ namespace dataAccess
 
     bool SceneTriggerDal::deleteBySceneId(const uint32_t &sceneId)
     {
-        string sql = "delete from " + _tableName + " where sceneId=:sceneId";
+        std::string sql = "delete from " + _tableName + " where sceneId=:sceneId";
         SQLite::Statement query(getHandle(), sql);
         query.bind(":sceneId", sceneId);
         return query.exec();

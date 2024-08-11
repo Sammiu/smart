@@ -1,6 +1,5 @@
-#pragma once
-
-using namespace std;
+#ifndef RFREQUENCY_MODEL_HPP
+#define RFREQUENCY_MODEL_HPP
 
 namespace dataAccess
 {
@@ -8,10 +7,12 @@ namespace dataAccess
     {
         int id;
         int deviceId;
-        string name;
-        string value;
-        string command;
-        string desc;
-        string createTime;
+        std::string name;
+        std::string value;
+        std::string command;
+        std::string desc;
+        std::string createTime;
     };
 }
+
+#endif

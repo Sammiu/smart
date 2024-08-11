@@ -7,7 +7,7 @@ namespace ble
         std::this_thread::sleep_for(std::chrono::milliseconds(ms));
     }
 
-    std::shared_ptr<Adapter> BluetoothLE::getDefaultAdapter()
+    std::shared_ptr<SimpleBluez::Adapter> BluetoothLE::getDefaultAdapter()
     {
         auto adapters = _bluez->get_adapters();
 
@@ -22,7 +22,7 @@ namespace ble
         throw std::runtime_error("Bluetooth adapter not found");
     }
 
-    std::shared_ptr<Service> BluetoothLE::getService(const string &suuid) noexcept
+    std::shared_ptr<SimpleBluez::Service> BluetoothLE::getService(const std::string &suuid) noexcept
     {
         std::cout << "Successfully connected, listing services." << std::endl;
 
@@ -38,7 +38,7 @@ namespace ble
         return nullptr;
     }
 
-    std::shared_ptr<Characteristic> BluetoothLE::getCharacteristic(const string &suuid, const string &cuuid) noexcept
+    std::shared_ptr<SimpleBluez::Characteristic> BluetoothLE::getCharacteristic(const std::string &suuid, const std::string &cuuid) noexcept
     {
         auto service = getService(suuid);
         if (service)
@@ -54,7 +54,7 @@ namespace ble
         return nullptr;
     }
 
-    void BluetoothLE::tryConnect(const std::shared_ptr<Device> &peripheral)
+    void BluetoothLE::tryConnect(const std::shared_ptr<SimpleBluez::Device> &peripheral)
     {
         for (int attempt = 0; attempt < 3; attempt++)
         {
@@ -73,7 +73,7 @@ namespace ble
     {
         std::atomic<bool> scaning(true);
 
-        std::shared_ptr<Device> peripheral = nullptr;
+        std::shared_ptr<SimpleBluez::Device> peripheral = nullptr;
         SimpleBluez::Adapter::DiscoveryFilter filter;
         filter.Transport = SimpleBluez::Adapter::DiscoveryFilter::TransportType::LE;
 
@@ -131,7 +131,7 @@ namespace ble
         return _device && _device->connected();
     }
 
-    bool BluetoothLE::write(const std::shared_ptr<Characteristic> &charac, string arg_value)
+    bool BluetoothLE::write(const std::shared_ptr<SimpleBluez::Characteristic> &charac, std::string arg_value)
     {
         if (charac)
         {
@@ -141,14 +141,14 @@ namespace ble
         return false;
     }
 
-    std::shared_ptr<Service> BluetoothLE::findService(const string &suuid)
+    std::shared_ptr<SimpleBluez::Service> BluetoothLE::findService(const std::string &suuid)
     {
         return _device->get_service(suuid);
     }
 
-    std::shared_ptr<Characteristic> BluetoothLE::findCharacteristic(const string &suuid, const string &cuuid, std::chrono::milliseconds timeout)
+    std::shared_ptr<SimpleBluez::Characteristic> BluetoothLE::findCharacteristic(const std::string &suuid, const std::string &cuuid, std::chrono::milliseconds timeout)
     {
-        std::shared_ptr<Characteristic> charac;
+        std::shared_ptr<SimpleBluez::Characteristic> charac;
         if (timeout <= std::chrono::milliseconds::zero())
         {
             while (true)
@@ -182,7 +182,7 @@ namespace ble
         }
     }
 
-    std::vector<std::shared_ptr<Service>> BluetoothLE::getServices()
+    std::vector<std::shared_ptr<SimpleBluez::Service>> BluetoothLE::getServices()
     {
         return _device->services();
     }

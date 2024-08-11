@@ -1,8 +1,7 @@
-#pragma once
+#ifndef FEAT_MODEL_HPP
+#define FEAT_MODEL_HPP
 
 #include <list>
-
-using namespace std;
 
 namespace dataAccess
 {
@@ -10,14 +9,16 @@ namespace dataAccess
     {
         int id;
         int productId;
-        string name;
-        string identifier;
-        string dataType;
-        string dataTypeName;
-        std::unordered_map<string, string> dataSpecs;
-        std::list<unordered_map<string, string>> dataSpecsList;
-        string rwFlag;
-        string description;
-        string createDateTime;
+        std::string name;
+        std::string identifier;
+        std::string dataType;
+        std::string dataTypeName;
+        std::unordered_map<std::string, std::string> dataSpecs;
+        std::list<std::unordered_map<std::string, std::string>> dataSpecsList;
+        std::string rwFlag;
+        std::string description;
+        std::string createDateTime;
     };
 }
+
+#endif

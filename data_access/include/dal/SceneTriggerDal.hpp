@@ -1,14 +1,13 @@
-#pragma once
+#ifndef SCENE_TRIGGER_DAL_HPP
+#define SCENE_TRIGGER_DAL_HPP
 
 #include <nlohmann/json.hpp>
 #include "BaseDal.hpp"
 #include "model/SceneTriggerModel.hpp"
 
-using namespace std;
-
 namespace dataAccess
 {
-    const string SCENE_TRIGGER_TABLE_NAME = "scene_trigger";
+    const std::string SCENE_TRIGGER_TABLE_NAME = "scene_trigger";
 
     class SceneTriggerDal : public BaseDal<SceneTriggerModel>
     {
@@ -19,14 +18,16 @@ namespace dataAccess
     public:
         SceneTriggerDal() : BaseDal<SceneTriggerModel>(SCENE_TRIGGER_TABLE_NAME) {}
 
-        explicit SceneTriggerDal(shared_ptr<DataBase> &database)
+        explicit SceneTriggerDal(std::shared_ptr<SQLite::DataBase> &database)
             : BaseDal<SceneTriggerModel>(SCENE_TRIGGER_TABLE_NAME, database) {}
 
         int createTable();
-        vector<SceneTriggerModel> getData(const uint32_t &sceneId);
-        bool batchInsetData(const vector<SceneTriggerModel> &triggers);
+        std::vector<SceneTriggerModel> getData(const uint32_t &sceneId);
+        bool batchInsetData(const std::vector<SceneTriggerModel> &triggers);
         bool insertData(const SceneTriggerModel &data);
         bool updateData(const SceneTriggerModel &data);
         bool deleteBySceneId(const uint32_t &sceneId);
     };
 }
+
+#endif

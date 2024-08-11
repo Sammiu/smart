@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef InfraredDebugDto_hpp
 #define InfraredDebugDto_hpp
 

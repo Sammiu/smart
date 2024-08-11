@@ -1,29 +1,21 @@
-#pragma once
-
 #ifndef Scene_Controller_hpp
 #define Scene_Controller_hpp
 
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
+#include "BaseController.hpp"
 #include "SceneService.hpp"
 #include "dto/SceneDto.hpp"
 
-using namespace oatpp;
-using namespace std;
-
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class SceneController : public oatpp::web::server::api::ApiController
+class SceneController : public BaseController
 {
 private:
     SceneService _service;
 
 public:
-    SceneController(OATPP_COMPONENT(shared_ptr<ObjectMapper>, objectMapper))
-        : oatpp::web::server::api::ApiController(objectMapper) {}
+    SceneController() {}
 
-    virtual ~SceneController(){};
+    ~SceneController() {};
 
 public:
     ENDPOINT("GET", "/api/scene/list", getScenes)

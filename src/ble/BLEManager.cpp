@@ -5,17 +5,17 @@ namespace ble
     BLEManager *BLEManager::instance = nullptr;
     std::mutex BLEManager::initMutex;
 
-    BLEManager::BLEManager() : _bluez(std::make_shared<Bluez>()),
+    BLEManager::BLEManager() : _bluez(std::make_shared<SimpleBluez::Bluez>()),
                                _asyncActive(true),
                                _monitoring(true)
     {
         _bluez->init();
 
         std::function<void()> asyncRunFunc = std::bind(&BLEManager::runAsync, this);
-        _asyncThread.reset(new thread(asyncRunFunc));
+        _asyncThread.reset(new std::thread(asyncRunFunc));
 
         std::function<void()> monitorFunc = std::bind(&BLEManager::startMonitoring, this);
-        _monitorThread.reset(new thread(monitorFunc));
+        _monitorThread.reset(new std::thread(monitorFunc));
     }
 
     BLEManager *BLEManager::getIns()
@@ -185,7 +185,7 @@ namespace ble
         }
     }
 
-    void BLEManager::updateNotification(BLELinkInfo &args, const std::string &key, shared_ptr<NotifyCallback> notification)
+    void BLEManager::updateNotification(BLELinkInfo &args, const std::string &key, std::shared_ptr<NotifyCallback> notification)
     {
         if (_deviceMap.count(args.mac) == 0)
             return;
@@ -209,7 +209,7 @@ namespace ble
         }
     }
 
-    void BLEManager::putNotification(BLELinkInfo &args, shared_ptr<NotifyCallback> notification)
+    void BLEManager::putNotification(BLELinkInfo &args, std::shared_ptr<NotifyCallback> notification)
     {
         std::lock_guard<std::mutex> locker(_mutexMap[args.mac]);
 

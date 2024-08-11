@@ -1,15 +1,13 @@
 #include "model/SpaceModel.hpp"
 #include "dal/SpaceDal.hpp"
 
-using namespace std;
-
 namespace dataAccess
 {
     int SpaceDal::createTable()
     {
         try
         {
-            string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                        "[parentId] INTEGER,"
@@ -18,20 +16,20 @@ namespace dataAccess
                        "[createDateTime] DATETIME DEFAULT (datetime()))");
 
             _database_ptr->exec(sql);
-            return OK;
+            return SQLite::OK;
         }
         catch (const std::exception &e)
         {
             std::cerr << e.what() << '\n';
         }
-        return NOT_OK;
+        return SQLite::NOT_OK;
     }
 
-    vector<SpaceModel> SpaceDal::getData()
+    std::vector<SpaceModel> SpaceDal::getData()
     {
-        vector<SpaceModel> spaces;
-        string sql = "select * from " + _tableName;
-        Statement query(getHandle(), sql);
+        std::vector<SpaceModel> spaces;
+        std::string sql = "select * from " + _tableName;
+        SQLite::Statement query(getHandle(), sql);
         while (query.executeStep())
         {
             SpaceModel space;
@@ -50,8 +48,8 @@ namespace dataAccess
     {
         try
         {
-            string sql = "select * from " + _tableName + "where id=:id";
-            Statement query(getHandle(), sql);
+            std::string sql = "select * from " + _tableName + "where id=:id";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             while (query.executeStep())
             {
@@ -74,8 +72,8 @@ namespace dataAccess
     {
         try
         {
-            string sql = "INSERT INTO " + _tableName + "(name,parentId,description) VALUES(:name,:parentId,:description)";
-            Statement query(getHandle(), sql);
+            std::string sql = "INSERT INTO " + _tableName + "(name,parentId,description) VALUES(:name,:parentId,:description)";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":name", data.name);
             query.bind(":parentId", data.parentId);
             query.bind(":description", data.description);
@@ -93,8 +91,8 @@ namespace dataAccess
     {
         try
         {
-            string sql = "UPDATE " + _tableName + " set name=:name, parentId=:parentId, description=:description where id=:id";
-            Statement query(getHandle(), sql);
+            std::string sql = "UPDATE " + _tableName + " set name=:name, parentId=:parentId, description=:description where id=:id";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":name", data.name);
             query.bind(":parentId", data.parentId);
             query.bind(":description", data.description);
@@ -113,8 +111,8 @@ namespace dataAccess
     {
         try
         {
-            string sql = "delete from " + _tableName + " where id = :id";
-            Statement query(getHandle(), sql);
+            std::string sql = "delete from " + _tableName + " where id = :id";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             query.exec();
             return true;

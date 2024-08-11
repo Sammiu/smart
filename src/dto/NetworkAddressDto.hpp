@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef NetworkAddressDto_hpp
 #define NetworkAddressDto_hpp
 

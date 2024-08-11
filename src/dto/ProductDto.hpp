@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef ProductDto_hpp
 #define ProductDto_hpp
 

@@ -1,6 +1,5 @@
-#pragma once
-
-using namespace std;
+#ifndef WORELESS_MODEL_HPP
+#define WORELESS_MODEL_HPP
 
 namespace dataAccess
 {
@@ -8,10 +7,12 @@ namespace dataAccess
     {
         int id;
         int deviceId;
-        string attr;
+        std::string attr;
         int attrVal;
-        string cmdKey;
-        string cmd;
-        string createTime;
+        std::string cmdKey;
+        std::string cmd;
+        std::string createTime;
     };
 }
+
+#endif

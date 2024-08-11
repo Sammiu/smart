@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef SCENE_DTO_hpp
 #define SCENE_DTO_hpp
 

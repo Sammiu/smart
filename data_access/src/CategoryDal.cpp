@@ -6,7 +6,7 @@ namespace dataAccess
     {
         try
         {
-            string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                        "[key] varchAR(50),"
@@ -16,22 +16,22 @@ namespace dataAccess
                        "[description] VARCHAR(200),"
                        "[createDateTime] DATETIME DEFAULT (datetime()));");
             _database_ptr->exec(sql);
-            return OK;
+            return SQLite::OK;
         }
-        catch (const exception &e)
+        catch (const std::exception &e)
         {
-            cerr << e.what() << '\n';
-            return NOT_OK;
+            std::cerr << e.what() << std::endl;
+            return SQLite::NOT_OK;
         }
     }
 
-    vector<CategoryModel> CategoryDal::getData()
+    std::vector<CategoryModel> CategoryDal::getData()
     {
-        vector<CategoryModel> cs;
+        std::vector<CategoryModel> cs;
         try
         {
-            string sql = "select * from " + _tableName;
-            Statement query(getHandle(), sql);
+            std::string sql = "select * from " + _tableName;
+            SQLite::Statement query(getHandle(), sql);
             while (query.executeStep())
             {
                 CategoryModel category;
@@ -56,8 +56,8 @@ namespace dataAccess
         bool hasData = false;
         try
         {
-            string sql = "select * from " + _tableName + " where id = :id";
-            Statement query(getHandle(), sql);
+            std::string sql = "select * from " + _tableName + " where id = :id";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":id", categoryId);
 
             if (query.executeStep())
@@ -82,8 +82,8 @@ namespace dataAccess
     {
         try
         {
-            string sql = "INSERT INTO " + _tableName + "(key,name,description) VALUES(:key,:name,:description)";
-            Statement query(getHandle(), sql);
+            std::string sql = "INSERT INTO " + _tableName + "(key,name,description) VALUES(:key,:name,:description)";
+            SQLite::Statement query(getHandle(), sql);
             query.bind(":key", data.key);
             query.bind(":name", data.name);
             query.bind(":description", data.description);
@@ -120,15 +120,15 @@ namespace dataAccess
     {
         try
         {
-            string sql = "DELETE FROM " + _tableName + " where id=:id";
+            std::string sql = "DELETE FROM " + _tableName + " where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             query.exec();
             return true;
         }
-        catch (const exception &e)
+        catch (const std::exception &e)
         {
-            cerr << e.what() << '\n';
+            std::cerr << e.what() << std::endl;
             return false;
         }
     }

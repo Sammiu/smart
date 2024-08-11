@@ -1,8 +1,8 @@
 #include "CategoryService.hpp"
 
-CategoryModel CategoryService::dtoToModel(const oatpp::Object<CategoryDto> &dto)
+dataAccess::CategoryModel CategoryService::dtoToModel(const oatpp::Object<CategoryDto> &dto)
 {
-    CategoryModel ct;
+    dataAccess::CategoryModel ct;
     if (dto->id)
         ct.id = dto->id;
     ct.name = dto->name;
@@ -12,10 +12,10 @@ CategoryModel CategoryService::dtoToModel(const oatpp::Object<CategoryDto> &dto)
     return ct;
 }
 
-oatpp::Object<ResponseDto<Vector<oatpp::Object<CategoryDto>>>> CategoryService::getCategorys()
+oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<CategoryDto>>>> CategoryService::getCategorys()
 {
-    auto ctsDto = ResponseDto<Vector<oatpp::Object<CategoryDto>>>::createShared();
-    ctsDto->data = Vector<oatpp::Object<CategoryDto>>::createShared();
+    auto ctsDto = ResponseDto<oatpp::Vector<oatpp::Object<CategoryDto>>>::createShared();
+    ctsDto->data = oatpp::Vector<oatpp::Object<CategoryDto>>::createShared();
 
     auto categorys = _dal.getData();
     for (auto &ct : categorys)
@@ -35,7 +35,7 @@ oatpp::Object<ResponseDto<Vector<oatpp::Object<CategoryDto>>>> CategoryService::
 oatpp::Object<ResponseDto<oatpp::Object<CategoryDto>>> CategoryService::getCategoryById(const int &categoryId)
 {
     auto res_ptr = ResponseDto<oatpp::Object<CategoryDto>>::createShared();
-    CategoryModel category;
+    dataAccess::CategoryModel category;
     bool hasData = _dal.getCategoryById(categoryId, category);
 
     if (hasData)
@@ -51,27 +51,27 @@ oatpp::Object<ResponseDto<oatpp::Object<CategoryDto>>> CategoryService::getCateg
     return res_ptr;
 }
 
-oatpp::Object<ResponseDto<Boolean>> CategoryService::createCategory(const oatpp::Object<CategoryDto> &cdto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> CategoryService::createCategory(const oatpp::Object<CategoryDto> &cdto)
 {
-    CategoryModel crgModel = dtoToModel(cdto);
-    auto resDto = ResponseDto<Boolean>::createShared();
+    dataAccess::CategoryModel crgModel = dtoToModel(cdto);
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.insertData(crgModel);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> CategoryService::updateCategory(const oatpp::Object<CategoryDto> &cdto)
+oatpp::Object<ResponseDto<oatpp::Boolean>> CategoryService::updateCategory(const oatpp::Object<CategoryDto> &cdto)
 {
-    CategoryModel model = dtoToModel(cdto);
-    auto resDto = ResponseDto<Boolean>::createShared();
+    dataAccess::CategoryModel model = dtoToModel(cdto);
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.updateData(model);
     resDto->data = resDto->success;
     return resDto;
 }
 
-oatpp::Object<ResponseDto<Boolean>> CategoryService::deleteCategory(const int &categoryId)
+oatpp::Object<ResponseDto<oatpp::Boolean>> CategoryService::deleteCategory(const int &categoryId)
 {
-    auto resDto = ResponseDto<Boolean>::createShared();
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     resDto->success = _dal.deleteData(categoryId);
     resDto->data = resDto->success;
     return resDto;

@@ -34,12 +34,12 @@ namespace ble
     class BLEManager
     {
     private:
-        std::shared_ptr<Bluez> _bluez;
+        std::shared_ptr<SimpleBluez::Bluez> _bluez;
         std::mutex _deviceMapMutex;
         std::atomic<bool> _asyncActive;
         std::atomic<bool> _monitoring;
-        std::unique_ptr<thread> _asyncThread;
-        std::unique_ptr<thread> _monitorThread;
+        std::unique_ptr<std::thread> _asyncThread;
+        std::unique_ptr<std::thread> _monitorThread;
         std::unordered_map<std::string, std::mutex> _mutexMap;
         std::unordered_map<std::string, BLEDevice> _deviceMap;
         std::unordered_map<std::string, std::weak_ptr<NotifyCallback>> _notifications;
@@ -54,7 +54,7 @@ namespace ble
         void disconnectOldestDevice();
         void onValueChanged(const std::string &key, SimpleBluez::ByteArray new_value);
         void startMonitoring();
-        void updateNotification(BLELinkInfo &args, const std::string &key, shared_ptr<NotifyCallback> notification);
+        void updateNotification(BLELinkInfo &args, const std::string &key, std::shared_ptr<NotifyCallback> notification);
         void runAsync();
 
     public:
@@ -76,7 +76,7 @@ namespace ble
 
         bool connect(const std::string &mac);
         bool disconnect(const std::string &mac);
-        void putNotification(BLELinkInfo &args, shared_ptr<NotifyCallback> notification);
+        void putNotification(BLELinkInfo &args, std::shared_ptr<NotifyCallback> notification);
         void clearNotification(BLELinkInfo &args);
         bool writeValue(BLELinkInfo &args, std::string &&arg_value);
         void release();

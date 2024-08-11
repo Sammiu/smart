@@ -1,5 +1,3 @@
-#pragma once
-
 #ifndef CategoryDto_hpp
 #define CategoryDto_hpp
 
