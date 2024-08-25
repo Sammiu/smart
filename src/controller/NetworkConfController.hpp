@@ -1,6 +1,7 @@
 #ifndef NetworkConfController_hpp
 #define NetworkConfController_hpp
 
+#include <fstream>
 #include <ifaddrs.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>

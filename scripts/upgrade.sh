@@ -19,8 +19,12 @@ else
     echo "$tmpDir does not exists and cannot be backed up."
 fi
 
+# 延时 1 秒（或 1s）
+echo "Waiting for 1 seconds before backup..."
+sleep 1
+
 # 停止服务
-echo "Stopping service: $SERVICE_NAME"
+#echo "Stopping service: $SERVICE_NAME"
 #sudo systemctl stop $SERVICE_NAME
 
 echo "upgrade file name is $UPGRADE_FILE_NAME"
@@ -51,13 +55,14 @@ rm -rf $TMP_BACKUP_PATH
 echo "tar files from $UPGRADE_PATH$UPGRADE_FILE_NAME to $INSTALL_PATH..."
 #tar -xzvf $UPGRADE_PATH -C $INSTALL_PATH
 cd $UPGRADE_PATH
+echo "current path $UPGRADE_PATH"
 tar -xzvf $UPGRADE_FILE_NAME -C $INSTALL_PATH
 
 # 设置文件权限（如果需要）
 chmod +x ${INSTALL_PATH}/*
 
-# 启动服务
-echo "Starting service: $SERVICE_NAME"
-#sudo systemctl start $SERVICE_NAME
+# 重新启动服务
+echo "Restarting service: $SERVICE_NAME"
+sudo systemctl restart $SERVICE_NAME
 
 echo "Upgrade completed."

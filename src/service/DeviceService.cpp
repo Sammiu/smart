@@ -52,7 +52,7 @@ oatpp::Object<DeviceDto> DeviceService::modelToDto(const dataAccess::DeviceModel
 oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<DeviceDto>>>> DeviceService::getDevices()
 {
     auto resDto = oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<DeviceDto>>>>::createShared();
-    auto devices = _dal.getData();
+    auto devices = dataAccess::DeviceDal().getData();
     if (devices.size() > 0)
     {
         resDto->data = oatpp::Vector<oatpp::Object<DeviceDto>>::createShared();
@@ -68,7 +68,7 @@ oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<DeviceDto>>>> DeviceServic
 oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<DeviceDto>>>> DeviceService::getDevicesByProtocol(const int &protocol)
 {
     auto resDto = oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<DeviceDto>>>>::createShared();
-    auto devices = _dal.getDataByProtocol(protocol);
+    auto devices = dataAccess::DeviceDal().getDataByProtocol(protocol);
     if (devices.size() > 0)
     {
         resDto->data = oatpp::Vector<oatpp::Object<DeviceDto>>::createShared();
@@ -85,7 +85,7 @@ oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> DeviceService::getDeviceByI
 {
     dataAccess::DeviceModel device;
     auto resDto = ResponseDto<oatpp::Object<DeviceDto>>::createShared();
-    auto hasData = _dal.getDeviceById(id, device);
+    auto hasData = dataAccess::DeviceDal().getDeviceById(id, device);
     if (hasData)
     {
         resDto->data = modelToDto(device);
@@ -96,7 +96,13 @@ oatpp::Object<ResponseDto<oatpp::Object<DeviceDto>>> DeviceService::getDeviceByI
 oatpp::Object<ResponseDto<oatpp::Int32>> DeviceService::getDeviceCount(const uint32_t &productId)
 {
     auto resDto = ResponseDto<oatpp::Int32>::createShared();
-    resDto->data = _dal.getDeviceCount(productId);
+    resDto->data = dataAccess::DeviceDal().getDeviceCount(productId);
+    return resDto;
+}
+
+oatpp::Object<ResponseDto<oatpp::Boolean>> DeviceService::deviceControl(const oatpp::Object<CommandDto> &dto)
+{
+    auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     return resDto;
 }
 
@@ -104,7 +110,7 @@ oatpp::Object<ResponseDto<oatpp::Boolean>> DeviceService::createDevice(const oat
 {
     auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     auto data = dtoToModel(cdto);
-    resDto->success = _dal.insertData(data);
+    resDto->success = dataAccess::DeviceDal().insertData(data);
     resDto->data = resDto->success;
     return resDto;
 }
@@ -113,7 +119,7 @@ oatpp::Object<ResponseDto<oatpp::Boolean>> DeviceService::updateDevice(const oat
 {
     auto resDto = ResponseDto<oatpp::Boolean>::createShared();
     auto data = dtoToModel(cdto);
-    resDto->success = _dal.updateData(data);
+    resDto->success = dataAccess::DeviceDal().updateData(data);
     resDto->data = resDto->success;
     return resDto;
 }
@@ -121,7 +127,7 @@ oatpp::Object<ResponseDto<oatpp::Boolean>> DeviceService::updateDevice(const oat
 oatpp::Object<ResponseDto<oatpp::Boolean>> DeviceService::deleteDevice(const uint32_t &id)
 {
     auto resDto = ResponseDto<oatpp::Boolean>::createShared();
-    resDto->success = _dal.deleteData(id);
+    resDto->success = dataAccess::DeviceDal().deleteData(id);
     resDto->data = resDto->success;
     return resDto;
 }

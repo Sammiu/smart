@@ -38,3 +38,47 @@
 4. make
 
 5. sudo make install
+
+
+
+# 制作启动 systemed service 
+#------------------------------------ begin --------------------------------
+
+[Unit]
+Description=smart home service
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/home/sam/program/smart/smart_home_service
+Restart=no
+User=sam
+
+[Install]
+WantedBy=multi-user.target
+
+# 重新加载 systemd 配置
+sudo systemctl daemon-reload
+
+# 启用服务
+sudo systemctl enable smart.service
+
+# 启动服务
+sudo systemctl start smart.service
+
+# 检查服务状态
+sudo systemctl status smart.service
+
+# 重启服务
+sudo systemctl restart smart.service
+
+# 停止服务
+sudo systemctl stop smart.service
+
+# 禁用服务：防止服务在系统启动时自动启动。
+sudo systemctl disable smart.service
+
+#------------------------------------- end ---------------------------------
+
+# 配置 upgrade.sh 在停止，启动时用到sudo 免输入管理员密码
+sam ALL=(ALL) NOPASSWD: /bin/systemctl stop smart.service, /bin/systemctl start smart.service, /bin/systemctl restart smart.service

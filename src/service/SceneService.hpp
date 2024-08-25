@@ -15,8 +15,6 @@
 class SceneService
 {
 private:
-    dataAccess::SceneDal _dal;
-
     dataAccess::SceneModel dtoToModel(const oatpp::Object<SceneDto> &dto);
     oatpp::Object<SceneDto> modelToDto(const dataAccess::SceneModel &model);
     std::unordered_map<std::string, std::string> convertToStdMap(const oatpp::UnorderedMap<oatpp::String, oatpp::String> &oatppMap);
@@ -24,11 +22,12 @@ private:
     oatpp::List<oatpp::UnorderedMap<oatpp::String, oatpp::String>> convertToOatppList(const std::list<std::unordered_map<std::string, std::string>> &stdList);
 
 public:
-    SceneService() : _dal(dataAccess::SceneDal()){};
-    virtual ~SceneService(){};
+    SceneService() {};
+    virtual ~SceneService() {};
 
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>> getScenes();
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>> getScenesWithNotInclude(const int &sceneId);
+    oatpp::Object<ResponseDto<oatpp::Boolean>> execute(const int &sceneId);
     oatpp::Object<ResponseDto<oatpp::Object<SmDevConfigDto>>> getSmartDevData();
     oatpp::Object<ResponseDto<oatpp::Object<SceneDto>>> getSceneById(const int &sceneId);
     oatpp::Object<ResponseDto<oatpp::Boolean>> createScene(const oatpp::Object<SceneDto> &sceneDto);

@@ -7,9 +7,14 @@ set(CMAKE_BUILD_TYPE Debug)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
 
+
+# 设置App ini路径和目标路径
+set(APP_INI_TARGET_DIR ${CMAKE_SOURCE_DIR}/build)
+
 # 设置脚本路径和目标路径
 set(SCRIPT_SOURCE_DIR ${CMAKE_SOURCE_DIR}/scripts)
 set(SCRIPT_TARGET_DIR ${CMAKE_SOURCE_DIR}/build)
+
 
 # 可以根据构建类型（例如 Debug 或 Release）设置不同的编译选项。这可以通过 CMAKE_BUILD_TYPE 变量来实现
 # -O3：开启最高级别的优化
@@ -96,10 +101,17 @@ target_link_libraries(${PROJECT_NAME}
     # ${PAHO_MQTT_C_LIBRARIES}
     # ${PAHO_MQTT_CPP_LIBRARIES}
 )
-   # 在构建时将脚本复制到build 目录：
-   add_custom_command(
+
+# 在构建时将脚本复制到build 目录：
+add_custom_command(
     TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy ${SCRIPT_SOURCE_DIR}/upgrade.sh ${SCRIPT_TARGET_DIR}/upgrade.sh
+)
+
+# 在构建时将App config复制到build 目录：
+add_custom_command(
+    TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/config.json ${APP_INI_TARGET_DIR}/config.ini
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release")

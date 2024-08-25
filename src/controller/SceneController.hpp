@@ -15,7 +15,7 @@ private:
 public:
     SceneController() {}
 
-    ~SceneController() {};
+    ~SceneController() {}
 
 public:
     ENDPOINT("GET", "/api/scene/list", getScenes)
@@ -27,6 +27,12 @@ public:
     ENDPOINT("GET", "/api/scene/list/{sceneId}", getScenesWithNotInclude, PATH(Int32, sceneId))
     {
         auto resDto = _service.getScenesWithNotInclude(sceneId);
+        return createDtoResponse(Status::CODE_200, resDto);
+    }
+
+    ENDPOINT("GET", "/api/scene/execute", executeScene, PATH(Int32, sceneId))
+    {
+        auto resDto = _service.execute(sceneId);
         return createDtoResponse(Status::CODE_200, resDto);
     }
 

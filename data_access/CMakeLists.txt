@@ -22,9 +22,11 @@ add_library(${PROJECT_NAME} SHARED
 )
 
 add_library(lib::dataAccess ALIAS ${PROJECT_NAME})
+add_library(lib::utils ALIAS ${PROJECT_NAME})
+
 
 message("${PROJECT_NAME} - ${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-target_link_libraries(${PROJECT_NAME} SQLiteCpp)
+target_link_libraries(${PROJECT_NAME} SQLiteCpp utils)

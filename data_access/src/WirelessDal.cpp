@@ -21,7 +21,7 @@ namespace dataAccess
         catch (const std::exception &e)
         {
             std::cerr << e.what() << '\n';
-            SQLite::NOT_OK;
+            return SQLite::NOT_OK;
         }
 
         return SQLite::OK;

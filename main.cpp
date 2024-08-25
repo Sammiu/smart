@@ -1,4 +1,6 @@
-#include "backward.hpp"
+// #include "backward.hpp"
+#include <csignal>
+
 #include "AppComponent.h"
 #include "UserController.hpp"
 #include "CategoryController.hpp"
@@ -10,6 +12,7 @@
 #include "RFrequencyController.hpp"
 #include "SceneController.hpp"
 #include "SpaceController.hpp"
+#include "SystemController.hpp"
 #include <oatpp/network/Server.hpp>
 
 #include "lib_sqlite/SQLiteCpp.h"
@@ -19,10 +22,9 @@
 #include "BLEManager.hpp"
 #include "WirelessIR.hpp"
 #include "WirelessRF.hpp"
+// #include "Env.hpp"
 
-// #define _GLIBCXX_USE_CXX11_ABI = 0;
-
-backward::SignalHandling sh;
+// backward::SignalHandling sh;
 
 void run()
 {
@@ -43,6 +45,7 @@ void run()
     router->addController(std::make_shared<RFrequencyController>());
     router->addController(std::make_shared<SceneController>());
     router->addController(std::make_shared<SpaceController>());
+    router->addController(std::make_shared<SystemController>());
 
     /* Get connection handler component */
     OATPP_COMPONENT(std::shared_ptr<oatpp::network::ConnectionHandler>, connectionHandler);
@@ -105,7 +108,7 @@ int main(int argc, char **argv)
     oatpp::base::Environment::init();
     run();
     oatpp::base::Environment::destroy();
+    
 
-    std::cout << "执行完毕" << std::endl;
     return 0;
 }

@@ -1,0 +1,12 @@
+{
+    "name":"smart home",
+    "version": "1.0.0",
+    "versonName": 1,
+    "upgrade": {
+        "backupPath": "/tmp/smart/smart.db",
+        "backupTmpDir": "/tmp/smart/",
+        "systemedServiceName": "smart.service",
+        "tmpDir": "/tmp/upgrade/",
+        "fileName": "smart.tar.gz"
+    }
+}

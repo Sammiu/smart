@@ -28,17 +28,24 @@ namespace dataAccess
     std::vector<SpaceModel> SpaceDal::getData()
     {
         std::vector<SpaceModel> spaces;
-        std::string sql = "select * from " + _tableName;
-        SQLite::Statement query(getHandle(), sql);
-        while (query.executeStep())
+        try
         {
-            SpaceModel space;
-            space.id = query.getColumn(0);
-            space.parentId = query.getColumn(1);
-            space.name = query.getColumn(2).getString();
-            space.description = query.getColumn(3).getString();
-            space.createDateTime = query.getColumn(4).getString();
-            spaces.push_back(std::move(space));
+            std::string sql = "select * from " + _tableName;
+            SQLite::Statement query(getHandle(), sql);
+            while (query.executeStep())
+            {
+                SpaceModel space;
+                space.id = query.getColumn(0);
+                space.parentId = query.getColumn(1);
+                space.name = query.getColumn(2).getString();
+                space.description = query.getColumn(3).getString();
+                space.createDateTime = query.getColumn(4).getString();
+                spaces.push_back(std::move(space));
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
         }
 
         return spaces;
