@@ -9,16 +9,15 @@
 #include "BaseController.hpp"
 #include "NetworkConfDto.hpp"
 
-
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
 class NetworkConfController : public BaseController
 {
 private:
 public:
-    NetworkConfController(){}
+    NetworkConfController() {}
 
- ~NetworkConfController() {};
+    ~NetworkConfController() {};
 
     oatpp::List<oatpp::Object<NetworkConfDto>> getNetworkConfs()
     {
@@ -36,10 +35,19 @@ public:
             std::string key(ifa->ifa_name);
             if (interfaces->find(key) == interfaces->end())
             {
+                auto desc = getInterfaceDescription(key);
+
+                if (desc.empty())
+                {
+                    continue;
+                }
+
                 auto networkConf = oatpp::Object<NetworkConfDto>::createShared();
                 networkConf->addresses = oatpp::Vector<oatpp::Object<NetworkAddressDto>>::createShared();
                 networkConf->defGateways = getDefaultGateways();
                 networkConf->networkCard = key;
+                networkConf->dhcp = isDHCPEnabled(key);
+                networkConf->description = desc;
                 interfaces[key] = networkConf;
             }
 
@@ -155,6 +163,36 @@ public:
         return addressMap;
     }
 
+    std::string getInterfaceDescription(const std::string &interfaceName)
+    {
+        std::string path = "/sys/class/net/" + interfaceName + "/device/uevent";
+        std::ifstream file(path);
+        std::string line;
+        std::string description;
+
+        if (!file.is_open())
+        {
+            return "";
+        }
+
+        while (std::getline(file, line))
+        {
+            if (line.find("DRIVER=") == 0)
+            {
+                description = line.substr(7); // 取出 DRIVER= 后面的部分
+                break;
+            }
+        }
+
+        return description;
+    }
+
+    bool isDHCPEnabled(const std::string &interfaceName)
+    {
+        std::string command = "ip a show " + interfaceName + " | grep -q 'inet.*dynamic'";
+        return system(command.c_str()) == 0;
+    }
+
     void executeCommand(const std::string &cmd)
     {
         std::string fullCmd = cmd;
@@ -206,6 +244,75 @@ public:
         executeCommand(cmd);
     }
 
+    // 启用 DHCP
+    bool enableDHCP(const std::string &interfaceName)
+    {
+        try
+        {
+            std::string connectionName = getConnectionName(interfaceName);
+            std::string command = "nmcli con mod '" + connectionName + "' ipv4.method auto";
+            int result = system(command.c_str());
+            if (result != 0)
+            {
+                std::cerr << "Failed to enable DHCP for " << interfaceName << std::endl;
+                return false;
+            }
+
+            // 重启网络连接以使 DHCP 生效
+            command = "nmcli con up '" + connectionName + "'";
+            result = system(command.c_str());
+            return result == 0;
+        }
+        catch (const std::exception &ex)
+        {
+            std::cerr << "Error: " << ex.what() << std::endl;
+            return false;
+        }
+    }
+
+    // 执行 shell 命令并获取输出
+    std::string execCommand(const std::string &command)
+    {
+        std::array<char, 128> buffer;
+        std::string result;
+        std::shared_ptr<FILE> pipe(popen(command.c_str(), "r"), pclose);
+        if (!pipe)
+        {
+            throw std::runtime_error("popen() failed!");
+        }
+
+        // 读取命令输出
+        while (fgets(buffer.data(), buffer.size(), pipe.get()) != nullptr)
+        {
+            result += buffer.data();
+        }
+        return result;
+    }
+
+    // 根据接口名称获取连接名称
+    std::string getConnectionName(const std::string &interfaceName)
+    {
+        std::string command = "nmcli -t -f DEVICE,NAME con show --active";
+        std::string output = execCommand(command);
+
+        std::istringstream outputStream(output);
+        std::string line;
+        while (std::getline(outputStream, line))
+        {
+            std::istringstream lineStream(line);
+            std::string device, connection;
+            std::getline(lineStream, device, ':');
+            std::getline(lineStream, connection, ':');
+
+            if (device == interfaceName)
+            {
+                return connection;
+            }
+        }
+
+        throw std::runtime_error("No active connection found for interface: " + interfaceName);
+    }
+
 public:
     ENDPOINT("GET", "/api/network/configs", getNetworkConf)
     {
@@ -218,6 +325,12 @@ public:
     {
 
         auto resDto = oatpp::Object<ResponseDto<Boolean>>::createShared();
+        if (networkConfDto->dhcp)
+        {
+            enableDHCP(networkConfDto->networkCard);
+            return createDtoResponse(Status::CODE_200, resDto);
+        }
+
         auto addressMap = getNetwordAddressesByNetworkCard(networkConfDto->networkCard);
 
         for (auto it = networkConfDto->addresses->begin(); it != networkConfDto->addresses->end(); ++it)

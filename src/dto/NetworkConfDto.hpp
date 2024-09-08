@@ -14,6 +14,8 @@ public:
     DTO_INIT(NetworkConfDto, DTO);
 
     DTO_FIELD(String, networkCard);
+    DTO_FIELD(Boolean, dhcp);
+    DTO_FIELD(String, description);
     DTO_FIELD(oatpp::Vector<oatpp::Object<NetworkAddressDto>>, addresses);
     DTO_FIELD(oatpp::Vector<String>, defGateways);
 };

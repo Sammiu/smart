@@ -32,5 +32,14 @@ namespace smart
         const std::unordered_map<int, std::string> nodeTypeMap = {
             {NODE_TYPE_DEVICE, "设备"},
             {NODE_TYPE_GATEWAY, "网关"}};
+
+        const std::string SMART_DEVICE_ACTION = "smart_device_action";
+        const std::string SMART_SCENE_ACTION = "smart_scene_action";
+
+        const std::string SMART_DEVICE_TRIGGER = "smart_device_trigger";
+
+        const std::string SMART_SCENE_DISABLE = "smart_scene_disable";
+        const std::string SMART_SCENE_ENABLE = "smart_scene_enable";
+        const std::string SMART_SCENE_EXECUTE = "smart_scene_execute";
     }
 }

@@ -14,7 +14,7 @@ private:
     oatpp::Object<SpaceDto> modelToDto(const dataAccess::SpaceModel &model);
 
 public:
-    SpaceService() : _dal(dataAccess::SpaceDal()){};
+    SpaceService(){};
     virtual ~SpaceService(){};
 
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SpaceDto>>>> getSpaces();

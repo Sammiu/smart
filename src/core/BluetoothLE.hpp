@@ -10,7 +10,7 @@
 #include <simplebluez/Bluez.h>
 #include <simplebluez/Exceptions.h>
 
-namespace ble
+namespace core
 {
 
     static std::string ADAPTER_ADDRESS = "8A:88:1B:C0:07:A0";
@@ -36,7 +36,7 @@ namespace ble
             disconnect();
         };
 
-        void connec(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero());
+        void connec(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) noexcept(false);
         void disconnect();
         bool connected();
         bool write(const std::shared_ptr<SimpleBluez::Characteristic> &charac, std::string arg_value);

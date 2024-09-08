@@ -40,6 +40,20 @@ namespace dataAccess
         return false; // Error occurred or data not found
     }
 
+    std::string InfraredDal::getCommand(const uint32_t &deviceId, const std::string &ctlAttr)
+    {
+        std::string sql = "SELECT command FROM " + _tableName + " WHERE deviceId=:deviceId and ctlAttr=:ctlAttr";
+        SQLite::Statement query(getHandle(), sql);
+        query.bind(":deviceId", deviceId);
+        query.bind(":ctlAttr", ctlAttr);
+
+        if (query.executeStep())
+        {
+            return query.getColumn(0).getString();
+        }
+        return "";
+    }
+
     std::vector<InfraredModel> InfraredDal::getData(const uint32_t &deviceId)
     {
         std::vector<InfraredModel> irs;

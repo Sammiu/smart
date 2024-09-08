@@ -7,11 +7,13 @@
 #include <functional>
 #include <memory>
 #include <thread>
+
+#include "Converter.hpp"
 #include "SerialPort.hpp"
 
 extern const unsigned short int PACK_SIZE;
-extern const unsigned char PACK_FOOTER;
-extern const unsigned char PACK_HEADER;
+extern const char PACK_FOOTER;
+extern const char PACK_HEADER;
 
 using ReceiverCallback = std::function<void(std::string)>;
 
@@ -27,29 +29,25 @@ class WirelessRF
 private:
     std::atomic<bool> _asyncActive;
     std::string _portName;
-    SerialPort _serialPort;
-    unsigned short int _state;
+    core::SerialPort _serialPort;
+    std::atomic<unsigned short int> _state;
     std::shared_ptr<std::thread> _receiveThread;
 
     void asyncReceiverFunc(std::weak_ptr<ReceiverCallback> callback);
 
 public:
-    WirelessRF(std::string &portName, int baudRate) : _asyncActive(false),
-                                                      _portName(portName),
-                                                      _serialPort(SerialPort(portName, baudRate)),
-                                                      _state(PortState::not_initialized){
-
-                                                      };
+    WirelessRF(std::string &portName, int &baudRate) : _asyncActive(false),
+                                                       _portName(portName),
+                                                       _serialPort(core::SerialPort(portName, baudRate)),
+                                                       _state(PortState::not_initialized) {
+                                                       };
     ~WirelessRF()
     {
-        if (_receiveThread)
-        {
-            _asyncActive.store(false);
-            _receiveThread->join();
-        }
+        terminate();
     };
 
     bool openPort();
+    void terminate();
     void runAsyncReceiver(std::weak_ptr<ReceiverCallback> callback);
 };
 

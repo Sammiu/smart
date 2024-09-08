@@ -1,5 +1,5 @@
 {
-    "name":"smart home",
+    "name": "smart home",
     "version": "1.0.0",
     "versonName": 1,
     "upgrade": {
@@ -8,5 +8,7 @@
         "systemedServiceName": "smart.service",
         "tmpDir": "/tmp/upgrade/",
         "fileName": "smart.tar.gz"
-    }
+    },
+    "rfBaudrate": 9600,
+    "rfPortName": "/dev/ttyUSB0"
 }

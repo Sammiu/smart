@@ -13,6 +13,7 @@ namespace util
     {
 
     public:
+        static std::string charToHexString(const char &data);
         static std::string unsignedCharToHexString(const std::vector<unsigned char> &data);
         static std::string hexStringToBytes(const std::string &hexString);
     };

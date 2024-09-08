@@ -30,9 +30,10 @@ public:
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("GET", "/api/scene/execute", executeScene, PATH(Int32, sceneId))
+    ENDPOINT("GET", "/api/scene/execute/{sceneId}", executeScene, PATH(Int32, sceneId))
     {
-        auto resDto = _service.execute(sceneId);
+        auto resDto = ResponseDto<oatpp::Boolean>::createShared();
+        resDto->success = _service.execute(sceneId);
         return createDtoResponse(Status::CODE_200, resDto);
     }
 

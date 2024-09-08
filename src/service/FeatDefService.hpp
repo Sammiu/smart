@@ -23,7 +23,6 @@ public:
 
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<FeatDefDto>>>> getFeaturesByProduct(const uint32_t &productId);
     oatpp::Object<ResponseDto<oatpp::Object<FeatDefDto>>> getFeatureById(const uint32_t &Id);
-
     oatpp::Object<ResponseDto<oatpp::Boolean>> createFeature(const oatpp::Object<FeatDefDto> &dto);
     oatpp::Object<ResponseDto<oatpp::Boolean>> updateFeature(const oatpp::Object<FeatDefDto> &dto);
     oatpp::Object<ResponseDto<oatpp::Boolean>> deleteFeature(const uint32_t &Id);

@@ -10,16 +10,16 @@
 class RFrequencyService
 {
 private:
-    dataAccess::RFrequencyDal _dal;
-
     dataAccess::RFrequencyModel dtoToModel(const oatpp::Object<RadioFrequencyDto> &dto);
 
 public:
-    RFrequencyService() : _dal(dataAccess::RFrequencyDal()){};
-    virtual ~RFrequencyService(){};
+    RFrequencyService() {};
+    virtual ~RFrequencyService() {};
 
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<RadioFrequencyDto>>>> getRadFraquencyConf(const uint32_t &deviceId);
     oatpp::Object<ResponseDto<oatpp::Boolean>> saveData(const oatpp::Vector<oatpp::Object<RadioFrequencyDto>> &conf);
+
+    bool getConfigByCommand(const std::string &command, dataAccess::RFrequencyModel &rfrequency);
 };
 
 #endif

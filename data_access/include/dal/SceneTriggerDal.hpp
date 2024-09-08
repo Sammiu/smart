@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 #include "BaseDal.hpp"
 #include "model/SceneTriggerModel.hpp"
+#include "Constants.hpp"
 
 namespace dataAccess
 {
@@ -23,6 +24,7 @@ namespace dataAccess
 
         int createTable();
         std::vector<SceneTriggerModel> getData(const uint32_t &sceneId);
+        std::vector<unsigned int> retrieveSceneForTrigger(const unsigned int &deviceId, const std::string &attrName);
         bool batchInsetData(const std::vector<SceneTriggerModel> &triggers);
         bool insertData(const SceneTriggerModel &data);
         bool updateData(const SceneTriggerModel &data);

@@ -62,16 +62,16 @@ namespace dataAccess
                 action.execMode = query.getColumn(6).getString();
                 action.delay = query.getColumn(7);
                 action.description = query.getColumn(8).getString();
-                if (action.type == "smart_device_action")
+                if (action.type == smart::utils::SMART_DEVICE_ACTION)
                 {
                     action.thingName = query.getColumn(10).getString();
                 }
-                else if (action.type == "smart_scene_action")
+                else if (action.type == smart::utils::SMART_SCENE_ACTION)
                 {
                     action.thingName = query.getColumn(11).getString();
                 }
 
-                actions.push_back(std::move(action));
+                actions.push_back(action);
             }
         }
         catch (const std::exception &e)
@@ -164,5 +164,46 @@ namespace dataAccess
         SQLite::Statement query(getHandle(), sql);
         query.bind(":sceneId", sceneId);
         return query.exec();
+    }
+
+    std::vector<SceneTaskAction> SceneActionDal::getTaskActions(const uint32_t &sceneId)
+    {
+        std::vector<SceneTaskAction> actions;
+        try
+        {
+            std::string sql = "select " + _tableName + ".*,device.mac as macAddress from " + _tableName;
+            sql.append(" left join device on device.id =" + _tableName + ".thingId");
+            sql.append(" where " + _tableName + ".sceneId=:sceneId");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":sceneId", sceneId);
+            while (query.executeStep())
+            {
+                SceneTaskAction action;
+                action.thingId = query.getColumn(2);
+                action.execType = query.getColumn(3).getString();
+                action.enable = query.getColumn(5).getBool();
+                action.delay = query.getColumn(7);
+                action.description = query.getColumn(8).getString();
+                action.macAddress = query.getColumn(10).getString();
+
+                auto jsonStr = query.getColumn(4).getString();
+                nlohmann::json jsonObject = nlohmann::json::parse(jsonStr);
+                if (action.execType == smart::utils::SMART_DEVICE_ACTION)
+                {
+                    action.ctlAttr = jsonObject["ctlAttr"];
+                }
+                else if (action.execType == smart::utils::SMART_SCENE_ACTION)
+                {
+                    action.sceneType = jsonObject["type"];
+                }
+                actions.push_back(action);
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return actions;
     }
 }

@@ -75,7 +75,7 @@ namespace dataAccess
             std::string sql = "select * from " + _tableName + " where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", sceneId);
-            while (query.executeStep())
+            if (query.executeStep())
             {
                 scene.id = query.getColumn(0);
                 scene.spaceId = query.getColumn(1);
@@ -83,6 +83,25 @@ namespace dataAccess
                 scene.enable = query.getColumn(3).getBool();
                 scene.description = query.getColumn(4).getString();
                 return true;
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
+    }
+
+    bool SceneDal::getStatus(const int &sceneId)
+    {
+        try
+        {
+            std::string sql = "select enable from " + _tableName + " where id=:id";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", sceneId);
+            if (query.executeStep())
+            {
+                return query.getColumn(0).getBool();
             }
         }
         catch (const std::exception &e)

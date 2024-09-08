@@ -8,22 +8,14 @@
 #include <thread>
 #include <unordered_map>
 #include "BluetoothLE.hpp"
-#include <simplebluez/Bluez.h>
+#include "simplebluez/Bluez.h"
 #include <simplebluez/Exceptions.h>
 
-namespace ble
+#include "BluetoothAction.hpp"
+
+namespace core
 {
     using NotifyCallback = std::function<void(std::string)>;
-
-    struct BLELinkInfo
-    {
-        BLELinkInfo(const std::string &macAddr, const std::string &hexSid, const std::string &hexCid)
-            : mac(macAddr), suuid(hexSid), cuuid(hexCid){};
-
-        std::string mac;
-        std::string suuid;
-        std::string cuuid;
-    };
 
     struct BLEDevice
     {
@@ -43,18 +35,21 @@ namespace ble
         std::unordered_map<std::string, std::mutex> _mutexMap;
         std::unordered_map<std::string, BLEDevice> _deviceMap;
         std::unordered_map<std::string, std::weak_ptr<NotifyCallback>> _notifications;
+        
+        SimpleBluez::ByteArray _command;
+
 
         static std::mutex initMutex;
         static BLEManager *instance;
         BLEManager();
 
-        std::string buildCharacteristicKey(BLELinkInfo &args);
+        std::string buildCharacteristicKey(BluetoothAction &args);
         bool connectImpl(const std::string &mac);
         void bindValueNotification(std::shared_ptr<BluetoothLE> &peripheral, const std::string &mac);
         void disconnectOldestDevice();
         void onValueChanged(const std::string &key, SimpleBluez::ByteArray new_value);
         void startMonitoring();
-        void updateNotification(BLELinkInfo &args, const std::string &key, std::shared_ptr<NotifyCallback> notification);
+        void updateNotification(BluetoothAction &args, const std::string &key, std::shared_ptr<NotifyCallback> notification);
         void runAsync();
 
     public:
@@ -76,9 +71,9 @@ namespace ble
 
         bool connect(const std::string &mac);
         bool disconnect(const std::string &mac);
-        void putNotification(BLELinkInfo &args, std::shared_ptr<NotifyCallback> notification);
-        void clearNotification(BLELinkInfo &args);
-        bool writeValue(BLELinkInfo &args, std::string &&arg_value);
+        void putNotification(BluetoothAction &args, std::shared_ptr<NotifyCallback> notification);
+        void clearNotification(BluetoothAction &args);
+        bool writeValue(BluetoothAction &args);
         void release();
     };
 }

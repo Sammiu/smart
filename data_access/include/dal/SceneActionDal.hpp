@@ -2,9 +2,11 @@
 #define SCENE_ACTION_DAL_HPP
 
 #include <nlohmann/json.hpp>
+
 #include "BaseDal.hpp"
 #include "model/SceneActionModel.hpp"
-
+#include "model/SceneTaskAction.hpp"
+#include "Constants.hpp"
 
 namespace dataAccess
 {
@@ -28,6 +30,8 @@ namespace dataAccess
         bool insertData(const SceneActionModel &data);
         bool updateData(const SceneActionModel &data);
         bool deleteBySceneId(const uint32_t &sceneId);
+
+        std::vector<SceneTaskAction> getTaskActions(const uint32_t &sceneId);
     };
 }
 

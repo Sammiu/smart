@@ -1,6 +1,6 @@
 #include "BLEManager.hpp"
 
-namespace ble
+namespace core
 {
     BLEManager *BLEManager::instance = nullptr;
     std::mutex BLEManager::initMutex;
@@ -40,41 +40,36 @@ namespace ble
         }
     }
 
-    std::string BLEManager::buildCharacteristicKey(BLELinkInfo &args)
+    std::string BLEManager::buildCharacteristicKey(BluetoothAction &args)
     {
-        return args.mac + "_" + args.suuid + "_" + args.cuuid;
+        return args.macAddress + "_" + args.serviceUUID + "_" + args.characteristicUUID;
     }
 
     void BLEManager::bindValueNotification(std::shared_ptr<BluetoothLE> &peripheral, const std::string &mac)
     {
         int attempt = 0;
-        do
+        while (attempt++ < 3)
         {
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            try
+
+            for (auto service : peripheral->getServices())
             {
-                for (auto service : peripheral->getServices())
+                for (auto charac : service->characteristics())
                 {
-                    for (auto charac : service->characteristics())
+                    auto key = mac + "_" + service->uuid() + "_" + charac->uuid();
+                    if (_notifications.count(key) == 0)
                     {
-                        auto key = mac + "_" + service->uuid() + "_" + charac->uuid();
-                        if (_notifications.count(key) == 0)
-                        {
-                            continue;
-                        }
-                        auto valueChangedCallback = [this, key](SimpleBluez::ByteArray new_value)
-                        {
-                            this->onValueChanged(key, new_value);
-                        };
-                        charac->set_on_value_changed(valueChangedCallback);
+                        continue;
                     }
+                    auto valueChangedCallback = [this, key](SimpleBluez::ByteArray new_value)
+                    {
+                        this->onValueChanged(key, new_value);
+                    };
+                    charac->set_on_value_changed(valueChangedCallback);
+                    return;
                 }
-                break;
             }
-            catch (const std::exception &e)
-            {
-            }
-        } while (attempt < 3);
+        }
     }
 
     void BLEManager::startMonitoring()
@@ -132,26 +127,37 @@ namespace ble
 
     bool BLEManager::connectImpl(const std::string &mac)
     {
-        std::lock_guard<std::mutex> globalLocker(_deviceMapMutex);
-
         if (_deviceMap.count(mac) > 0)
             return true;
 
         if (_deviceMap.size() >= 7)
             disconnectOldestDevice();
 
-        std::shared_ptr<BluetoothLE> peripheral = std::make_shared<BluetoothLE>(_bluez, mac);
-        peripheral->connec(std::chrono::seconds(30));
-        peripheral->setOnDisconnectedCallback([this, mac]
-                                              {
+        std::shared_ptr<BluetoothLE> peripheral;
+        try
+        {
+            peripheral = std::make_shared<BluetoothLE>(_bluez, mac);
+            peripheral->connec(std::chrono::seconds(10));
+            peripheral->setOnDisconnectedCallback([this, mac]
+                                                  {
                   std::lock_guard<std::mutex> globalLocker(_deviceMapMutex);
                   _deviceMap.erase(mac); });
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+            return false;
+        }
 
         bindValueNotification(peripheral, mac);
 
-        _deviceMap[mac] = BLEDevice();
-        _deviceMap[mac].target = peripheral;
-        _deviceMap[mac].lastActivityTime = std::chrono::system_clock::now();
+        {
+            std::unique_lock<std::mutex> globalLocker(_deviceMapMutex);
+
+            _deviceMap[mac] = BLEDevice();
+            _deviceMap[mac].target = peripheral;
+            _deviceMap[mac].lastActivityTime = std::chrono::system_clock::now();
+        }
 
         return true;
     }
@@ -185,9 +191,9 @@ namespace ble
         }
     }
 
-    void BLEManager::updateNotification(BLELinkInfo &args, const std::string &key, std::shared_ptr<NotifyCallback> notification)
+    void BLEManager::updateNotification(BluetoothAction &args, const std::string &key, std::shared_ptr<NotifyCallback> notification)
     {
-        if (_deviceMap.count(args.mac) == 0)
+        if (_deviceMap.count(args.macAddress) == 0)
             return;
 
         auto valueChangedCallback = [this, key](SimpleBluez::ByteArray new_value)
@@ -195,10 +201,10 @@ namespace ble
             this->onValueChanged(key, new_value);
         };
 
-        BLEDevice &device = _deviceMap.at(args.mac);
+        BLEDevice &device = _deviceMap.at(args.macAddress);
         if (device.target && device.target->connected())
         {
-            std::shared_ptr<SimpleBluez::Characteristic> charac = device.target->findCharacteristic(args.suuid, args.cuuid);
+            std::shared_ptr<SimpleBluez::Characteristic> charac = device.target->findCharacteristic(args.serviceUUID, args.characteristicUUID);
             if (charac)
             {
                 charac->set_on_value_changed(valueChangedCallback);
@@ -209,9 +215,9 @@ namespace ble
         }
     }
 
-    void BLEManager::putNotification(BLELinkInfo &args, std::shared_ptr<NotifyCallback> notification)
+    void BLEManager::putNotification(BluetoothAction &args, std::shared_ptr<NotifyCallback> notification)
     {
-        std::lock_guard<std::mutex> locker(_mutexMap[args.mac]);
+        std::lock_guard<std::mutex> locker(_mutexMap[args.macAddress]);
 
         auto key = buildCharacteristicKey(args);
         _notifications[key] = notification;
@@ -219,16 +225,16 @@ namespace ble
         updateNotification(args, key, notification);
     }
 
-    void BLEManager::clearNotification(BLELinkInfo &args)
+    void BLEManager::clearNotification(BluetoothAction &args)
     {
-        std::lock_guard<std::mutex> locker(_mutexMap[args.mac]);
+        std::lock_guard<std::mutex> locker(_mutexMap[args.macAddress]);
 
         auto key = buildCharacteristicKey(args);
 
-        BLEDevice &device = _deviceMap.at(args.mac);
+        BLEDevice &device = _deviceMap.at(args.macAddress);
         if (device.target && device.target->connected())
         {
-            std::shared_ptr<SimpleBluez::Characteristic> charac = device.target->findCharacteristic(args.suuid, args.cuuid);
+            std::shared_ptr<SimpleBluez::Characteristic> charac = device.target->findCharacteristic(args.serviceUUID, args.characteristicUUID);
             if (charac)
             {
                 charac->clear_on_value_changed();
@@ -242,21 +248,21 @@ namespace ble
         }
     }
 
-    bool BLEManager::writeValue(BLELinkInfo &args, std::string &&arg_value)
+    bool BLEManager::writeValue(BluetoothAction &args)
     {
-        std::lock_guard<std::mutex> locker(_mutexMap[args.mac]);
-        if (_deviceMap.count(args.mac) == 0)
+        std::lock_guard<std::mutex> locker(_mutexMap[args.macAddress]);
+        if (_deviceMap.count(args.macAddress) == 0)
         {
             return false;
         }
 
-        auto charac = _deviceMap[args.mac].target->findCharacteristic(args.suuid, args.cuuid);
+        auto charac = _deviceMap[args.macAddress].target->findCharacteristic(args.serviceUUID, args.characteristicUUID);
         if (charac == nullptr)
         {
             return false;
         }
-        charac->write_command(arg_value);
-        _deviceMap[args.mac].lastActivityTime = std::chrono::system_clock::now();
+        charac->write_command(args.commandData);
+        _deviceMap[args.macAddress].lastActivityTime = std::chrono::system_clock::now();
         return true;
     }
 

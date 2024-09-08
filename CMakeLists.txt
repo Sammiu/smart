@@ -44,6 +44,7 @@ add_subdirectory(sqlite_cpp)
 add_subdirectory(data_access)
 #add_subdirectory(lib/backward-cpp)
 add_subdirectory(lib/SimpleBLE/simplebluez)
+add_subdirectory(lib/SimpleBLE/simpledbus)
 add_subdirectory(utils)
 
 find_package(oatpp 1.3.0 REQUIRED)
@@ -55,7 +56,7 @@ file(MAKE_DIRECTORY ${SCRIPT_TARGET_DIR})
 # 包含头文件目录
 include_directories(
     ${CMAKE_SOURCE_DIR}/src
-    ${CMAKE_SOURCE_DIR}/src/ble
+    ${CMAKE_SOURCE_DIR}/src/core
     ${CMAKE_SOURCE_DIR}/src/pool
     ${CMAKE_SOURCE_DIR}/src/queue
     ${CMAKE_SOURCE_DIR}/src/device
@@ -68,6 +69,14 @@ include_directories(
 
 # 添加可执行文件
 add_executable(${PROJECT_NAME}
+    src/core/BLEManager.cpp
+    src/core/BluetoothAction.cpp
+    src/core/BluetoothLE.cpp
+    src/core/BluetoothSender.cpp
+    src/core/SceneExecutor.cpp
+    src/core/SerialPort.cpp
+    src/device/WirelessIR.cpp
+    src/device/WirelessRF.cpp
     src/pool/ThreadWorker.cpp
     src/pool/ThreadPool.cpp
 
@@ -79,12 +88,7 @@ add_executable(${PROJECT_NAME}
     src/service/RFrequencyService.cpp
     src/service/SceneService.cpp
     src/service/SpaceService.cpp
-    src/ble/BluetoothLE.cpp
-    src/ble/BLEManager.cpp
-    src/device/WirelessIR.cpp
-    src/device/WirelessRF.cpp
     src/util/Converter.cpp
-    src/util/SerialPort.cpp
     main.cpp
 )
 
@@ -96,6 +100,7 @@ target_link_libraries(${PROJECT_NAME}
     SQLiteCpp
     dataAccess
     simplebluez::simplebluez
+    simpledbus::simpledbus
     utils
   
     # ${PAHO_MQTT_C_LIBRARIES}

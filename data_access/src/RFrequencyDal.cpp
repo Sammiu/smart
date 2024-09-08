@@ -54,6 +54,31 @@ namespace dataAccess
         return irs;
     }
 
+    bool RFrequencyDal::getConfigByCommand(const std::string &command, RFrequencyModel &rfrequency)
+    {
+        try
+        {
+            std::string sql = "select * from " + _tableName + " where command=:command";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":command", command);
+            while (query.executeStep())
+            {
+                RFrequencyModel data;
+                rfrequency.id = query.getColumn(0);
+                rfrequency.deviceId = query.getColumn(1);
+                rfrequency.name = query.getColumn(2).getString();
+                rfrequency.value = query.getColumn(3).getString();
+                rfrequency.command = query.getColumn(4).getString();
+                return true;
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+        return false;
+    }
+
     bool RFrequencyDal::insertData(const RFrequencyModel &data)
     {
         try

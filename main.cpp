@@ -19,8 +19,8 @@
 #include "dal/Environment.hpp"
 // #include "mqtt/async_client.h"
 
-#include "BLEManager.hpp"
-#include "WirelessIR.hpp"
+#include "RFDataReceiver.hpp"
+#include "USBMonitor.hpp"
 #include "WirelessRF.hpp"
 // #include "Env.hpp"
 
@@ -70,24 +70,20 @@ void run()
 //     }
 // };
 
-void receiveRFData(std::string data)
-{
-}
-
 void exitHandler()
 {
-    ble::BLEManager::getIns()->release();
+    core::BLEManager::getIns()->release();
 }
 
 void signalHandler(int signum)
 {
-    ble::BLEManager::getIns()->release();
+    core::BLEManager::getIns()->release();
     exit(signum);
 }
 
 void sigsegvHandler(int signum)
 {
-    ble::BLEManager::getIns()->release();
+    core::BLEManager::getIns()->release();
     exit(signum);
 }
 
@@ -99,16 +95,41 @@ int main(int argc, char **argv)
 
     dataAccess::Environment::initDataTable();
 
-    // auto callback = make_shared<ReceiverCallback>(receiveRFData);
-    // std::string portName = "/dev/ttyUSB0";
-    // WirelessRF wRF(portName, B9600);
-    // wRF.openPort();
-    // wRF.runAsyncReceiver(callback);
+
+    auto config = smart::utils::Env::getConfig();
+    int baudrate = config["rfBaudrate"];
+    std::string portName = config["rfPortName"];
+
+    std::unique_ptr<core::RFDataReceiver> receiver;
+    try
+    {
+        // receiver.reset(new core::RFDataReceiver(portName, baudrate));
+        receiver = std::make_unique<core::RFDataReceiver>(portName, baudrate);
+        receiver->start();
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << e.what() << '\n';
+        receiver->stop();
+        receiver.reset(nullptr);
+    }
+
+    core::USBMonitor monitor("ttyUSB0", [&receiver, &portName, &baudrate](const short unsigned int &status)
+                             {
+                         if (status == core::USB_CONNECTED)
+                         {
+                              std::this_thread::sleep_for(std::chrono::milliseconds(500));
+                              receiver.reset(new core::RFDataReceiver(portName, baudrate));
+                              receiver->start();
+                         }else{
+                            receiver->stop();
+                            receiver.reset(nullptr);
+                         } });
+    monitor.start();
 
     oatpp::base::Environment::init();
     run();
     oatpp::base::Environment::destroy();
-    
 
     return 0;
 }

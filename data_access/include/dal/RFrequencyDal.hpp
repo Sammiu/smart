@@ -4,7 +4,6 @@
 #include "BaseDal.hpp"
 #include "model/RFrequencyModel.hpp"
 
-
 namespace dataAccess
 {
     const std::string TABLE_NAME = "radio_frequency";
@@ -12,7 +11,6 @@ namespace dataAccess
     class RFrequencyDal : public BaseDal<RFrequencyModel>
     {
     private:
-
     public:
         RFrequencyDal() : BaseDal<RFrequencyModel>(TABLE_NAME) {}
 
@@ -21,6 +19,7 @@ namespace dataAccess
 
         int createTable();
         std::vector<RFrequencyModel> getConfigByDeviceId(const uint32_t &deviceId);
+        bool getConfigByCommand(const std::string &command, RFrequencyModel &rfrequency);
         bool insertData(const RFrequencyModel &data);
         bool updateData(const RFrequencyModel &data);
         bool deleteData(const uint32_t &deviceId);

@@ -27,6 +27,7 @@ namespace device
         std::condition_variable _cond_var;
         std::mutex _mtx;
         std::string _learningData;
+        std::string _receiveByteArray;
 
         void activateLearningMode();
         void learningCommandcallback(std::string command);
@@ -36,7 +37,6 @@ namespace device
         ~WirelessIR(){};
 
         std::string getLearningCmd();
-        bool debugCommand(const std::string &command);
     };
 }
 

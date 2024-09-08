@@ -1,8 +1,8 @@
 #include "WirelessRF.hpp"
 
 const unsigned short int PACK_SIZE = 7;
-const unsigned char PACK_FOOTER = 0xfd;
-const unsigned char PACK_HEADER = 0xdf;
+const char PACK_FOOTER = 0xdf;
+const char PACK_HEADER = 0xfd;
 
 bool WirelessRF::openPort()
 {
@@ -34,26 +34,39 @@ void WirelessRF::asyncReceiverFunc(std::weak_ptr<ReceiverCallback> callback)
     {
         char data[PACK_SIZE] = {0}; // Initialize data array
         _serialPort.receiveData(data, PACK_SIZE);
+        auto cb = callback.lock();
 
-        // Lock the weak_ptr to check if callback is still valid
-        if (auto cb = callback.lock())
+        if (cb && data[0] == PACK_HEADER && data[6] == PACK_FOOTER)
         {
-            if (data[0] == PACK_HEADER && data[6] == PACK_FOOTER)
-            {
-                (*cb)("success");
-            }
+            std::string value;
+            value.append(util::Converter::charToHexString(data[2]));
+            value.append(util::Converter::charToHexString(data[3]));
+            value.append(util::Converter::charToHexString(data[4]));
+            (*cb)(value);
+        }
+    }
+}
+
+void WirelessRF::terminate()
+{
+    if (_asyncActive.load())
+    {
+        _asyncActive.store(false);
+        if (_receiveThread->joinable())
+        {
+            _receiveThread->join();
         }
     }
 }
 
 void WirelessRF::runAsyncReceiver(std::weak_ptr<ReceiverCallback> callback)
 {
-    if (_state == PortState::not_initialized)
+    if (_state.load() == PortState::not_initialized)
     {
         throw std::runtime_error("Please initialize serial port");
     }
 
-    if (_state == PortState::open_error)
+    if (_state.load() == PortState::open_error)
     {
         throw std::runtime_error("Serial port " + _portName + " open error");
     }

@@ -6,7 +6,7 @@
 
 namespace dataAccess
 {
-    const std::string INFRARED_TABLE_NAME = "inreared";
+    const std::string INFRARED_TABLE_NAME = "infreared";
 
     class InfraredDal : public BaseDal<InfraredModel>
     {
@@ -21,6 +21,7 @@ namespace dataAccess
 
         int createTable();
         bool checkDataExist(const uint32_t &deviceId, const std::string &ctlAttr);
+        std::string getCommand(const uint32_t &deviceId, const std::string &ctlAttr);
         std::vector<InfraredModel> getData(const uint32_t &deviceId);
         bool batchInsetData(const std::vector<InfraredModel> &irs);
         bool insertData(const InfraredModel &data);

@@ -23,6 +23,7 @@ namespace dataAccess
         std::vector<SceneModel> getData();
         std::vector<SceneModel> getDataWithNotInclude(const int &id);
         bool getDataById(const int &sceneId, SceneModel &scene);
+        bool getStatus(const int &sceneId);
         bool updateStatus(const int &sceneId, bool enable);
         bool insertData(const SceneModel &data);
         bool updateData(const SceneModel &data);

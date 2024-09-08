@@ -24,10 +24,10 @@ oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<RadioFrequencyDto>>>> RFre
     auto resDto = ResponseDto<oatpp::Vector<oatpp::Object<RadioFrequencyDto>>>::createShared();
     resDto->data = oatpp::Vector<oatpp::Object<RadioFrequencyDto>>::createShared();
 
-    auto confDBData = _dal.getConfigByDeviceId(deviceId);
+    auto confDBData = dataAccess::RFrequencyDal().getConfigByDeviceId(deviceId);
     if (confDBData.empty())
     {
-       dataAccess::DeviceDal devDal;
+        dataAccess::DeviceDal devDal;
         dataAccess::DeviceModel devItem;
         dataAccess::FeatDefDal _featDal;
         auto exist = devDal.getDeviceById(deviceId, devItem);
@@ -74,7 +74,12 @@ oatpp::Object<ResponseDto<oatpp::Boolean>> RFrequencyService::saveData(const oat
         auto data = dtoToModel(rf);
         rfs.push_back(std::move(data));
     }
-    resDto->success = _dal.saveData(rfs);
+    resDto->success = dataAccess::RFrequencyDal().saveData(rfs);
     resDto->data = resDto->success;
     return resDto;
+}
+
+bool RFrequencyService::getConfigByCommand(const std::string &command, dataAccess::RFrequencyModel &rfrequency)
+{
+    return dataAccess::RFrequencyDal().getConfigByCommand(command, rfrequency);
 }

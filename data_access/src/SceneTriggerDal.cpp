@@ -78,6 +78,37 @@ namespace dataAccess
         return triggers;
     }
 
+    std::vector<unsigned int> SceneTriggerDal::retrieveSceneForTrigger(const unsigned int &deviceId, const std::string &attrName)
+    {
+        std::vector<unsigned int> scenes;
+        try
+        {
+            std::string sql = "select params, sceneId from " + _tableName;
+            sql.append(" where thingId=:deviceId and type=:type");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":deviceId", deviceId);
+            query.bind(":type", smart::utils::SMART_DEVICE_TRIGGER);
+            while (query.executeStep())
+            {
+                auto paramsStr = query.getColumn(0).getString();
+                if (!paramsStr.empty())
+                {
+                    auto params = jsonToMap(paramsStr);
+                    if (params["attrName"] == attrName)
+                    {
+                        scenes.emplace_back(query.getColumn(1));
+                    }
+                }
+            }
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << e.what() << '\n';
+        }
+
+        return scenes;
+    }
+
     bool SceneTriggerDal::batchInsetData(const std::vector<SceneTriggerModel> &triggers)
     {
         try

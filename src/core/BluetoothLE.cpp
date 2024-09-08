@@ -1,6 +1,6 @@
 #include "BluetoothLE.hpp"
 
-namespace ble
+namespace core
 {
     void BluetoothLE::millisecondDelay(int ms)
     {
@@ -28,13 +28,11 @@ namespace ble
 
         for (auto &service : _device->services())
         {
-            std::cout << "Service: " << service->uuid() << std::endl;
             if (service->uuid() == suuid)
             {
                 return service;
             }
         }
-        std::cout << "finish listing services." << std::endl;
         return nullptr;
     }
 
@@ -69,7 +67,7 @@ namespace ble
         }
     }
 
-    void BluetoothLE::connec(std::chrono::milliseconds timeout)
+    void BluetoothLE::connec(std::chrono::milliseconds timeout) noexcept(false)
     {
         std::atomic<bool> scaning(true);
 

@@ -2,6 +2,7 @@
 #define InFraredController_hpp
 
 #include "BaseController.hpp"
+#include "BluetoothSender.hpp"
 #include "device/WirelessIR.hpp"
 #include "InfraredService.hpp"
 #include "Constants.hpp"
@@ -50,8 +51,8 @@ public:
         auto resDto = ResponseDto<Boolean>::createShared();
         try
         {
-            device::WirelessIR wir(dto->mac);
-            resDto->data = wir.debugCommand(dto->command);
+            core::BluetoothAction action(dto->mac, dto->command);
+            core::BluetoothSender::getIns().enqueue(action);
         }
         catch (const std::exception &e)
         {
