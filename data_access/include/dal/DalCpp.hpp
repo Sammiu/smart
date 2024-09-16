@@ -5,6 +5,7 @@
 #include "DeviceDal.hpp"
 #include "FeatDefDal.hpp"
 #include "InfraredDal.hpp"
+#include "LoggerDal.hpp"
 #include "ProductDal.hpp"
 #include "RFrequencyDal.hpp"
 #include "SceneActionDal.hpp"
@@ -12,6 +13,5 @@
 #include "SceneTriggerDal.hpp"
 #include "SpaceDal.hpp"
 #include "UserDal.hpp"
-#include "WirelessDal.hpp"
 
 #endif

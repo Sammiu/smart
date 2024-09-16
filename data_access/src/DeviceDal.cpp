@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string DEVICE_TABLE_NAME = "device";
+
     inline void DeviceDal::dataToObject(SQLite::Statement &query, DeviceModel &data)
     {
         data.id = query.getColumn(0);
@@ -39,7 +41,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create device table", "database", "failure", e.what());
         }
 
         return SQLite::NOT_OK;
@@ -73,9 +75,9 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get device", "deviceId " + id, "failure", e.what());
         }
-        throw std::runtime_error("there was exception, not found device data");
+        return false;
     }
 
     std::vector<DeviceModel> DeviceDal::getData()
@@ -96,7 +98,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get device", "all", "failure", e.what());
         }
 
         return devs;
@@ -122,7 +124,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get device", "protocol " + protocol, "failure", e.what());
         }
 
         return devs;
@@ -153,7 +155,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get device of scene", "all", "failure", e.what());
         }
         return devs;
     }
@@ -172,7 +174,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get device count", "productId " + productId, "failure", e.what());
         }
         return 0;
     }
@@ -197,7 +199,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert device", "name " + data.name, "failure", e.what());
         }
         return false;
     }
@@ -223,7 +225,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update device", "deviceId " + data.id, "failure", e.what());
         }
         return false;
     }
@@ -239,7 +241,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete device", "deviceId " + id, "failure", e.what());
         }
         return false;
     }

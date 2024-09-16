@@ -2,13 +2,15 @@
 #define SCENE_TRIGGER_DAL_HPP
 
 #include <nlohmann/json.hpp>
+
 #include "BaseDal.hpp"
-#include "model/SceneTriggerModel.hpp"
 #include "Constants.hpp"
+#include "model/SceneTriggerModel.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
-    const std::string SCENE_TRIGGER_TABLE_NAME = "scene_trigger";
+    extern const std::string SCENE_TRIGGER_TABLE_NAME;
 
     class SceneTriggerDal : public BaseDal<SceneTriggerModel>
     {

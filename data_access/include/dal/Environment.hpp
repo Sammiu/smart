@@ -19,6 +19,7 @@ namespace dataAccess
             DeviceDal(database).createTable();
             FeatDefDal(database).createTable();
             InfraredDal(database).createTable();
+            LoggerDal(database).createTable();
             ProductDal(database).createTable();
             RFrequencyDal(database).createTable();
             SceneActionDal(database).createTable();
@@ -26,7 +27,6 @@ namespace dataAccess
             SceneTriggerDal(database).createTable();
             SpaceDal(database).createTable();
             UserDal(database).createTable();
-            WirelessDal(database).createTable();
         }
     };
 }

@@ -4,13 +4,14 @@
 #include <nlohmann/json.hpp>
 
 #include "BaseDal.hpp"
+#include "Constants.hpp"
 #include "model/SceneActionModel.hpp"
 #include "model/SceneTaskAction.hpp"
-#include "Constants.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
-    const std::string SCENE_ACTION_TABLE_NAME = "scene_action";
+    extern const std::string SCENE_ACTION_TABLE_NAME;
 
     class SceneActionDal : public BaseDal<SceneActionModel>
     {

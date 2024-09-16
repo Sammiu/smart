@@ -92,7 +92,7 @@ namespace core
         }
         else
         {
-            std::cout << "Bluetooth connection failed, stop the following actions" << std::endl;
+            common::OperationLogger::logFuntionError("sendCode", "BluetoothSender", "failed", action.macAddress + " Bluetooth connection failed, stop the following actions");
         }
     }
 }

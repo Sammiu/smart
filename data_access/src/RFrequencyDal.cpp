@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string RF_FREQUENCY_TABLE_NAME = "radio_frequency";
+
     int RFrequencyDal::createTable()
     {
         try
@@ -19,7 +21,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create radio_frequency table", "database", "failure", e.what());
         }
 
         return SQLite::NOT_OK;
@@ -48,7 +50,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get radio_frequency", "deviceId " + deviceId, "failure", e.what());
         }
 
         return irs;
@@ -74,7 +76,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get radio_frequency config of command", "command", "failure", e.what());
         }
         return false;
     }
@@ -97,7 +99,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert radio_frequency", "name " + data.name, "failure", e.what());
         }
         return false;
     }
@@ -119,7 +121,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update radio_frequency", "id " + data.id, "failure", e.what());
         }
         return false;
     }
@@ -135,7 +137,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete radio_frequency", "deviceId " + deviceId, "failure", e.what());
         }
         return false;
     }
@@ -148,13 +150,9 @@ namespace dataAccess
             for (auto &item : data)
             {
                 if (item.id > 0)
-                {
                     updateData(item);
-                }
                 else
-                {
                     insertData(item);
-                }
             }
             trans.commit();
             return true;
@@ -162,7 +160,7 @@ namespace dataAccess
         catch (const std::exception &e)
         {
             trans.rollback();
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("save radio_frequency", "size " + data.size(), "failure", e.what());
         }
         return false;
     }

@@ -3,19 +3,20 @@
 
 #include "BaseDal.hpp"
 #include "model/RFrequencyModel.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
-    const std::string TABLE_NAME = "radio_frequency";
+    extern const std::string RF_FREQUENCY_TABLE_NAME;
 
     class RFrequencyDal : public BaseDal<RFrequencyModel>
     {
     private:
     public:
-        RFrequencyDal() : BaseDal<RFrequencyModel>(TABLE_NAME) {}
+        RFrequencyDal() : BaseDal<RFrequencyModel>(RF_FREQUENCY_TABLE_NAME) {}
 
         explicit RFrequencyDal(std::shared_ptr<SQLite::DataBase> &database)
-            : BaseDal<RFrequencyModel>(TABLE_NAME, database) {}
+            : BaseDal<RFrequencyModel>(RF_FREQUENCY_TABLE_NAME, database) {}
 
         int createTable();
         std::vector<RFrequencyModel> getConfigByDeviceId(const uint32_t &deviceId);

@@ -36,19 +36,20 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
     set(CMAKE_EXE_LINKER_FLAGS "-s -Wl,--gc-sections ${CMAKE_EXE_LINKER_FLAGS}")
 endif()
 
-# set(PAHO_MQTT_C_LIBRARIES paho-mqtt3a)
-# set(PAHO_MQTT_CPP_LIBRARIES paho-mqttpp3)
+set(PAHO_MQTT_C_LIBRARIES paho-mqtt3a)
+set(PAHO_MQTT_CPP_LIBRARIES paho-mqttpp3)
 
 # 添加子目录
 add_subdirectory(sqlite_cpp)
 add_subdirectory(data_access)
 #add_subdirectory(lib/backward-cpp)
 add_subdirectory(lib/SimpleBLE/simplebluez)
-add_subdirectory(lib/SimpleBLE/simpledbus)
 add_subdirectory(utils)
 
 find_package(oatpp 1.3.0 REQUIRED)
 find_package(nlohmann_json 3.11.3 REQUIRED)
+find_package(eclipse-paho-mqtt-c REQUIRED)
+find_package(PahoMqttCpp 1.4.0 REQUIRED)
 
 # 确保目标目录存在
 file(MAKE_DIRECTORY ${SCRIPT_TARGET_DIR})
@@ -57,8 +58,6 @@ file(MAKE_DIRECTORY ${SCRIPT_TARGET_DIR})
 include_directories(
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/src/core
-    ${CMAKE_SOURCE_DIR}/src/pool
-    ${CMAKE_SOURCE_DIR}/src/queue
     ${CMAKE_SOURCE_DIR}/src/device
     ${CMAKE_SOURCE_DIR}/src/dto
     ${CMAKE_SOURCE_DIR}/src/service
@@ -77,8 +76,6 @@ add_executable(${PROJECT_NAME}
     src/core/SerialPort.cpp
     src/device/WirelessIR.cpp
     src/device/WirelessRF.cpp
-    src/pool/ThreadWorker.cpp
-    src/pool/ThreadPool.cpp
 
     src/service/CategoryService.cpp
     src/service/DeviceService.cpp
@@ -100,11 +97,10 @@ target_link_libraries(${PROJECT_NAME}
     SQLiteCpp
     dataAccess
     simplebluez::simplebluez
-    simpledbus::simpledbus
     utils
   
-    # ${PAHO_MQTT_C_LIBRARIES}
-    # ${PAHO_MQTT_CPP_LIBRARIES}
+    ${PAHO_MQTT_C_LIBRARIES}
+    ${PAHO_MQTT_CPP_LIBRARIES}
 )
 
 # 在构建时将脚本复制到build 目录：

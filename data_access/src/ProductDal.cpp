@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string PRODUCT_TABLE_NAME = "product";
+
     int ProductDal::createTable()
     {
         try
@@ -19,7 +21,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create product table", "database", "failure", e.what());
             return SQLite::NOT_OK;
         }
     }
@@ -47,7 +49,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get product", "all", "failure", e.what());
         }
 
         return prods;
@@ -74,7 +76,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get product", "id " + pid, "failure", e.what());
         }
 
         return hasData;
@@ -91,14 +93,13 @@ namespace dataAccess
             query.bind(":nodeType", data.nodeType);
             query.bind(":description", data.description);
             query.execTheReturnRowId();
+            return true;
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert product", "name " + data.name, "failure", e.what());
             return false;
         }
-
-        return true;
     }
 
     bool ProductDal::updateData(const ProductModel &data)
@@ -116,7 +117,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update product", "id " + data.id, "failure", e.what());
             return false;
         }
     }
@@ -133,7 +134,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete product", "id " + id, "failure", e.what());
             return false;
         }
     }

@@ -15,7 +15,7 @@ namespace core
         _fileDesc = open(_portName.c_str(), O_RDWR | O_NOCTTY | O_NDELAY);
         if (_fileDesc == -1)
         {
-            std::cerr << "Unable to open " << _portName << ": " << strerror(errno) << std::endl;
+            common::OperationLogger::logFuntionError("open", "SerialPort", "failure", "Unable to open " + _portName + ": " + strerror(errno));
             return false;
         }
         else
@@ -35,7 +35,7 @@ namespace core
     {
         if (_fileDesc == -1)
         {
-            std::cerr << "Unable to open " << _portName << ": " << strerror(errno) << std::endl;
+            common::OperationLogger::logFuntionError("configurePort", "SerialPort", "failure", "Unable to open " + _portName + ": " + strerror(errno));
             return false;
         }
 
@@ -66,13 +66,13 @@ namespace core
     {
         if (_fileDesc == -1)
         {
-            std::cerr << "Port not open" << std::endl;
+            common::OperationLogger::logFuntionError("sendData", "SerialPort", "failure", _portName + " Port not open");
             return -1;
         }
         int n = write(_fileDesc, data.c_str(), data.size());
         if (n < 0)
         {
-            std::cerr << "Write failed: " << strerror(errno) << std::endl;
+            common::OperationLogger::logFuntionError("sendData", "SerialPort", "failure", "Write failed: " + _portName + ": " + strerror(errno));
         }
         return n;
     }
@@ -81,7 +81,7 @@ namespace core
     {
         if (_fileDesc == -1)
         {
-            std::cerr << "Port not open" << std::endl;
+            common::OperationLogger::logFuntionError("receiveData", "SerialPort", "failure", _portName + " Port not open");
             return -1;
         }
         char buffer[dataSize];
@@ -90,10 +90,10 @@ namespace core
         {
             if (errno == EIO)
             {
-                std::cerr << "Device disconnected" << std::endl;
+                common::OperationLogger::logFuntionError("receiveData", "SerialPort", "failure", _portName + " port disconnected");
                 closePort();
             }
-            std::cerr << "Read failed: " << strerror(errno) << std::endl;
+            common::OperationLogger::logFuntionError("receiveData", "SerialPort", "failure", "Read failed: " + _portName + ": " + strerror(errno));
         }
         else
         {

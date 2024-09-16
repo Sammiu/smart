@@ -21,6 +21,7 @@ public:
             dataAccess::DeviceDal(database).resetTable();
             dataAccess::FeatDefDal(database).resetTable();
             dataAccess::InfraredDal(database).resetTable();
+            dataAccess::LoggerDal(database).resetTable();
             dataAccess::ProductDal(database).resetTable();
             dataAccess::RFrequencyDal(database).resetTable();
             dataAccess::SceneDal(database).resetTable();
@@ -28,13 +29,12 @@ public:
             dataAccess::SceneTriggerDal(database).resetTable();
             dataAccess::SpaceDal(database).resetTable();
             // dataAccess::UserDal(database).resetTable();
-            dataAccess::WirelessDal(database).resetTable();
 
             transaction.commit();
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("recoveryFactorySetting", "", "failure", e.what());
             transaction.rollback();
         }
         return resDto;

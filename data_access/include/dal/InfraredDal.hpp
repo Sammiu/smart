@@ -3,10 +3,11 @@
 
 #include "BaseDal.hpp"
 #include "model/InfraredModel.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
-    const std::string INFRARED_TABLE_NAME = "infreared";
+    extern const std::string INFRARED_TABLE_NAME;
 
     class InfraredDal : public BaseDal<InfraredModel>
     {

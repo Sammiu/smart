@@ -3,16 +3,18 @@
 
 #include "BaseDal.hpp"
 #include "model/CategoryModel.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
+    extern const std::string CATEGORY_TABLE_NAME;
     class CategoryDal : public BaseDal<CategoryModel>
     {
     public:
-        CategoryDal() : BaseDal<CategoryModel>("category") {}
+        CategoryDal() : BaseDal<CategoryModel>(CATEGORY_TABLE_NAME) {}
 
         explicit CategoryDal(std::shared_ptr<SQLite::DataBase> &database)
-            : BaseDal<CategoryModel>("category", database) {}
+            : BaseDal<CategoryModel>(CATEGORY_TABLE_NAME, database) {}
 
         virtual ~CategoryDal() {}
 

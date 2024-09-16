@@ -91,7 +91,7 @@ namespace core
         std::lock_guard<std::mutex> lock(_mutex);
         _taskFutures.erase(taskId);
 
-          std::cout << taskId << " has been removed from the futures map" << std::endl; })
+         common::OperationLogger::logFuntionInfo("SceneExecutor","executeTask taskId " + taskId,"success"); })
             .detach();
     }
 

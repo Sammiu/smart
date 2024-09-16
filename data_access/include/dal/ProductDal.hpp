@@ -3,11 +3,11 @@
 
 #include "BaseDal.hpp"
 #include "model/ProductModel.hpp"
-
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
-    const std::string PRODUCT_TABLE_NAME = "product";
+    extern const std::string PRODUCT_TABLE_NAME;
 
     class ProductDal : public BaseDal<ProductModel>
     {

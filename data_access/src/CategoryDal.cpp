@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string CATEGORY_TABLE_NAME = "category";
+
     int CategoryDal::createTable()
     {
         try
@@ -20,7 +22,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << std::endl;
+            common::OperationLogger::logSystemError("create category table", "database", "failure", e.what());
             return SQLite::NOT_OK;
         }
     }
@@ -45,7 +47,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get category", "all", "failure", e.what());
         }
 
         return cs;
@@ -72,7 +74,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get category", "categoryId " + categoryId, "failure", e.what());
         }
 
         return hasData;
@@ -91,7 +93,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert category", "name " + data.name, "failure", e.what());
             return false;
         }
     }
@@ -111,7 +113,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update category", "categoryId " + data.id, "failure", e.what());
             return false;
         }
     }
@@ -128,7 +130,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << std::endl;
+            common::OperationLogger::logSystemError("delete category", "categoryId " + id, "failure", e.what());
             return false;
         }
     }

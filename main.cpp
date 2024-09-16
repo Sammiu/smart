@@ -7,6 +7,7 @@
 #include "DeviceController.hpp"
 #include "FeatDefController.hpp"
 #include "InfraredController.hpp"
+#include "LoggerController.hpp"
 #include "NetworkConfController.hpp"
 #include "ProductController.hpp"
 #include "RFrequencyController.hpp"
@@ -40,6 +41,7 @@ void run()
     router->addController(std::make_shared<DeviceController>());
     router->addController(std::make_shared<FeatDefController>());
     router->addController(std::make_shared<InfraredController>());
+    router->addController(std::make_shared<LoggerController>());
     router->addController(std::make_shared<NetworkConfController>());
     router->addController(std::make_shared<ProductController>());
     router->addController(std::make_shared<RFrequencyController>());
@@ -95,7 +97,6 @@ int main(int argc, char **argv)
 
     dataAccess::Environment::initDataTable();
 
-
     auto config = smart::utils::Env::getConfig();
     int baudrate = config["rfBaudrate"];
     std::string portName = config["rfPortName"];
@@ -103,13 +104,12 @@ int main(int argc, char **argv)
     std::unique_ptr<core::RFDataReceiver> receiver;
     try
     {
-        // receiver.reset(new core::RFDataReceiver(portName, baudrate));
         receiver = std::make_unique<core::RFDataReceiver>(portName, baudrate);
         receiver->start();
     }
     catch (const std::exception &e)
     {
-        std::cerr << e.what() << '\n';
+        common::OperationLogger::logSystemError("RFDataReceiver", "init", "failure", e.what());
         receiver->stop();
         receiver.reset(nullptr);
     }

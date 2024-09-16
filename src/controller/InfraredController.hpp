@@ -25,6 +25,7 @@ public:
     {
         DeviceService service;
         auto resDto = service.getDevicesByProtocol(smart::utils::PROTOCOL_IR);
+        common::OperationLogger::logFuntionInfo("getInfraredDevices", "all", resDto->success ? "failure" : "success");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
@@ -36,10 +37,11 @@ public:
             device::WirelessIR wir(mac);
             std::string command_data = wir.getLearningCmd();
             resDto->data = command_data;
+            common::OperationLogger::logFuntionInfo("learningCommand", "mac " + mac, "success");
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("learningCommand", "mac " + mac, "failure", e.what());
             resDto->success = false;
             resDto->message = e.what();
         }
@@ -53,10 +55,11 @@ public:
         {
             core::BluetoothAction action(dto->mac, dto->command);
             core::BluetoothSender::getIns().enqueue(action);
+            common::OperationLogger::logFuntionInfo("debugCommand", "mac " + dto->mac, "success");
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("debugCommand", "mac " + dto->mac, "failure", e.what());
             resDto->success = false;
             resDto->message = e.what();
         }
@@ -66,18 +69,21 @@ public:
     ENDPOINT("POST", "/api/infrared/batchCreate", batchInsetData, BODY_DTO(oatpp::Vector<oatpp::Object<InfraredDto>>, irs))
     {
         auto resDto = _service.batchInsetData(irs);
+        common::OperationLogger::logFuntionInfo("batchInsetData", "count " + irs->size(), resDto->success ? "failure" : "success");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
     ENDPOINT("GET", "/api/infrared/list/{deviceId}", getInfraredData, PATH(oatpp::Int32, deviceId))
     {
         auto resDto = _service.getData(deviceId);
+        common::OperationLogger::logFuntionInfo("getInfraredData", "deviceId " + deviceId, resDto->success ? "failure" : "success");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
-    ENDPOINT("DELETE", "/api/infrared/delete/{id}", deleteData, PATH(oatpp::Int32, id))
+    ENDPOINT("DELETE", "/api/infrared/delete/{id}", deleteInfrared, PATH(oatpp::Int32, id))
     {
         auto resDto = _service.deleteData(id);
+        common::OperationLogger::logFuntionInfo("deleteInfrared", "id " + id, resDto->success ? "failure" : "success");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 };

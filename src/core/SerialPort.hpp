@@ -3,7 +3,6 @@
 #ifndef SERIAL_PORT_hpp
 #define SERIAL_PORT_hpp
 
-#include <iostream>
 #include <string>
 #include <fcntl.h>
 #include <errno.h>
@@ -11,6 +10,7 @@
 #include <unistd.h>
 #include <cerrno>
 #include <cstring>
+#include "util/OperationLogger.hpp"
 
 namespace core
 {

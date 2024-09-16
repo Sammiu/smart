@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string SCENE_ACTION_TABLE_NAME = "scene_action";
+
     std::unordered_map<std::string, std::string> SceneActionDal::jsonToMap(const std::string &jsonString)
     {
         nlohmann::json jsonObject = nlohmann::json::parse(jsonString);
@@ -33,7 +35,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create sceneAction table", "database", "failure", e.what());
         }
 
         return SQLite::NOT_OK;
@@ -76,7 +78,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get sceneAction", "sceneId " + sceneId, "failure", e.what());
         }
         return actions;
     }
@@ -93,7 +95,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("batch insert sceneAction", "size " + actions.size(), "failure", e.what());
             return false;
         }
     }
@@ -153,17 +155,25 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update sceneAction", "id " + data.id, "failure", e.what());
             return false;
         }
     }
 
     bool SceneActionDal::deleteBySceneId(const uint32_t &sceneId)
     {
-        std::string sql = "delete from " + _tableName + " where sceneId=:sceneId";
-        SQLite::Statement query(getHandle(), sql);
-        query.bind(":sceneId", sceneId);
-        return query.exec();
+        try
+        {
+            std::string sql = "delete from " + _tableName + " where sceneId=:sceneId";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":sceneId", sceneId);
+            return query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            common::OperationLogger::logSystemError("delete sceneAction", "sceneId " + sceneId, "failure", e.what());
+            return false;
+        }
     }
 
     std::vector<SceneTaskAction> SceneActionDal::getTaskActions(const uint32_t &sceneId)
@@ -201,7 +211,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get sceneTaskAction", "sceneId " + sceneId, "failure", e.what());
         }
 
         return actions;

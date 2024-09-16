@@ -4,6 +4,7 @@
 #include "WirelessRF.hpp"
 #include "RFrequencyService.hpp"
 #include "SceneService.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace core
 {
@@ -44,7 +45,7 @@ namespace core
                     }
                     catch (const std::exception &e)
                     {
-                        std::cout << "execution failure reason : " << e.what() << std::endl;
+                        common::OperationLogger::logSystemError("receiveRFData", "scene execute", "error", e.what());
                     }
                 }
             }

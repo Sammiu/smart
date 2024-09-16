@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string FEAT_DEF_TABLE_NAME = "feature";
+
     std::unordered_map<std::string, std::string> FeatDefDal::jsonToMap(const std::string &jsonString)
     {
         nlohmann::json jsonObject = nlohmann::json::parse(jsonString);
@@ -51,7 +53,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create feature table", "database", "failure", e.what());
             return SQLite::NOT_OK;
         }
     }
@@ -75,7 +77,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get feature", "all", "failure", e.what());
         }
 
         return feats;
@@ -105,7 +107,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get feature", "productId " + productId, "failure", e.what());
         }
 
         return feats;
@@ -128,7 +130,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get button config", "productId " + productId, "failure", e.what());
         }
 
         return false;
@@ -137,16 +139,16 @@ namespace dataAccess
     std::vector<FeatDefModel> FeatDefDal::getFeatDataOfScene(std::set<int> prodSet)
     {
         std::vector<FeatDefModel> feats;
+        std::string pids = std::accumulate(std::next(prodSet.begin()), prodSet.end(),
+                                           std::to_string(*prodSet.begin()),
+                                           [](const std::string &a, int b)
+                                           {
+                                               return a + ',' + std::to_string(b);
+                                           });
         if (!prodSet.empty())
         {
             try
             {
-                std::string pids = std::accumulate(std::next(prodSet.begin()), prodSet.end(),
-                                                   std::to_string(*prodSet.begin()),
-                                                   [](const std::string &a, int b)
-                                                   {
-                                                       return a + ',' + std::to_string(b);
-                                                   });
                 std::string sql = "select * from " + _tableName + " where productId in (" + pids + ")";
                 SQLite::Statement query(getHandle(), sql);
                 while (query.executeStep())
@@ -163,7 +165,7 @@ namespace dataAccess
             }
             catch (const std::exception &e)
             {
-                std::cerr << e.what() << '\n';
+                common::OperationLogger::logSystemError("get feature of scene", "productIds " + pids, "failure", e.what());
             }
         }
 
@@ -195,7 +197,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get feature", "featureId " + id, "failure", e.what());
         }
 
         return hasData;
@@ -225,7 +227,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert feature", "name " + data.name, "failure", e.what());
             return false;
         }
     }
@@ -253,7 +255,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update feature", "featureId " + data.id, "failure", e.what());
             return false;
         }
     }
@@ -270,7 +272,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete feature", "featureId " + id, "failure", e.what());
             return false;
         }
     }

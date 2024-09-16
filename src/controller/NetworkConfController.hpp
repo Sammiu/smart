@@ -1,7 +1,6 @@
 #ifndef NetworkConfController_hpp
 #define NetworkConfController_hpp
 
-#include <fstream>
 #include <ifaddrs.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -203,7 +202,7 @@ public:
         FILE *pipe = popen(fullCmd.c_str(), "r");
         if (!pipe)
         {
-            std::cerr << "popen() failed!" << std::endl;
+            common::OperationLogger::logFuntionError("executeCommand", cmd, "failure", "popen() failed!");
             return;
         }
 
@@ -216,7 +215,7 @@ public:
         int returnCode = pclose(pipe);
         if (returnCode != 0)
         {
-            std::cerr << "Command failed with return code: " << returnCode << std::endl;
+            common::OperationLogger::logFuntionError("executeCommand", cmd, "failure", "Command failed with return code: " + returnCode);
         }
     }
 
@@ -254,7 +253,7 @@ public:
             int result = system(command.c_str());
             if (result != 0)
             {
-                std::cerr << "Failed to enable DHCP for " << interfaceName << std::endl;
+                common::OperationLogger::logFuntionError("enableDHCP", interfaceName, "failure", "Failed to enable DHCP for " + interfaceName);
                 return false;
             }
 
@@ -265,7 +264,7 @@ public:
         }
         catch (const std::exception &ex)
         {
-            std::cerr << "Error: " << ex.what() << std::endl;
+            common::OperationLogger::logSystemError("enableDHCP", interfaceName, "failure", "Error: " + std::string(ex.what()));
             return false;
         }
     }
@@ -318,6 +317,8 @@ public:
     {
         auto resDto = oatpp::Object<ResponseDto<oatpp::List<oatpp::Object<NetworkConfDto>>>>::createShared();
         resDto->data = getNetworkConfs();
+
+        common::OperationLogger::logFuntionInfo("getNetworkConf", "all", resDto->success ? "failure" : "success");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
@@ -377,6 +378,7 @@ public:
             removeDefaultGateway(oldItem);
         }
 
+        common::OperationLogger::logFuntionInfo("updateNetworkConf", "dhcp " + networkConfDto->dhcp, resDto->success ? "failure" : "success");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 };

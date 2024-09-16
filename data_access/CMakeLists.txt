@@ -5,6 +5,8 @@ set(dataAccess_DAL
     ${CMAKE_CURRENT_SOURCE_DIR}/src/DeviceDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/FeatDefDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/InfraredDal.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/LoggerDal.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/OperationLogger.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ProductDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/RFrequencyDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SceneActionDal.cpp
@@ -12,15 +14,11 @@ set(dataAccess_DAL
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SceneTriggerDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SpaceDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/UserDal.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/WirelessDal.cpp
 )
 
 source_group(src FILES ${dataAccess_DAL})
 
-add_library(${PROJECT_NAME} SHARED
-    ${dataAccess_DAL}
-)
-
+add_library(${PROJECT_NAME} SHARED ${dataAccess_DAL})
 add_library(lib::dataAccess ALIAS ${PROJECT_NAME})
 add_library(lib::utils ALIAS ${PROJECT_NAME})
 

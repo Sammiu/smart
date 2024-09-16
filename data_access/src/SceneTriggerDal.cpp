@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string SCENE_TRIGGER_TABLE_NAME = "scene_trigger";
+
     std::unordered_map<std::string, std::string> SceneTriggerDal::jsonToMap(const std::string &jsonString)
     {
         nlohmann::json jsonObject = nlohmann::json::parse(jsonString);
@@ -32,7 +34,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create sceneTrigger", "database", "failure", e.what());
         }
 
         return SQLite::NOT_OK;
@@ -73,7 +75,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get sceneTrigger", "sceneId " + sceneId, "failure", e.what());
         }
         return triggers;
     }
@@ -103,7 +105,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("retrieveSceneForTrigger", "deviceId " + deviceId, "failure", e.what());
         }
 
         return scenes;
@@ -121,7 +123,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("batch insert sceneTrigger", "", "failure", e.what());
             return false;
         }
     }
@@ -154,7 +156,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert sceneTrigger", "description " + data.description, "failure", e.what());
             return false;
         }
     }
@@ -189,16 +191,24 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update sceneTrigger", "id " + data.id, "failure", e.what());
             return false;
         }
     }
 
     bool SceneTriggerDal::deleteBySceneId(const uint32_t &sceneId)
     {
-        std::string sql = "delete from " + _tableName + " where sceneId=:sceneId";
-        SQLite::Statement query(getHandle(), sql);
-        query.bind(":sceneId", sceneId);
-        return query.exec();
+        try
+        {
+            std::string sql = "delete from " + _tableName + " where sceneId=:sceneId";
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":sceneId", sceneId);
+            return query.exec();
+        }
+        catch (const std::exception &e)
+        {
+            common::OperationLogger::logSystemError("delete sceneTrigger", "sceneId " + sceneId, "failure", e.what());
+            return false;
+        }
     }
 }

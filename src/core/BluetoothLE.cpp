@@ -24,8 +24,6 @@ namespace core
 
     std::shared_ptr<SimpleBluez::Service> BluetoothLE::getService(const std::string &suuid) noexcept
     {
-        std::cout << "Successfully connected, listing services." << std::endl;
-
         for (auto &service : _device->services())
         {
             if (service->uuid() == suuid)

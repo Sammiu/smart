@@ -28,17 +28,37 @@
 
 
 
-# 安装 tinyb 库
-1. cd lib/tinyb
+# 安装 paho.mqtt.c 库
+1. git clone https://github.com/eclipse/paho.mqtt.c.git
 
-2. mkdir build && cd build
+2. cd paho.mqtt.c
 
-3. cmake ..
+3. mkdir build && cd build
 
-4. make
+4. cmake ..
 
-5. sudo make install
+5. make
 
+6. sudo make install
+
+7. sudo ldconfig  # 更新动态链接库的缓存
+
+
+
+# 安装 paho.mqtt.cpp 库
+1. git clone https://github.com/eclipse/paho.mqtt.cpp.git
+
+2. cd paho.mqtt.cpp
+
+3. mkdir build && cd build
+
+4. cmake -DPAHO_WITH_SSL=FALSE ..
+
+5. make
+
+6. sudo make install
+
+7. sudo ldconfig
 
 
 # 制作启动 systemed service 

@@ -4,7 +4,6 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
-#include <iostream>
 #include <mutex>
 #include <queue>
 #include <string>
@@ -13,6 +12,7 @@
 
 #include "BluetoothAction.hpp"
 #include "BLEManager.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace core
 {

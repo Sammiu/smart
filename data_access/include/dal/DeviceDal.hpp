@@ -4,18 +4,21 @@
 #include "BaseDal.hpp"
 #include "model/DeviceModel.hpp"
 #include "model/SmartDeviceModel.hpp"
+#include "util/OperationLogger.hpp"
+
 namespace dataAccess
 {
+    extern const std::string DEVICE_TABLE_NAME;
     class DeviceDal : public BaseDal<DeviceModel>
     {
     private:
         inline void dataToObject(SQLite::Statement &query, DeviceModel &data);
 
     public:
-        DeviceDal() : BaseDal<DeviceModel>("device") {}
+        DeviceDal() : BaseDal<DeviceModel>(DEVICE_TABLE_NAME) {}
 
         explicit DeviceDal(std::shared_ptr<SQLite::DataBase> &database)
-            : BaseDal<DeviceModel>("device", database) {}
+            : BaseDal<DeviceModel>(DEVICE_TABLE_NAME, database) {}
 
         int createTable();
         bool getDeviceById(const uint32_t &id, DeviceModel &data);

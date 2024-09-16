@@ -3,10 +3,11 @@
 
 #include "BaseDal.hpp"
 #include "model/SceneModel.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
-    const std::string SCENE_TABLE_NAME = "scene";
+    extern const std::string SCENE_TABLE_NAME;
 
     class SceneDal : public BaseDal<SceneModel>
     {

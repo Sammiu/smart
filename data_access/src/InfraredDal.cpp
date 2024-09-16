@@ -2,6 +2,8 @@
 
 namespace dataAccess
 {
+    const std::string INFRARED_TABLE_NAME = "infreared";
+
     int InfraredDal::createTable()
     {
         try
@@ -19,7 +21,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create infreared table", "database", "failure", e.what());
         }
 
         return SQLite::NOT_OK;
@@ -77,7 +79,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("ge infreared", "deviceId " + deviceId, "failure", e.what());
         }
 
         return irs;
@@ -97,7 +99,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("batch insert infreared", "batch", "failure", e.what());
             trans.rollback();
         }
         return false;
@@ -121,7 +123,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert infreared", "desc " + data.ctlAttrDesc, "failure", e.what());
         }
         return false;
     }
@@ -145,7 +147,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update infreared", "id " + data.id, "failure", e.what());
         }
         return false;
     }
@@ -161,7 +163,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete infreared", "id " + id, "failure", e.what());
         }
         return false;
     }
@@ -175,7 +177,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("save infreared", "desc " + data.ctlAttrDesc, "failure", e.what());
         }
         return false;
     }

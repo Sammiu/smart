@@ -10,6 +10,7 @@
 #include "model/SceneTask.hpp"
 #include "BluetoothSender.hpp"
 #include "Converter.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace core
 {

@@ -1,14 +1,17 @@
 #ifndef FEAT_DAL_HPP
 #define FEAT_DAL_HPP
 
+#include <nlohmann/json.hpp>
 #include <set>
+
 #include "BaseDal.hpp"
 #include "model/FeatDefModel.hpp"
-#include <nlohmann/json.hpp>
+#include "util/OperationLogger.hpp"
+
 
 namespace dataAccess
 {
-    const std::string FEAT_DEF_TABLE_NAME = "feature";
+    extern const std::string FEAT_DEF_TABLE_NAME;
 
     class FeatDefDal : public BaseDal<FeatDefModel>
     {

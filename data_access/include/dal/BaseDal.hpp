@@ -1,15 +1,18 @@
 #ifndef BASE_DAL_HPP
 #define BASE_DAL_HPP
 
-#include <iostream>
 #include <vector>
 #include <unordered_map>
 #include "lib_sqlite/SQLiteCpp.h"
 #include "Env.hpp"
+// #include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
     static const std::string DATABASE_NAME = smart::utils::Env::getInstallPath() + "smart.db";
+
+    class LoggerModel;
+    class OperationLogger;
 
     template <typename T>
     class BaseDal
@@ -51,7 +54,7 @@ namespace dataAccess
             }
             catch (const std::exception &e)
             {
-                std::cerr << e.what() << '\n';
+                // common::OperationLogger::logSystemError("delete table " + _tableName, "database", "failed", e.what());
                 return SQLite::NOT_OK;
             }
         }
@@ -69,7 +72,7 @@ namespace dataAccess
             }
             catch (const std::exception &e)
             {
-                std::cerr << e.what() << '\n';
+                // common::OperationLogger::logSystemError("reset table " + _tableName, "database", "", e.what());
                 throw std::runtime_error("failed the reset " + _tableName + "  table.");
             }
         }

@@ -3,16 +3,19 @@
 
 #include "BaseDal.hpp"
 #include "model/SpaceModel.hpp"
+#include "util/OperationLogger.hpp"
 
 namespace dataAccess
 {
+    extern const std::string SPACE_TABLE_NAME;
+
     class SpaceDal : public BaseDal<SpaceModel>
     {
     public:
-        SpaceDal() : BaseDal<SpaceModel>("space") {}
+        SpaceDal() : BaseDal<SpaceModel>(SPACE_TABLE_NAME) {}
 
         explicit SpaceDal(std::shared_ptr<SQLite::DataBase> &database)
-            : BaseDal<SpaceModel>("space", database) {}
+            : BaseDal<SpaceModel>(SPACE_TABLE_NAME, database) {}
 
         int createTable();
         std::vector<SpaceModel> getData();

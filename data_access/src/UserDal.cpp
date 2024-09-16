@@ -3,6 +3,8 @@
 
 namespace dataAccess
 {
+    const std::string USER_TABLE_NAME = "user";
+
     int UserDal::createTable()
     {
         try
@@ -18,7 +20,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create user table", "database", "failure", e.what());
             return SQLite::NOT_OK;
         }
         return SQLite::OK;
@@ -38,7 +40,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("exist user", "userName " + userName, "failure", e.what());
             return SQLite::NOT_OK;
         }
         return SQLite::OK;
@@ -56,7 +58,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update user pwd", "id " + id, "failure", e.what());
             return SQLite::NOT_OK;
         }
         return SQLite::OK;
@@ -73,7 +75,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete user", "id " + id, "failure", e.what());
             return SQLite::NOT_OK;
         }
         return SQLite::OK;

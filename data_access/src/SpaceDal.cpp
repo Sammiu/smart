@@ -3,6 +3,8 @@
 
 namespace dataAccess
 {
+    const std::string SPACE_TABLE_NAME = "space";
+
     int SpaceDal::createTable()
     {
         try
@@ -20,7 +22,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("create space table", "database", "failure", e.what());
         }
         return SQLite::NOT_OK;
     }
@@ -45,7 +47,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get space", "all", "failure", e.what());
         }
 
         return spaces;
@@ -70,7 +72,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get space", "id " + id, "failure", e.what());
         }
         return false;
     }
@@ -89,7 +91,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert space", "name " + data.name, "failure", e.what());
         }
         return false;
     }
@@ -109,7 +111,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update space", "id " + data.id, "failure", e.what());
         }
         return false;
     }
@@ -126,7 +128,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete space", "id " + id, "failure", e.what());
         }
         return false;
     }

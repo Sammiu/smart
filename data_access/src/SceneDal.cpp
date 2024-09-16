@@ -4,17 +4,27 @@
 
 namespace dataAccess
 {
+    const std::string SCENE_TABLE_NAME = "scene";
+
     int SceneDal::createTable()
     {
-        std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
-        sql.append("]("
-                   "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
-                   "[spaceId] INTEGER,"
-                   "[name] VARCHAR(50),"
-                   "[enable] INTEGER,"
-                   "[description] VARCHAR(100),"
-                   "[createTime] DATETIME DEFAULT(datetime()));");
-        return _database_ptr->exec(sql);
+        try
+        {
+            std::string sql = "CREATE TABLE IF NOT EXISTS [" + _tableName;
+            sql.append("]("
+                       "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
+                       "[spaceId] INTEGER,"
+                       "[name] VARCHAR(50),"
+                       "[enable] INTEGER,"
+                       "[description] VARCHAR(100),"
+                       "[createTime] DATETIME DEFAULT(datetime()));");
+            return _database_ptr->exec(sql);
+        }
+        catch (const std::exception &e)
+        {
+            common::OperationLogger::logSystemError("create scene table", "database", "failure", e.what());
+            return SQLite::NOT_OK;
+        }
     }
 
     std::vector<SceneModel> SceneDal::getData()
@@ -37,7 +47,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get scene", "all", "failure", e.what());
         }
         return scenes;
     }
@@ -63,7 +73,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get scene", "sceneId not include " + sceneId, "failure", e.what());
         }
         return scenes;
     }
@@ -87,7 +97,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get scene", "sceneId " + sceneId, "failure", e.what());
         }
         return false;
     }
@@ -106,7 +116,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("get scene status", "sceneId " + sceneId, "failure", e.what());
         }
         return false;
     }
@@ -124,7 +134,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update scene status", "sceneId " + sceneId, "failure", e.what());
             return false;
         }
     }
@@ -164,7 +174,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("insert scene", "name " + data.name, "failure", e.what());
             trans.rollback();
         }
         return false;
@@ -205,7 +215,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("update scene", "sceneId " + data.id, "failure", e.what());
             trans.rollback();
         }
         return false;
@@ -231,7 +241,7 @@ namespace dataAccess
         }
         catch (const std::exception &e)
         {
-            std::cerr << e.what() << '\n';
+            common::OperationLogger::logSystemError("delete scene", "sceneId " + id, "failure", e.what());
             trans.rollback();
         }
         return false;
