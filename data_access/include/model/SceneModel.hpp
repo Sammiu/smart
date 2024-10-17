@@ -12,10 +12,13 @@ namespace dataAccess
         int spaceId;
         std::string spaceName;
         std::string name;
+        std::string icon;
         bool enable;
+        int sort;
         std::vector<SceneActionModel> actions;
         std::vector<SceneTriggerModel> triggers;
         std::string description;
+        std::string lastExecutionTime;
         std::string createDateTime;
     };
 }

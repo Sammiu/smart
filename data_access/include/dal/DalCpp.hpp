@@ -10,6 +10,7 @@
 #include "RFrequencyDal.hpp"
 #include "SceneActionDal.hpp"
 #include "SceneDal.hpp"
+#include "SceneExecRecordDal.hpp"
 #include "SceneTriggerDal.hpp"
 #include "SpaceDal.hpp"
 #include "UserDal.hpp"

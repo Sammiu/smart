@@ -15,9 +15,13 @@ namespace dataAccess
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                        "[spaceId] INTEGER,"
                        "[name] VARCHAR(50),"
+                       "[icon] VARCHAR(50),"
                        "[enable] INTEGER,"
+                       "[sort] INTEGER,"
+                       "[flag] INTEGER DEFAULT 0,"
                        "[description] VARCHAR(100),"
-                       "[createTime] DATETIME DEFAULT(datetime()));");
+                       "[lastExecutionTime]	DATETIME,",
+                       "[createTime] DATETIME DEFAULT(datetime('now','localtime')));");
             return _database_ptr->exec(sql);
         }
         catch (const std::exception &e)
@@ -32,16 +36,20 @@ namespace dataAccess
         std::vector<SceneModel> scenes;
         try
         {
-            std::string sql = "select * from " + _tableName;
+            std::string sql = "select * from " + _tableName + " where flag=:flag";
             SQLite::Statement query(getHandle(), sql);
+            query.bind(":flag", 0);
             while (query.executeStep())
             {
                 SceneModel scene;
                 scene.id = query.getColumn(0);
                 scene.spaceId = query.getColumn(1);
                 scene.name = query.getColumn(2).getString();
-                scene.enable = query.getColumn(3).getBool();
-                scene.createDateTime = query.getColumn(5).getString();
+                scene.icon = query.getColumn(3).getString();
+                scene.enable = query.getColumn(4).getBool();
+                scene.sort = query.getColumn(5);
+                scene.lastExecutionTime = query.getColumn(8).getString();
+                scene.createDateTime = query.getColumn(9).getString();
                 scenes.push_back(scene);
             }
         }
@@ -57,17 +65,20 @@ namespace dataAccess
         std::vector<SceneModel> scenes;
         try
         {
-            std::string sql = "select * from " + _tableName + " where id !=:id";
+            std::string sql = "select * from " + _tableName + " where id !=:id and flag=:flag";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", sceneId);
+            query.bind(":flag", 0);
             while (query.executeStep())
             {
                 SceneModel scene;
                 scene.id = query.getColumn(0);
                 scene.spaceId = query.getColumn(1);
                 scene.name = query.getColumn(2).getString();
-                scene.enable = query.getColumn(3).getBool();
-                scene.createDateTime = query.getColumn(5).getString();
+                scene.icon = query.getColumn(3).getString();
+                scene.enable = query.getColumn(4).getBool();
+                scene.sort = query.getColumn(5);
+                scene.createDateTime = query.getColumn(9).getString();
                 scenes.push_back(scene);
             }
         }
@@ -82,16 +93,18 @@ namespace dataAccess
     {
         try
         {
-            std::string sql = "select * from " + _tableName + " where id=:id";
+            std::string sql = "select * from " + _tableName + " where id=:id and flag=:flag";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", sceneId);
+            query.bind(":flag", 0);
             if (query.executeStep())
             {
                 scene.id = query.getColumn(0);
                 scene.spaceId = query.getColumn(1);
                 scene.name = query.getColumn(2).getString();
-                scene.enable = query.getColumn(3).getBool();
-                scene.description = query.getColumn(4).getString();
+                scene.icon = query.getColumn(3).getString();
+                scene.enable = query.getColumn(4).getBool();
+                scene.description = query.getColumn(7).getString();
                 return true;
             }
         }
@@ -145,11 +158,12 @@ namespace dataAccess
         try
         {
             std::string sql = "insert into " + _tableName;
-            sql.append("(spaceId,name,enable,description)");
-            sql.append("values(:spaceId,:name,:enable,:description)");
+            sql.append("(spaceId,name,icon,enable,sort,description)");
+            sql.append("values(:spaceId,:name,:icon,:enable,(SELECT count(id) FROM scene),:description)");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":spaceId", data.spaceId);
             query.bind(":name", data.name);
+            query.bind(":icon", data.icon);
             query.bind(":enable", data.enable);
             query.bind(":description", data.description);
             int sceneId = query.execTheReturnRowId();
@@ -186,11 +200,12 @@ namespace dataAccess
         try
         {
             std::string sql = "update " + _tableName;
-            sql.append(" set spaceId=:spaceId, name=:name, description=:description where id=:id");
+            sql.append(" set spaceId=:spaceId, name=:name, icon=:icon, description=:description where id=:id");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", data.id);
             query.bind(":spaceId", data.spaceId);
             query.bind(":name", data.name);
+            query.bind(":icon", data.icon);
             query.bind(":description", data.description);
             query.exec();
 
@@ -226,7 +241,7 @@ namespace dataAccess
         SQLite::Transaction trans(getDatabase());
         try
         {
-            std::string sql = "delete from " + _tableName + " where id=:id";
+            std::string sql = "update " + _tableName + " set flag=1 where id=:id";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", id);
             query.exec();
@@ -245,5 +260,24 @@ namespace dataAccess
             trans.rollback();
         }
         return false;
+    }
+
+    bool SceneDal::updateLastExecTime(const uint32_t &sceneId)
+    {
+        try
+        {
+            std::string sql = "update " + _tableName;
+            sql.append(" set lastExecutionTime=(datetime('now','localtime')) where id=:id");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":id", sceneId);
+            query.exec();
+
+            return true;
+        }
+        catch (const std::exception &e)
+        {
+            common::OperationLogger::logSystemError("update scene lastExecutionTime", "sceneId " + sceneId, "failure", e.what());
+            return false;
+        }
     }
 }

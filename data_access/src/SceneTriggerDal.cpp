@@ -28,8 +28,9 @@ namespace dataAccess
                        "[params] VARCHAR(1000),"
                        "[event] VARCHAR(100),"
                        "[execMode] VARCHAR(50),"
-                       "[description] VARCHAR(1000),"
-                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+                       "[flag] INTEGER DEFAULT 0,"
+                       "[description] VARCHAR(200),"
+                       "[createDateTime] DATETIME DEFAULT (datetime('now','localtime')));");
             return _database_ptr->exec(sql);
         }
         catch (const std::exception &e)
@@ -48,8 +49,10 @@ namespace dataAccess
             std::string sql = "select " + _tableName + ".*,device.name from " + _tableName;
             sql.append(" left join device on device.id =" + _tableName + ".thingId");
             sql.append(" where " + _tableName + ".sceneId=:sceneId");
+            sql.append(" and " + _tableName + ".flag=:flag");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":sceneId", sceneId);
+            query.bind(":flag", 0);
             while (query.executeStep())
             {
                 SceneTriggerModel trigger;
@@ -64,10 +67,10 @@ namespace dataAccess
                 }
                 trigger.event = query.getColumn(5).getString();
                 trigger.execMode = query.getColumn(6).getString();
-                trigger.description = query.getColumn(7).getString();
+                trigger.description = query.getColumn(8).getString();
                 if (trigger.type == "smart_device_trigger")
                 {
-                    trigger.thingName = query.getColumn(9).getString();
+                    trigger.thingName = query.getColumn(10).getString();
                 }
 
                 triggers.push_back(std::move(trigger));
@@ -80,16 +83,39 @@ namespace dataAccess
         return triggers;
     }
 
+    std::vector<std::string> SceneTriggerDal::getTypes(const uint32_t &sceneId)
+    {
+        std::vector<std::string> types;
+        try
+        {
+            std::string sql = "select type from " + _tableName;
+            sql.append(" where sceneId=:sceneId and flag=:flag");
+            SQLite::Statement query(getHandle(), sql);
+            query.bind(":sceneId", sceneId);
+            query.bind(":flag", 0);
+            while (query.executeStep())
+            {
+                types.emplace_back(query.getColumn(0).getString());
+            }
+        }
+        catch (const std::exception &e)
+        {
+            common::OperationLogger::logSystemError("get trigger types", "sceneId " + sceneId, "failure", e.what());
+        }
+        return types;
+    }
+
     std::vector<unsigned int> SceneTriggerDal::retrieveSceneForTrigger(const unsigned int &deviceId, const std::string &attrName)
     {
         std::vector<unsigned int> scenes;
         try
         {
             std::string sql = "select params, sceneId from " + _tableName;
-            sql.append(" where thingId=:deviceId and type=:type");
+            sql.append(" where thingId=:deviceId and type=:type and flag=:flag");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":deviceId", deviceId);
             query.bind(":type", smart::utils::SMART_DEVICE_TRIGGER);
+            query.bind(":flag", 0);
             while (query.executeStep())
             {
                 auto paramsStr = query.getColumn(0).getString();
@@ -200,7 +226,7 @@ namespace dataAccess
     {
         try
         {
-            std::string sql = "delete from " + _tableName + " where sceneId=:sceneId";
+            std::string sql = "update " + _tableName + " set flag=1 where sceneId=:sceneId";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":sceneId", sceneId);
             return query.exec();

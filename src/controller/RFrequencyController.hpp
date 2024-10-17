@@ -23,21 +23,21 @@ public:
     {
         DeviceService service;
         auto resDto = service.getDevicesByProtocol(smart::utils::PROTOCOL_RF);
-        common::OperationLogger::logFuntionInfo("getRFDevices", "all", resDto->success ? "failure" : "success");
+        common::OperationLogger::logFuntionInfo("getRFDevices", "all", resDto->success ? "success" : "failure");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
     ENDPOINT("GET", "/api/radio_frequency/config/{deviceId}", getRadFraquencyConf, PATH(Int32, deviceId))
     {
         auto resDto = _service.getRadFraquencyConf(deviceId);
-        common::OperationLogger::logFuntionInfo("getRadFraquencyConf", "deviceId " + deviceId, resDto->success ? "failure" : "success");
+        common::OperationLogger::logFuntionInfo("getRadFraquencyConf", "deviceId " + deviceId, resDto->success ? "success" : "failure");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
     ENDPOINT("POST", "/api/radio_frequency/save", saveData, BODY_DTO(oatpp::Vector<oatpp::Object<RadioFrequencyDto>>, conf))
     {
         auto resDto = _service.saveData(conf);
-        common::OperationLogger::logFuntionInfo("saveData", "count " + conf->size(), resDto->success ? "failure" : "success");
+        common::OperationLogger::logFuntionInfo("saveData", "count " + conf->size(), resDto->success ? "success" : "failure");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 };

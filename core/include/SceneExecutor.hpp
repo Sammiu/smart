@@ -9,7 +9,6 @@
 #include "dal/SceneDal.hpp"
 #include "model/SceneTask.hpp"
 #include "BluetoothSender.hpp"
-#include "Converter.hpp"
 #include "util/OperationLogger.hpp"
 
 namespace core
@@ -22,6 +21,8 @@ namespace core
         std::atomic<bool> _stopFlag;
         std::unordered_map<std::string, AsyncTaskPair> _taskFutures;
         std::mutex _mutex;
+
+        std::string hexStringToBytes(const std::string &hexString);
 
     public:
         SceneExecutor();

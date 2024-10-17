@@ -30,6 +30,7 @@ namespace dataAccess
         bool updateData(const SceneModel &data);
         bool deleteData(const uint32_t &id);
         bool saveData(const SceneModel &data);
+        bool updateLastExecTime(const uint32_t &sceneId);
     };
 }
 

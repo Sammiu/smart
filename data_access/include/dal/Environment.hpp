@@ -9,8 +9,8 @@ namespace dataAccess
     class Environment
     {
     public:
-        Environment(){};
-        virtual ~Environment(){};
+        Environment() {};
+        virtual ~Environment() {};
 
         static void initDataTable()
         {
@@ -24,6 +24,7 @@ namespace dataAccess
             RFrequencyDal(database).createTable();
             SceneActionDal(database).createTable();
             SceneDal(database).createTable();
+            SceneExecRecordDal(database).createTable();
             SceneTriggerDal(database).createTable();
             SpaceDal(database).createTable();
             UserDal(database).createTable();

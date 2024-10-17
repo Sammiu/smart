@@ -15,7 +15,7 @@ namespace dataAccess
                        "[name] VARCHAR(50),"
                        "[nodeType] INTEGER,"
                        "[description] VARCHAR(200),"
-                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+                       "[createDateTime] DATETIME DEFAULT (datetime('now','localtime')));");
             _database_ptr->exec(sql);
             return SQLite::OK;
         }

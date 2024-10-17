@@ -41,7 +41,7 @@ namespace core
                 {
                     try
                     {
-                        sceneServ.execute(sceneId);
+                        sceneServ.execute(sceneId, "smart_device_trigger");
                     }
                     catch (const std::exception &e)
                     {

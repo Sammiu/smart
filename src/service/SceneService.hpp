@@ -8,6 +8,7 @@
 #include "dal/InfraredDal.hpp"
 #include "dal/SceneDal.hpp"
 #include "dal/SceneActionDal.hpp"
+#include "dal/SceneExecRecordDal.hpp"
 #include "dal/SceneTriggerDal.hpp"
 #include "Constants.hpp"
 #include "ResponseDto.hpp"
@@ -32,7 +33,7 @@ public:
 
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>> getScenes();
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<SceneDto>>>> getScenesWithNotInclude(const int &sceneId);
-    bool execute(const int &sceneId);
+    bool execute(const int &sceneId, const std::string &execType);
     oatpp::Object<ResponseDto<oatpp::Object<SmDevConfigDto>>> getSmartDevData();
     oatpp::Object<ResponseDto<oatpp::Object<SceneDto>>> getSceneById(const int &sceneId);
     oatpp::Object<ResponseDto<oatpp::Boolean>> createScene(const oatpp::Object<SceneDto> &sceneDto);

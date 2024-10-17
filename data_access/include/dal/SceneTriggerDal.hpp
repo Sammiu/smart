@@ -26,6 +26,7 @@ namespace dataAccess
 
         int createTable();
         std::vector<SceneTriggerModel> getData(const uint32_t &sceneId);
+        std::vector<std::string> getTypes(const uint32_t &sceneId);
         std::vector<unsigned int> retrieveSceneForTrigger(const unsigned int &deviceId, const std::string &attrName);
         bool batchInsetData(const std::vector<SceneTriggerModel> &triggers);
         bool insertData(const SceneTriggerModel &data);

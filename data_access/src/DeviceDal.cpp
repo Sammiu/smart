@@ -36,7 +36,7 @@ namespace dataAccess
                        "[protocol] INTEGER,"
                        "[serialNumber] INTEGER,"
                        "[description] VARCHAR(100),"
-                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+                       "[createDateTime] DATETIME DEFAULT (datetime('now','localtime')));");
             return _database_ptr->exec(sql);
         }
         catch (const std::exception &e)

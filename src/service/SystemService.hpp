@@ -25,6 +25,7 @@ public:
             dataAccess::ProductDal(database).resetTable();
             dataAccess::RFrequencyDal(database).resetTable();
             dataAccess::SceneDal(database).resetTable();
+            dataAccess::SceneExecRecordDal(database).resetTable();
             dataAccess::SceneActionDal(database).resetTable();
             dataAccess::SceneTriggerDal(database).resetTable();
             dataAccess::SpaceDal(database).resetTable();

@@ -27,6 +27,9 @@ dataAccess::SceneModel SceneService::dtoToModel(const oatpp::Object<SceneDto> &d
     else
         scene.enable = true;
 
+    if (dto->icon)
+        scene.icon = dto->icon;
+
     if (dto->actions)
     {
         scene.actions = std::vector<dataAccess::SceneActionModel>();
@@ -40,6 +43,8 @@ dataAccess::SceneModel SceneService::dtoToModel(const oatpp::Object<SceneDto> &d
                 act.sceneId = actDto->sceneId;
             if (actDto->thingId)
                 act.thingId = actDto->thingId;
+            else
+                act.thingId = 0;
             if (actDto->type)
                 act.type = actDto->type;
             if (actDto->params)
@@ -116,6 +121,7 @@ oatpp::Object<SceneDto> SceneService::modelToDto(const dataAccess::SceneModel &m
     dto->spaceId = model.spaceId;
     dto->spaceName = model.spaceName;
     dto->name = model.name;
+    dto->icon = model.icon;
     dto->enable = model.enable;
     dto->description = model.description;
     dto->createDateTime = model.createDateTime;
@@ -123,7 +129,7 @@ oatpp::Object<SceneDto> SceneService::modelToDto(const dataAccess::SceneModel &m
     return dto;
 }
 
-bool SceneService::execute(const int &sceneId)
+bool SceneService::execute(const int &sceneId, const std::string &execType)
 {
     try
     {
@@ -133,12 +139,22 @@ bool SceneService::execute(const int &sceneId)
             std::set<unsigned int> visitedScenes;
             auto actions = processActions(sceneId, 1, visitedScenes);
             core::SceneExecutor::getInstance().submit(actions);
+
+            dataAccess::SceneExecRecordModel record;
+            record.thingId = sceneId;
+            record.success = true;
+            record.type = execType;
+            dataAccess::SceneExecRecordDal().insertData(record);
         }
         return enable;
     }
     catch (const std::exception &e)
     {
-        std::cerr << e.what() << '\n';
+        dataAccess::SceneExecRecordModel record;
+        record.thingId = sceneId;
+        record.success = false;
+        record.type = execType;
+        dataAccess::SceneExecRecordDal().insertData(record);
         return false;
     }
 }
@@ -269,6 +285,7 @@ oatpp::Object<ResponseDto<oatpp::Object<SceneDto>>> SceneService::getSceneById(c
         sceDto->id = scene.id;
         sceDto->spaceId = scene.spaceId;
         sceDto->name = scene.name;
+        sceDto->icon = scene.icon;
         sceDto->enable = scene.enable;
         sceDto->description = scene.description;
 

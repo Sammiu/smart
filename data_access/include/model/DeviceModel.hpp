@@ -25,6 +25,16 @@ namespace dataAccess
         std::string description;
         std::string createDateTime;
     };
+
+    inline void to_json(nlohmann::json &j, const DeviceModel &model)
+    {
+        j = nlohmann::json{
+            {"categoryKey", model.categoryKey},
+            {"spaceId", model.spaceId},
+            {"spaceName", model.spaceName},
+            {"name", model.name},
+            {"id", model.id}};
+    }
 }
 
 #endif

@@ -29,8 +29,9 @@ namespace dataAccess
                        "[enable] INTEGER,"
                        "[execMode] VARCHAR(50),"
                        "[delay] INTEGER,"
-                       "[description] INTEGER,"
-                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+                       "[flag] INTEGER DEFAULT 0,"
+                       "[description] VARCHAR(200),"
+                       "[createDateTime] DATETIME DEFAULT (datetime('now','localtime')));");
             return _database_ptr->exec(sql);
         }
         catch (const std::exception &e)
@@ -50,8 +51,10 @@ namespace dataAccess
             sql.append(" left join device on device.id =" + _tableName + ".thingId");
             sql.append(" left join scene on scene.id =" + _tableName + ".thingId");
             sql.append(" where " + _tableName + ".sceneId=:sceneId");
+            sql.append(" and " + _tableName + ".flag=:flag");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":sceneId", sceneId);
+            query.bind(":flag", 0);
             while (query.executeStep())
             {
                 SceneActionModel action;
@@ -63,14 +66,14 @@ namespace dataAccess
                 action.enable = query.getColumn(5).getBool();
                 action.execMode = query.getColumn(6).getString();
                 action.delay = query.getColumn(7);
-                action.description = query.getColumn(8).getString();
+                action.description = query.getColumn(9).getString();
                 if (action.type == smart::utils::SMART_DEVICE_ACTION)
                 {
-                    action.thingName = query.getColumn(10).getString();
+                    action.thingName = query.getColumn(11).getString();
                 }
                 else if (action.type == smart::utils::SMART_SCENE_ACTION)
                 {
-                    action.thingName = query.getColumn(11).getString();
+                    action.thingName = query.getColumn(12).getString();
                 }
 
                 actions.push_back(action);
@@ -164,7 +167,7 @@ namespace dataAccess
     {
         try
         {
-            std::string sql = "delete from " + _tableName + " where sceneId=:sceneId";
+            std::string sql = "update " + _tableName + " set flag=1 where sceneId=:sceneId";
             SQLite::Statement query(getHandle(), sql);
             query.bind(":sceneId", sceneId);
             return query.exec();
@@ -184,8 +187,10 @@ namespace dataAccess
             std::string sql = "select " + _tableName + ".*,device.mac as macAddress from " + _tableName;
             sql.append(" left join device on device.id =" + _tableName + ".thingId");
             sql.append(" where " + _tableName + ".sceneId=:sceneId");
+            sql.append(" and " + _tableName + ".flag=:flag");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":sceneId", sceneId);
+            query.bind(":flag", 0);
             while (query.executeStep())
             {
                 SceneTaskAction action;
@@ -193,8 +198,8 @@ namespace dataAccess
                 action.execType = query.getColumn(3).getString();
                 action.enable = query.getColumn(5).getBool();
                 action.delay = query.getColumn(7);
-                action.description = query.getColumn(8).getString();
-                action.macAddress = query.getColumn(10).getString();
+                action.description = query.getColumn(9).getString();
+                action.macAddress = query.getColumn(11).getString();
 
                 auto jsonStr = query.getColumn(4).getString();
                 nlohmann::json jsonObject = nlohmann::json::parse(jsonStr);

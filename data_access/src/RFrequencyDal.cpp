@@ -16,7 +16,7 @@ namespace dataAccess
                        "[value] VARCHAR(50),"
                        "[command] VARCHAR(60),"
                        "[desc] VARCHAR(80),"
-                       "[createDateTime] DATETIME DEFAULT (datetime()));");
+                       "[createDateTime] DATETIME DEFAULT (datetime('now','localtime')));");
             return _database_ptr->exec(sql);
         }
         catch (const std::exception &e)

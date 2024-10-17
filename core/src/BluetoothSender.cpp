@@ -1,5 +1,4 @@
 #include "BluetoothSender.hpp"
-#include "Converter.hpp"
 
 namespace core
 {

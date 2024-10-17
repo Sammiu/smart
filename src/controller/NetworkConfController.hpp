@@ -318,7 +318,7 @@ public:
         auto resDto = oatpp::Object<ResponseDto<oatpp::List<oatpp::Object<NetworkConfDto>>>>::createShared();
         resDto->data = getNetworkConfs();
 
-        common::OperationLogger::logFuntionInfo("getNetworkConf", "all", resDto->success ? "failure" : "success");
+        common::OperationLogger::logFuntionInfo("getNetworkConf", "all", resDto->success ? "success" : "failure");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 
@@ -378,7 +378,7 @@ public:
             removeDefaultGateway(oldItem);
         }
 
-        common::OperationLogger::logFuntionInfo("updateNetworkConf", "dhcp " + networkConfDto->dhcp, resDto->success ? "failure" : "success");
+        common::OperationLogger::logFuntionInfo("updateNetworkConf", "dhcp " + networkConfDto->dhcp, resDto->success ? "success" : "failure");
         return createDtoResponse(Status::CODE_200, resDto);
     }
 };

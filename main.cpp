@@ -18,12 +18,12 @@
 
 #include "lib_sqlite/SQLiteCpp.h"
 #include "dal/Environment.hpp"
-// #include "mqtt/async_client.h"
 
 #include "RFDataReceiver.hpp"
 #include "USBMonitor.hpp"
 #include "WirelessRF.hpp"
-// #include "Env.hpp"
+
+#include "server/MqttServer.hpp"
 
 // backward::SignalHandling sh;
 
@@ -63,15 +63,6 @@ void run()
     server.run();
 }
 
-// class MqttCallback : public virtual mqtt::callback
-// {
-// public:
-//     void connection_lost(const string &cause) override
-//     {
-//         cout << "Connection lost: " << cause << endl;
-//     }
-// };
-
 void exitHandler()
 {
     core::BLEManager::getIns()->release();
@@ -96,6 +87,9 @@ int main(int argc, char **argv)
     signal(SIGSEGV, sigsegvHandler);
 
     dataAccess::Environment::initDataTable();
+
+    rpc::MqttServer server;
+    server.startup();
 
     auto config = smart::utils::Env::getConfig();
     int baudrate = config["rfBaudrate"];

@@ -97,8 +97,23 @@ namespace core
 
     void SceneExecutor::sendControlCode(dataAccess::SceneTaskAction taskAction)
     {
-        std::string packet = util::Converter::hexStringToBytes(taskAction.command);
+        std::string packet = hexStringToBytes(taskAction.command);
         core::BluetoothAction action(taskAction.macAddress, packet);
         BluetoothSender::getIns().enqueue(action);
+    }
+
+    std::string SceneExecutor::hexStringToBytes(const std::string &hexString)
+    {
+        std::istringstream iss(hexString);
+        std::string token;
+        std::vector<unsigned char> bytes;
+
+        while (iss >> std::setw(2) >> token)
+        {
+            unsigned char byte = std::stoi(token, nullptr, 16);
+            bytes.push_back(byte);
+        }
+
+        return std::string(bytes.begin(), bytes.end());
     }
 }

@@ -19,6 +19,7 @@ public:
     DTO_FIELD(String, spaceName);
     DTO_FIELD(String, name);
     DTO_FIELD(Boolean, enable);
+    DTO_FIELD(String, icon);
     DTO_FIELD(Vector<oatpp::Object<SceneActionDto>>, actions);
     DTO_FIELD(Vector<oatpp::Object<SceneTriggerDto>>, triggers);
     DTO_FIELD(String, description);
