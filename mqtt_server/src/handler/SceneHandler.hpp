@@ -25,6 +25,9 @@ namespace rpc
             auto executeHandler = std::make_shared<rpc::HandlerMessage>(std::bind(&SceneHandler::executeScene, this, std::placeholders::_1));
             handlers.emplace_back("request/math/scene/execute", executeHandler);
 
+            auto toggleHandler = std::make_shared<rpc::HandlerMessage>(std::bind(&SceneHandler::toggleStatus, this, std::placeholders::_1));
+            handlers.emplace_back("request/math/scene/toggle", toggleHandler);
+
             return handlers;
         }
 
@@ -44,7 +47,34 @@ namespace rpc
 
         std::string executeScene(const std::string &payload)
         {
-            return "";
+            try
+            {
+                int sceneId = std::stoi(payload);
+                auto result = logic::SceneLogic().execute(sceneId);
+                return toJSONString(ActionResult<bool>(result));
+            }
+            catch (const std::exception &e)
+            {
+                common::OperationLogger::logSystemError("rpc execute scene", "all", "failure", e.what());
+                return toJSONString(ActionResult<bool>(e.what()));
+            }
+        }
+
+        std::string toggleStatus(const std::string &payload)
+        {
+            try
+            {
+                nlohmann::json requestParams = nlohmann::json::parse(payload);
+                int sceneId = requestParams["sceneId"].get<int>();
+                bool status = requestParams["status"].get<bool>();
+                bool result = logic::SceneLogic().toggle(sceneId, status);
+                return toJSONString(ActionResult<bool>(result));
+            }
+            catch (const std::exception &e)
+            {
+                common::OperationLogger::logSystemError("rpc toggle scene", "all", "failure", e.what());
+                return toJSONString(ActionResult<bool>(e.what()));
+            }
         }
     };
 }

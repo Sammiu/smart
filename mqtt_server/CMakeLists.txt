@@ -24,6 +24,7 @@ target_include_directories(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
     ${PAHO_MQTT_C_LIBRARIES}
     ${PAHO_MQTT_CPP_LIBRARIES}
+    smartCore
     dataAccess 
     utils
 )
