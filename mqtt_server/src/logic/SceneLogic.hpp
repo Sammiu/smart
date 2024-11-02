@@ -53,7 +53,7 @@ namespace logic
             {
                 std::set<unsigned int> visitedScenes;
                 auto actions = processActions(sceneId, 1, visitedScenes);
-                // core::SceneExecutor::getInstance().submit(actions);
+                core::SceneExecutor::getInstance().submit(actions);
 
                 record.success = true;
                 dataAccess::SceneExecRecordDal().insertData(record);
@@ -79,11 +79,11 @@ namespace logic
             auto actions = dataAccess::SceneActionDal().getTaskActions(sceneId);
             for (auto &action : actions)
             {
-                if (action.execType == smart::utils::SMART_DEVICE_ACTION)
+                if (action.execType == smart::global::SMART_DEVICE_ACTION)
                 {
                     action.command = infraredDal.getCommand(action.thingId, action.ctlAttr);
                 }
-                else if (action.execType == smart::utils::SMART_SCENE_ACTION && action.sceneType == smart::utils::SMART_SCENE_EXECUTE)
+                else if (action.execType == smart::global::SMART_SCENE_ACTION && action.sceneType == smart::global::SMART_SCENE_EXECUTE)
                 {
                     if (visitedScenes.count(action.thingId) > 0) // 对场景之间的触发依赖关系进行分析，如果检测到场景之间存在循环依赖，则禁止这些场景同时激活或触发
                         throw std::runtime_error("the scene has a circular dependency.");

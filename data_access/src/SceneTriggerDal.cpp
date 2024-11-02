@@ -114,7 +114,7 @@ namespace dataAccess
             sql.append(" where thingId=:deviceId and type=:type and flag=:flag");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":deviceId", deviceId);
-            query.bind(":type", smart::utils::SMART_DEVICE_TRIGGER);
+            query.bind(":type", smart::global::SMART_DEVICE_TRIGGER);
             query.bind(":flag", 0);
             while (query.executeStep())
             {

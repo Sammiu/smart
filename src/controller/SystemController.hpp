@@ -71,7 +71,7 @@ private:
     {
         // 构建命令字符串，传递参数给脚本
         std::string command = installPath + "upgrade.sh " + installPath + " " + upgradePath + " " + upgradeFileName + " " + serviceName + "";
-        std::ofstream logFile(smart::utils::Env::getInstallPath() + "log.txt", std::ios::app);
+        std::ofstream logFile(smart::global::Env::getInstallPath() + "log.txt", std::ios::app);
         try
         {
             std::string output = exec(command.c_str());
@@ -106,7 +106,7 @@ public:
         auto resDto = oatpp::Object<ResponseDto<oatpp::String>>::createShared();
         try
         {
-            auto config = smart::utils::Env::getConfig();
+            auto config = smart::global::Env::getConfig();
             resDto->data = config["version"].get<std::string>();
         }
         catch (const std::exception &e)
@@ -124,7 +124,7 @@ public:
         resDto->data = nullptr;
         try
         {
-            auto config = smart::utils::Env::getConfig();
+            auto config = smart::global::Env::getConfig();
             std::string tmpDir = config["upgrade"]["tmpDir"];
             std::string fileName = config["upgrade"]["fileName"];
             // 1. 创建临时升级文件
@@ -135,7 +135,7 @@ public:
             request->transferBodyToStream(&fileOutputStream);
 
             // 2. 调用升级脚本
-            std::string installPath = smart::utils::Env::getInstallPath();
+            std::string installPath = smart::global::Env::getInstallPath();
             std::string systemedServiceName = config["upgrade"]["systemedServiceName"];
             executeUpgradeScript(installPath, tmpDir, fileName, systemedServiceName);
 
@@ -158,7 +158,7 @@ public:
         auto resDto = oatpp::Object<ResponseDto<oatpp::String>>::createShared();
         try
         {
-            auto config = smart::utils::Env::getConfig();
+            auto config = smart::global::Env::getConfig();
             std::string backTmpDir = config["upgrade"]["backupTmpDir"];
             std::time_t timestamp = std::time(nullptr);
             std::string fileName = "back_" + std::to_string(timestamp) + ".db";
@@ -182,7 +182,7 @@ public:
     {
         try
         {
-            auto config = smart::utils::Env::getConfig();
+            auto config = smart::global::Env::getConfig();
             std::string backTmpDir = config["upgrade"]["backupTmpDir"];
 
             std::string filePath = backTmpDir + fileName;

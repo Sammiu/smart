@@ -67,11 +67,11 @@ namespace dataAccess
                 action.execMode = query.getColumn(6).getString();
                 action.delay = query.getColumn(7);
                 action.description = query.getColumn(9).getString();
-                if (action.type == smart::utils::SMART_DEVICE_ACTION)
+                if (action.type == smart::global::SMART_DEVICE_ACTION)
                 {
                     action.thingName = query.getColumn(11).getString();
                 }
-                else if (action.type == smart::utils::SMART_SCENE_ACTION)
+                else if (action.type == smart::global::SMART_SCENE_ACTION)
                 {
                     action.thingName = query.getColumn(12).getString();
                 }
@@ -203,11 +203,11 @@ namespace dataAccess
 
                 auto jsonStr = query.getColumn(4).getString();
                 nlohmann::json jsonObject = nlohmann::json::parse(jsonStr);
-                if (action.execType == smart::utils::SMART_DEVICE_ACTION)
+                if (action.execType == smart::global::SMART_DEVICE_ACTION)
                 {
                     action.ctlAttr = jsonObject["ctlAttr"];
                 }
-                else if (action.execType == smart::utils::SMART_SCENE_ACTION)
+                else if (action.execType == smart::global::SMART_SCENE_ACTION)
                 {
                     action.sceneType = jsonObject["type"];
                 }

@@ -18,6 +18,7 @@ namespace dataAccess
         data.createDateTime = query.getColumn(10).getString();
         data.spaceName = query.getColumn(11).getString();
         data.productName = query.getColumn(12).getString();
+        data.categoryKey = query.getColumn(13).getString();
     }
 
     int DeviceDal::createTable()
@@ -85,9 +86,10 @@ namespace dataAccess
         std::vector<DeviceModel> devs;
         try
         {
-            std::string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName  from " + _tableName;
+            std::string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName, category.key as categoryKey   from " + _tableName;
             sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id");
             sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
+            sql.append(" LEFT JOIN category ON category.id = product.categoryId");
             SQLite::Statement query(getHandle(), sql);
             while (query.executeStep())
             {

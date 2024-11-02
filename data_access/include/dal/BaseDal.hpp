@@ -9,7 +9,7 @@
 
 namespace dataAccess
 {
-    static const std::string DATABASE_NAME = smart::utils::Env::getInstallPath() + "smart.db";
+    static const std::string DATABASE_NAME = smart::global::Env::getInstallPath() + "smart.db";
 
     class LoggerModel;
     class OperationLogger;

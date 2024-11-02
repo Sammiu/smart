@@ -28,4 +28,4 @@ message("${PROJECT_NAME} - ${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-target_link_libraries(${PROJECT_NAME} SQLiteCpp utils)  
+target_link_libraries(${PROJECT_NAME} SQLiteCpp app_global)  

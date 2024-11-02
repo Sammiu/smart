@@ -5,6 +5,7 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "response/ActionResult.hpp"
@@ -30,6 +31,16 @@ namespace rpc
         {
             nlohmann::json jsonData = result;
             return jsonData.dump();
+        }
+
+        std::unordered_map<std::string, std::string> jsonToMap(nlohmann::json jsonObject)
+        {
+            std::unordered_map<std::string, std::string> resultMap;
+            for (auto &item : jsonObject.items())
+            {
+                resultMap[item.key()] = item.value();
+            }
+            return resultMap;
         }
     };
 }

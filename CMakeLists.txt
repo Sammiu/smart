@@ -43,7 +43,7 @@ add_subdirectory(data_access)
 add_subdirectory(mqtt_server)
 add_subdirectory(sqlite_cpp)
 add_subdirectory(lib/SimpleBLE/simplebluez)
-add_subdirectory(utils)
+add_subdirectory(global)
 
 find_package(oatpp 1.3.0 REQUIRED)
 find_package(nlohmann_json 3.11.3 REQUIRED)
@@ -90,7 +90,7 @@ target_link_libraries(${PROJECT_NAME}
     dataAccess
     mqttServer
     simplebluez::simplebluez
-    utils
+    app_global
 )
 
 # 在构建时将脚本复制到build 目录：

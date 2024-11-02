@@ -24,7 +24,7 @@ public:
     ENDPOINT("GET", "/api/infrared/device/list", getInfraredDevices)
     {
         DeviceService service;
-        auto resDto = service.getDevicesByProtocol(smart::utils::PROTOCOL_IR);
+        auto resDto = service.getDevicesByProtocol(smart::global::PROTOCOL_IR);
         common::OperationLogger::logFuntionInfo("getInfraredDevices", "all", resDto->success ? "success" : "failure");
         return createDtoResponse(Status::CODE_200, resDto);
     }

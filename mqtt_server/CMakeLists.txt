@@ -26,5 +26,5 @@ target_link_libraries(${PROJECT_NAME}
     ${PAHO_MQTT_CPP_LIBRARIES}
     smartCore
     dataAccess 
-    utils
+    app_global
 )

@@ -91,7 +91,7 @@ int main(int argc, char **argv)
     rpc::MqttServer server;
     server.startup();
 
-    auto config = smart::utils::Env::getConfig();
+    auto config = smart::global::Env::getConfig();
     int baudrate = config["rfBaudrate"];
     std::string portName = config["rfPortName"];
 

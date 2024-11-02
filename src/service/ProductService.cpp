@@ -28,7 +28,7 @@ oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<ProductDto>>>> ProductServ
         pdto->categoryId = pro.categoryId;
         pdto->categoryName = pro.categoryName;
         pdto->name = pro.name;
-        pdto->nodeName = smart::utils::nodeTypeMap.at(pro.nodeType);
+        pdto->nodeName = smart::global::nodeTypeMap.at(pro.nodeType);
         pdto->description = pro.description;
         pdto->createDateTime = pro.createDateTime;
         pds->data->push_back(std::move(pdto));

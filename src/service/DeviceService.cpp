@@ -42,7 +42,7 @@ oatpp::Object<DeviceDto> DeviceService::modelToDto(const dataAccess::DeviceModel
     dto->productName = model.productName;
     dto->spaceName = model.spaceName;
     dto->protocol = model.protocol;
-    dto->protocolName = smart::utils::mapOfProtocolName.at(model.protocol);
+    dto->protocolName = smart::global::mapOfProtocolName.at(model.protocol);
     dto->mac = model.mac;
     dto->description = model.description;
     dto->createDateTime = model.createDateTime;

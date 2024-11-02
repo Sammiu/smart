@@ -58,21 +58,21 @@ namespace core
             if (cancelFlag.load() || _stopFlag.load())
                 return;
 
-            if (action.execType == smart::utils::SMART_DEVICE_ACTION)
+            if (action.execType == smart::global::SMART_DEVICE_ACTION)
             {
                 sendControlCode(action);
             }
-            else if (action.execType == smart::utils::SMART_SCENE_ACTION)
+            else if (action.execType == smart::global::SMART_SCENE_ACTION)
             {
-                if (action.sceneType == smart::utils::SMART_SCENE_DISABLE)
+                if (action.sceneType == smart::global::SMART_SCENE_DISABLE)
                 {
                     dataAccess::SceneDal().updateStatus(action.thingId, false);
                 }
-                else if (action.sceneType == smart::utils::SMART_SCENE_ENABLE)
+                else if (action.sceneType == smart::global::SMART_SCENE_ENABLE)
                 {
                     dataAccess::SceneDal().updateStatus(action.thingId, true);
                 }
-                else if (action.sceneType == smart::utils::SMART_SCENE_EXECUTE)
+                else if (action.sceneType == smart::global::SMART_SCENE_EXECUTE)
                 {
                     executeActions(cancelFlag, action.nestedScene);
                 }

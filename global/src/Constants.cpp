@@ -2,7 +2,7 @@
 
 namespace smart
 {
-    namespace utils
+    namespace global
     {
         const int PROTOCOL_UNKNOWN = 0;
         const int PROTOCOL_IR = 1;
@@ -13,18 +13,14 @@ namespace smart
             {PROTOCOL_IR, "红外"},
             {PROTOCOL_RF, "射频"}};
 
-        const int DEVICE_UNKNOWN = 0;
-        const int DEVICE_SWITCH = 1;
-        const int DEVICE_AIR_CONDITIONER = 2;
-        const int DEVICE_TELEVISION = 3;
-        const int DEVICE_SET_TOP_BOX = 4;
+         const std::string SMART_AIR_CONDITIONER = "air_conditioner";
+         const std::string SMART_FAN = "fan";
+         const std::string SMART_LIGHT = "light";
+         const std::string SMART_PANEL = "panel";
+         const std::string SMART_SET_TOP_BOX = "set_top_box";
+         const std::string SMART_TELEVISION = "television";
+         const std::string SMART_UNKNOWN_DEVICE = "unknown";
 
-        const std::unordered_map<int, std::string> mapOfDeviceTypeName = {
-            {DEVICE_UNKNOWN, "未知设备"},
-            {DEVICE_SWITCH, "开关"},
-            {DEVICE_AIR_CONDITIONER, "空调"},
-            {DEVICE_TELEVISION, "电视机"},
-            {DEVICE_SET_TOP_BOX, "机顶盒"}};
 
         const int NODE_TYPE_DEVICE = 1;
         const int NODE_TYPE_GATEWAY = 2;

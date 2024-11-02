@@ -22,7 +22,7 @@ public:
     ENDPOINT("GET", "/api/radio_frequency/device/list", getRFDevices)
     {
         DeviceService service;
-        auto resDto = service.getDevicesByProtocol(smart::utils::PROTOCOL_RF);
+        auto resDto = service.getDevicesByProtocol(smart::global::PROTOCOL_RF);
         common::OperationLogger::logFuntionInfo("getRFDevices", "all", resDto->success ? "success" : "failure");
         return createDtoResponse(Status::CODE_200, resDto);
     }

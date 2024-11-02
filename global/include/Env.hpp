@@ -1,5 +1,5 @@
-#ifndef UTILS_ENV_HPP
-#define UTILS_ENV_HPP
+#ifndef GLOBAL_ENV_HPP
+#define GLOBAL_ENV_HPP
 
 #include <fstream>
 #include <unistd.h>
@@ -10,7 +10,7 @@
 
 namespace smart
 {
-    namespace utils
+    namespace global
     {
         class Env
         {
