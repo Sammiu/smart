@@ -14,14 +14,14 @@ namespace dataAccess
     private:
         /* data */
     public:
-
-          SceneExecRecordDal() : BaseDal<SceneExecRecordModel>(SCENE_EXEC_RECORD_TABLE_NAME) {}
+        SceneExecRecordDal() : BaseDal<SceneExecRecordModel>(SCENE_EXEC_RECORD_TABLE_NAME) {}
 
         explicit SceneExecRecordDal(std::shared_ptr<SQLite::DataBase> &database)
             : BaseDal<SceneExecRecordModel>(SCENE_EXEC_RECORD_TABLE_NAME, database) {}
 
         int createTable();
-        std::vector<SceneExecRecordModel> getData();
+        std::vector<SceneExecRecordModel> getData(const int &pageSize, const int &lastId, const std::string &limitDate);
+        int getTotalCount(const int &lastId, const std::string &limitDate);
         bool insertData(const SceneExecRecordModel &data);
     };
 }

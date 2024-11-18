@@ -111,9 +111,10 @@ namespace dataAccess
         std::vector<DeviceModel> devs;
         try
         {
-            std::string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName from " + _tableName;
+            std::string sql = "select " + _tableName + ".*, space.name as spaceName, product.name as productName, category.key as categoryKey from " + _tableName;
             sql.append(" LEFT JOIN space ON " + _tableName + ".spaceId = space.id ");
             sql.append(" LEFT JOIN product ON " + _tableName + ".productId = product.id");
+            sql.append(" LEFT JOIN category ON category.id = product.categoryId");
             sql.append(" where " + _tableName + ".protocol = :protocol");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":protocol", protocol);

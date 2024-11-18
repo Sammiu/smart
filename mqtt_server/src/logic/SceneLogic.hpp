@@ -6,8 +6,11 @@
 #include "dal/SceneDal.hpp"
 #include "dal/SceneExecRecordDal.hpp"
 #include "dal/SceneTriggerDal.hpp"
+#include "dto/PageDataDto.hpp"
 #include "dto/SceneDto.hpp"
+#include "dto/SceneExecLogDto.hpp"
 #include "dal/SceneActionDal.hpp"
+
 #include <vector>
 
 namespace logic
@@ -42,6 +45,34 @@ namespace logic
                 scenes.push_back(scene);
             }
             return scenes;
+        }
+
+        rpcDto::PageDataDto<rpcDto::SceneExecLogDto> getExecuteLog(const int &pageSize, const int &lastId, const std::string &limitDate)
+        {
+            int nextLastId = lastId;
+            std::vector<rpcDto::SceneExecLogDto> logs;
+            dataAccess::SceneExecRecordDal dal;
+            auto logData = dal.getData(pageSize, lastId, limitDate);
+            for (const auto &item : logData)
+            {
+                rpcDto::SceneExecLogDto log;
+                log.id = item.id;
+                log.thingId = item.thingId;
+                log.name = item.name;
+                log.icon = item.icon;
+                log.type = item.type;
+                log.success = item.success;
+                log.dateTime = item.dateTime;
+                logs.push_back(log);
+            }
+
+            if (!logData.empty())
+            {
+                auto lastItem = std::prev(logData.end());
+                nextLastId = lastItem->id;
+            }
+            auto totalCount = dal.getTotalCount(nextLastId, limitDate);
+            return rpcDto::PageDataDto<rpcDto::SceneExecLogDto>(totalCount > 0, nextLastId, logs);
         }
 
         bool execute(const int &sceneId)

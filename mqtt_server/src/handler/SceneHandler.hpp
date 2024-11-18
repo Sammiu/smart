@@ -22,6 +22,9 @@ namespace rpc
             auto queryHandler = std::make_shared<rpc::HandlerMessage>(std::bind(&SceneHandler::getSceneData, this, std::placeholders::_1));
             handlers.emplace_back("request/math/scene/list", queryHandler);
 
+            auto queryExecLogHandler = std::make_shared<rpc::HandlerMessage>(std::bind(&SceneHandler::getExecuteLogs, this, std::placeholders::_1));
+            handlers.emplace_back("request/math/scene/execute/logs", queryExecLogHandler);
+
             auto executeHandler = std::make_shared<rpc::HandlerMessage>(std::bind(&SceneHandler::executeScene, this, std::placeholders::_1));
             handlers.emplace_back("request/math/scene/execute", executeHandler);
 
@@ -41,7 +44,35 @@ namespace rpc
             catch (const std::exception &e)
             {
                 common::OperationLogger::logSystemError("rpc get scene", "all", "failure", e.what());
-                return toJSONString(ActionResult<std::vector<rpcDto::SceneDto>>(e.what()));
+                return toJSONString(ActionResult<std::string>(e.what()));
+                ;
+            }
+        }
+
+        std::string getExecuteLogs(const std::string &payload)
+        {
+            try
+            {
+                int lastId = 0;
+                std::string limitDate;
+                nlohmann::json requestParams = nlohmann::json::parse(payload);
+                auto pageSize = requestParams["pageSize"].get<int>();
+                if (requestParams.contains("lastId"))
+                {
+                    lastId = requestParams["lastId"].get<int>();
+                }
+                if (requestParams.contains("limitDate"))
+                {
+                    limitDate = requestParams["limitDate"].get<std::string>();
+                }
+
+                auto pageData = logic::SceneLogic().getExecuteLog(pageSize, lastId, limitDate);
+                return toJSONString(ActionResult<rpcDto::PageDataDto<rpcDto::SceneExecLogDto>>(pageData));
+            }
+            catch (const std::exception &e)
+            {
+                common::OperationLogger::logSystemError("rpc get scene execute log", "all", "failure", e.what());
+                return toJSONString(ActionResult<std::string>(e.what()));
             }
         }
 

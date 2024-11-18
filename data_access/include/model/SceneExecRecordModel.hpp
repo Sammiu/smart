@@ -9,7 +9,9 @@ namespace dataAccess {
     {
         int id;
         int thingId;
+        std::string name;
         std::string type;
+        std::string icon;
         std::string attr;
         bool success;
         std::string dateTime;
