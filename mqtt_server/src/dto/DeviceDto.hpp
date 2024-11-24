@@ -2,7 +2,6 @@
 #define RPC_DEVICE_DTO_HPP
 
 #include <string>
-#include <set>
 #include <nlohmann/json.hpp>
 #include <unordered_map>
 

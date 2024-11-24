@@ -20,7 +20,7 @@ namespace dataAccess
                        "[sort] INTEGER,"
                        "[flag] INTEGER DEFAULT 0,"
                        "[description] VARCHAR(100),"
-                       "[lastExecutionTime]	DATETIME,",
+                       "[lastExecutionTime]	DATETIME,"
                        "[createTime] DATETIME DEFAULT(datetime('now','localtime')));");
             return _database_ptr->exec(sql);
         }

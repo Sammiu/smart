@@ -7,6 +7,8 @@ dataAccess::RFrequencyModel RFrequencyService::dtoToModel(const oatpp::Object<Ra
         model.id = dto->id;
     if (dto->deviceId)
         model.deviceId = dto->deviceId;
+    if (dto->attr)
+        model.attr = dto->attr;
     if (dto->name)
         model.name = dto->name;
     if (dto->value)
@@ -41,8 +43,9 @@ oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<RadioFrequencyDto>>>> RFre
                     auto dto = oatpp::Object<RadioFrequencyDto>::createShared();
                     dto->deviceId = deviceId;
                     dto->name = spec["label"];
-                    dto->value = spec["name"];
-                    resDto->data->push_back(std::move(dto));
+                    dto->attr = spec["name"];
+                    dto->value = spec["value"];
+                    resDto->data->push_back(dto);
                 }
             }
         }
@@ -54,11 +57,12 @@ oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<RadioFrequencyDto>>>> RFre
             auto dto = oatpp::Object<RadioFrequencyDto>::createShared();
             dto->id = item.id;
             dto->deviceId = item.deviceId;
+            dto->attr = item.attr;
             dto->name = item.name;
             dto->value = item.value;
             dto->command = item.command;
             dto->desc = item.desc;
-            resDto->data->push_back(std::move(dto));
+            resDto->data->push_back(dto);
         }
     }
     return resDto;
@@ -77,9 +81,4 @@ oatpp::Object<ResponseDto<oatpp::Boolean>> RFrequencyService::saveData(const oat
     resDto->success = dataAccess::RFrequencyDal().saveData(rfs);
     resDto->data = resDto->success;
     return resDto;
-}
-
-bool RFrequencyService::getConfigByCommand(const std::string &command, dataAccess::RFrequencyModel &rfrequency)
-{
-    return dataAccess::RFrequencyDal().getConfigByCommand(command, rfrequency);
 }

@@ -7,6 +7,7 @@ set(dataAccess_DAL
     ${CMAKE_CURRENT_SOURCE_DIR}/src/InfraredDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/LoggerDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/OperationLogger.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/PanelKeyLogDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/ProductDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/RFrequencyDal.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SceneActionDal.cpp

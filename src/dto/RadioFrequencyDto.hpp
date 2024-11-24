@@ -14,6 +14,7 @@ public:
 
     DTO_FIELD(Int32, id);
     DTO_FIELD(Int32, deviceId);
+    DTO_FIELD(String, attr);
     DTO_FIELD(String, name);
     DTO_FIELD(String, command);
     DTO_FIELD(String, desc);

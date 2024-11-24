@@ -2,7 +2,6 @@
 #define RPC_SCENE_EXEC_LOG_DTO_HPP
 
 #include <string>
-#include <set>
 #include <nlohmann/json.hpp>
 
 namespace rpcDto

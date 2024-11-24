@@ -369,8 +369,3 @@ oatpp::Object<ResponseDto<oatpp::Boolean>> SceneService::deleteScene(const int &
     resDto->data = resDto->success;
     return resDto;
 }
-
-std::vector<unsigned int> SceneService::retrieveSceneForTrigger(const unsigned int &deviceId, const std::string &attrName)
-{
-    return dataAccess::SceneTriggerDal().retrieveSceneForTrigger(deviceId, attrName);
-}

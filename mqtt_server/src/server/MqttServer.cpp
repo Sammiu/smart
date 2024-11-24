@@ -1,6 +1,6 @@
 #include "server/MqttServer.hpp"
 #include "handler/SceneHandler.hpp"
-#include "handler/SmartDevHandler.hpp"
+#include "handler/SmartHandler.hpp"
 #include "util/OperationLogger.hpp"
 
 namespace rpc
@@ -8,7 +8,7 @@ namespace rpc
     void MqttServer::registerHnadler()
     {
         _topicHandles.emplace_back(std::make_unique<SceneHandler>());
-        _topicHandles.emplace_back(std::make_unique<SmartDevHandler>());
+        _topicHandles.emplace_back(std::make_unique<SmartHandler>());
 
         for (auto &handler : _topicHandles)
         {

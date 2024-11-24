@@ -18,8 +18,6 @@ public:
 
     oatpp::Object<ResponseDto<oatpp::Vector<oatpp::Object<RadioFrequencyDto>>>> getRadFraquencyConf(const uint32_t &deviceId);
     oatpp::Object<ResponseDto<oatpp::Boolean>> saveData(const oatpp::Vector<oatpp::Object<RadioFrequencyDto>> &conf);
-
-    bool getConfigByCommand(const std::string &command, dataAccess::RFrequencyModel &rfrequency);
 };
 
 #endif

@@ -12,6 +12,7 @@ namespace dataAccess
             sql.append("]("
                        "[id] INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,"
                        "[deviceId] INTEGER,"
+                       "[attr] VARCHAR(50),"
                        "[name] VARCHAR(50),"
                        "[value] VARCHAR(50),"
                        "[command] VARCHAR(60),"
@@ -40,11 +41,12 @@ namespace dataAccess
                 RFrequencyModel data;
                 data.id = query.getColumn(0);
                 data.deviceId = query.getColumn(1);
-                data.name = query.getColumn(2).getString();
-                data.value = query.getColumn(3).getString();
-                data.command = query.getColumn(4).getString();
-                data.desc = query.getColumn(5).getString();
-                data.createTime = query.getColumn(6).getString();
+                data.attr = query.getColumn(2).getString();
+                data.name = query.getColumn(3).getString();
+                data.value = query.getColumn(4).getString();
+                data.command = query.getColumn(5).getString();
+                data.desc = query.getColumn(6).getString();
+                data.createTime = query.getColumn(7).getString();
                 irs.push_back(std::move(data));
             }
         }
@@ -68,9 +70,10 @@ namespace dataAccess
                 RFrequencyModel data;
                 rfrequency.id = query.getColumn(0);
                 rfrequency.deviceId = query.getColumn(1);
-                rfrequency.name = query.getColumn(2).getString();
-                rfrequency.value = query.getColumn(3).getString();
-                rfrequency.command = query.getColumn(4).getString();
+                rfrequency.attr = query.getColumn(2).getString();
+                rfrequency.name = query.getColumn(3).getString();
+                rfrequency.value = query.getColumn(4).getString();
+                rfrequency.command = query.getColumn(5).getString();
                 return true;
             }
         }
@@ -86,10 +89,11 @@ namespace dataAccess
         try
         {
             std::string sql = "insert into " + _tableName;
-            sql.append("(deviceId,name,value,command,desc)");
-            sql.append("values(:deviceId,:name,:value,:command,:desc)");
+            sql.append("(deviceId,attr,name,value,command,desc)");
+            sql.append("values(:deviceId,:attr,:name,:value,:command,:desc)");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":deviceId", data.deviceId);
+            query.bind(":attr", data.attr);
             query.bind(":name", data.name);
             query.bind(":value", data.value);
             query.bind(":command", data.command);
@@ -109,10 +113,11 @@ namespace dataAccess
         try
         {
             std::string sql = "update " + _tableName;
-            sql.append(" set name=:name, value=:value, command=:command, desc=:desc");
+            sql.append(" set attr=:attr,name=:name, value=:value, command=:command, desc=:desc");
             sql.append("where id=:id");
             SQLite::Statement query(getHandle(), sql);
             query.bind(":id", data.id);
+            query.bind(":attr", data.attr);
             query.bind(":name", data.name);
             query.bind(":value", data.value);
             query.bind(":command", data.command);

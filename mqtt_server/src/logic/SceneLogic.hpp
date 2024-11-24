@@ -66,13 +66,15 @@ namespace logic
                 logs.push_back(log);
             }
 
-            if (!logData.empty())
+            auto totalCount = dal.getTotalCount(nextLastId, limitDate);
+
+             if (!logData.empty())
             {
                 auto lastItem = std::prev(logData.end());
                 nextLastId = lastItem->id;
             }
-            auto totalCount = dal.getTotalCount(nextLastId, limitDate);
-            return rpcDto::PageDataDto<rpcDto::SceneExecLogDto>(totalCount > 0, nextLastId, logs);
+
+            return rpcDto::PageDataDto<rpcDto::SceneExecLogDto>(totalCount - logData.size() == 0, nextLastId, logs);
         }
 
         bool execute(const int &sceneId)

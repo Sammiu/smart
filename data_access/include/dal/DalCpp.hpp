@@ -6,6 +6,7 @@
 #include "FeatDefDal.hpp"
 #include "InfraredDal.hpp"
 #include "LoggerDal.hpp"
+#include "PanelKeyLogDal.hpp"
 #include "ProductDal.hpp"
 #include "RFrequencyDal.hpp"
 #include "SceneActionDal.hpp"

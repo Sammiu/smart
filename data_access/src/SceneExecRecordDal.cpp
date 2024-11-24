@@ -35,15 +35,15 @@ namespace dataAccess
 
             if (limitDate.empty() && lastId > 0)
             {
-                sql.append(" where id < :lastID");
+                sql.append(" where ser.id < :lastId");
             }
             else if (!limitDate.empty() && lastId > 0)
             {
-                sql.append(" where id < :lastId and datetime >= :beginDatetime and datetime <= :endDatetime");
+                sql.append(" where ser.id < :lastId and ser.datetime >= :beginDatetime and ser.datetime <= :endDatetime");
             }
             else if (!limitDate.empty() && lastId == 0)
             {
-                sql.append(" where datetime >= :beginDatetime and datetime <= :endDatetime");
+                sql.append(" where ser.datetime >= :beginDatetime and ser.datetime <= :endDatetime");
             }
 
             sql.append(" ORDER by datetime desc limit :pageSize");
@@ -89,7 +89,7 @@ namespace dataAccess
             std::string sql = "SELECT count(id) as count FROM " + _tableName;
             if (limitDate.empty() && lastId > 0)
             {
-                sql.append(" where id < :lastID");
+                sql.append(" where id < :lastId");
             }
             else if (!limitDate.empty() && lastId > 0)
             {

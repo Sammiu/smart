@@ -21,6 +21,7 @@ namespace dataAccess
             InfraredDal(database).createTable();
             LoggerDal(database).createTable();
             ProductDal(database).createTable();
+            PanelKeyLogDal(database).createTable();
             RFrequencyDal(database).createTable();
             SceneActionDal(database).createTable();
             SceneDal(database).createTable();

@@ -40,8 +40,6 @@ public:
     oatpp::Object<ResponseDto<oatpp::Boolean>> updateStatus(const int &sceneId, bool enable);
     oatpp::Object<ResponseDto<oatpp::Boolean>> updateScene(const oatpp::Object<SceneDto> &sceDto);
     oatpp::Object<ResponseDto<oatpp::Boolean>> deleteScene(const int &sceneId);
-
-    std::vector<unsigned int> retrieveSceneForTrigger(const unsigned int &deviceId, const std::string &attrName);
 };
 
 #endif

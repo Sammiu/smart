@@ -1,8 +1,10 @@
 #ifndef RF_DATA_RECEIVER_HPP
 #define RF_DATA_RECEIVER_HPP
 
+#include "dal/PanelKeyLogDal.hpp"
+#include "dal/RFrequencyDal.hpp"
+#include "dal/SceneTriggerDal.hpp"
 #include "WirelessRF.hpp"
-#include "RFrequencyService.hpp"
 #include "SceneService.hpp"
 #include "util/OperationLogger.hpp"
 
@@ -33,15 +35,19 @@ namespace core
         void receiveRFData(const std::string &data)
         {
             dataAccess::RFrequencyModel rfrequency;
-            if (RFrequencyService().getConfigByCommand(data, rfrequency))
+            if (dataAccess::RFrequencyDal().getConfigByCommand(data, rfrequency))
             {
-                SceneService sceneServ;
-                auto sceneIds = sceneServ.retrieveSceneForTrigger(rfrequency.deviceId, rfrequency.value);
+                dataAccess::PanelKeyLogModel keyLog;
+                keyLog.number = rfrequency.value;
+                keyLog.thingId = rfrequency.deviceId;
+                keyLog.attr = rfrequency.attr;
+                dataAccess::PanelKeyLogDal().insertData(keyLog);
+                auto sceneIds = dataAccess::SceneTriggerDal().retrieveSceneForTrigger(rfrequency.deviceId, rfrequency.value);
                 for (auto &sceneId : sceneIds)
                 {
                     try
                     {
-                        sceneServ.execute(sceneId, "smart_device_trigger");
+                        SceneService().execute(sceneId, "smart_device_trigger");
                     }
                     catch (const std::exception &e)
                     {

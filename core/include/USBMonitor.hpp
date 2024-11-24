@@ -53,6 +53,7 @@ namespace core
             int fd = inotify_init();
             if (fd < 0)
             {
+                perror("inotify_init");
                 common::OperationLogger::logFuntionError("usb monitor", "", "inotify_init");
                 return;
             }
@@ -60,6 +61,7 @@ namespace core
             int wd = inotify_add_watch(fd, "/dev", IN_CREATE | IN_DELETE);
             if (wd < 0)
             {
+                perror("inotify_add_watch");
                 common::OperationLogger::logFuntionError("usb monitor", "", "inotify_add_watch");
                 close(fd);
                 return;
@@ -74,6 +76,7 @@ namespace core
                 int length = read(fd, buffer, buf_len);
                 if (length < 0)
                 {
+                    perror("read");
                     common::OperationLogger::logFuntionError("usb monitor", "", "read");
                     break;
                 }
@@ -82,6 +85,7 @@ namespace core
                 while (i < length)
                 {
                     struct inotify_event *event = (struct inotify_event *)&buffer[i];
+                    std::cout << "Event name: " << event->name << std::endl;
                     handle_event(event);
                     i += event_size + event->len;
                 }

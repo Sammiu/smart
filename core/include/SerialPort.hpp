@@ -3,6 +3,7 @@
 #ifndef SERIAL_PORT_hpp
 #define SERIAL_PORT_hpp
 
+#include <iostream>
 #include <string>
 #include <fcntl.h>
 #include <errno.h>

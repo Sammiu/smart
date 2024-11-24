@@ -2,7 +2,6 @@
 #define RPC_PAGE_DATA_DTO_HPP
 
 #include <string>
-#include <set>
 #include <nlohmann/json.hpp>
 
 namespace rpcDto
@@ -10,12 +9,12 @@ namespace rpcDto
     template <typename T>
     struct PageDataDto
     {
-        PageDataDto(const bool &hasMore, const int &nextLastId, const std::vector<T> &data)
-            : hasMore(hasMore), data(data), nextLastId(nextLastId)
+        PageDataDto(const bool &noMoreData, const int &nextLastId, const std::vector<T> &data)
+            : noMoreData(noMoreData), data(data), nextLastId(nextLastId)
         {
         }
 
-        bool hasMore;
+        bool noMoreData;
         std::vector<T> data;
         int nextLastId;
     };
@@ -24,7 +23,7 @@ namespace rpcDto
     inline void to_json(nlohmann::json &j, const PageDataDto<T> &model)
     {
         j = nlohmann::json{
-            {"hasMore", model.hasMore},
+            {"noMoreData", model.noMoreData},
             {"nextLastId", model.nextLastId},
             {"data", model.data}};
     }
