@@ -15,6 +15,7 @@ namespace smart
 
          const std::string SMART_AIR_CONDITIONER = "air_conditioner";
          const std::string SMART_FAN = "fan";
+         const std::string SMART_GATWAY = "gateway";
          const std::string SMART_LIGHT = "light";
          const std::string SMART_PANEL = "panel";
          const std::string SMART_SET_TOP_BOX = "set_top_box";

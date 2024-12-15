@@ -17,6 +17,7 @@ namespace smart
 
         extern const std::string SMART_AIR_CONDITIONER;
         extern const std::string SMART_FAN;
+        extern const std::string SMART_GATWAY;
         extern const std::string SMART_LIGHT;
         extern const std::string SMART_PANEL;
         extern const std::string SMART_SET_TOP_BOX;

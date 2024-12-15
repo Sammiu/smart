@@ -7,6 +7,7 @@ set(sourceFiles
   ${CMAKE_CURRENT_SOURCE_DIR}/src/BluetoothSender.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/SceneExecutor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/SerialPort.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/UdpServer.cpp
 )
 
 source_group(sourceFiles)

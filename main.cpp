@@ -20,6 +20,7 @@
 #include "dal/Environment.hpp"
 
 #include "RFDataReceiver.hpp"
+#include "UdpServer.hpp"
 #include "USBMonitor.hpp"
 #include "WirelessRF.hpp"
 
@@ -107,6 +108,9 @@ int main(int argc, char **argv)
         receiver->stop();
         receiver.reset(nullptr);
     }
+
+    core::UdpServer udpServer;
+    udpServer.startListener();
 
     core::USBMonitor monitor("ttyUSB0", [&receiver, &portName, &baudrate](const short unsigned int &status)
                              {

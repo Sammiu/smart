@@ -47,7 +47,7 @@ namespace smart
 
             static nlohmann::json getConfig()
             {
-                auto path = getInstallPath() + "config.ini";
+                auto path = getInstallPath() + "config.json";
                 std::ifstream configFile(path);
                 if (!configFile.is_open())
                 {

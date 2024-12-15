@@ -2,7 +2,7 @@ project(SQLiteCpp)
 
 add_compile_options(-l sqlite)
 
-add_library(${PROJECT_NAME} STATIC
+add_library(${PROJECT_NAME} SHARED
 src/Column.cpp
 src/DataBase.cpp
 src/Exception.cpp 
