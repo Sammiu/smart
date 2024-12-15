@@ -8,7 +8,7 @@
             "name": "(gdb) 启动",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/smart_home",
+            "program": "${workspaceFolder}/build/bin/smart_home",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",
@@ -16,7 +16,7 @@
             "externalConsole": false,
             "MIMode": "gdb",
             "preLaunchTask": "Build",
-            "postDebugTask": "cleanup",
+            "postDebugTask": "",
             "setupCommands": [
                 {
                     "description": "为 gdb 启用整齐打印",
