@@ -53,7 +53,8 @@ public:
         auto resDto = ResponseDto<Boolean>::createShared();
         try
         {
-            core::BluetoothAction action(dto->mac, dto->command);
+            std::string packet = util::Converter::hexStringToBytes(dto->command);
+            core::BluetoothAction action(dto->mac, packet);
             core::BluetoothSender::getIns().enqueue(action);
             common::OperationLogger::logFuntionInfo("debugCommand", "mac " + dto->mac, "success");
         }

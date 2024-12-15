@@ -66,6 +66,7 @@ namespace core
 
     void BluetoothSender::sendCode(BluetoothAction &action)
     {
+        std::cout << "sendCode" << std::endl;
         auto success = core::BLEManager::getIns()->connect(action.macAddress);
         if (success)
         {

@@ -10,6 +10,7 @@
 #include "dal/PanelKeyLogDal.hpp"
 #include "dal/FeatDefDal.hpp"
 #include <vector>
+#include <sstream>
 
 namespace logic
 {
@@ -68,8 +69,10 @@ namespace logic
                 std::string command = dataAccess::InfraredDal().getCommand(devId, ctrlKey);
                 if (!device.mac.empty() && !command.empty())
                 {
-                    core::BluetoothAction action(device.mac, command);
+                    auto packet = hexStringToBytes(command);
+                    core::BluetoothAction action(device.mac, packet);
                     core::BluetoothSender::getIns().enqueue(action);
+                    std::cout << "device control success" << std::endl;
                 }
             }
 
@@ -124,8 +127,8 @@ namespace logic
 
             // 获取总日志数
             auto totalCount = dal.getTotalCount(deviceId, nextLastId, limitDate);
-            
-             // 如果日志数据不为空
+
+            // 如果日志数据不为空
             if (!logData.empty())
             {
                 // 获取最后一个日志对象
@@ -135,6 +138,21 @@ namespace logic
             }
             // 返回分页数据
             return rpcDto::PageDataDto<rpcDto::KeyLogDto>(totalCount - logData.size() == 0, nextLastId, logs);
+        }
+
+        std::string hexStringToBytes(const std::string &hexString)
+        {
+            std::istringstream iss(hexString);
+            std::string token;
+            std::vector<unsigned char> bytes;
+
+            while (iss >> std::setw(2) >> token)
+            {
+                unsigned char byte = std::stoi(token, nullptr, 16);
+                bytes.push_back(byte);
+            }
+
+            return std::string(bytes.begin(), bytes.end());
         }
     };
 }
