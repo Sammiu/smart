@@ -1,12 +1,18 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(smart_home)
+# 设置项目名称和版本
+project(smart_home VERSION 1.0.0 LANGUAGES CXX)
 
-set(CMAKE_BUILD_TYPE Debug)
-# set(CMAKE_BUILD_TYPE Release)
+# set(CMAKE_BUILD_TYPE Debug)
+set(CMAKE_BUILD_TYPE Release)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
 
+# 指定可执行文件和库文件的输出目录
+if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+endif()
 
 # 设置App ini路径和目标路径
 set(APP_INI_TARGET_DIR ${CMAKE_SOURCE_DIR}/build)
@@ -42,7 +48,7 @@ add_subdirectory(core)
 add_subdirectory(data_access)
 add_subdirectory(mqtt_server)
 add_subdirectory(sqlite_cpp)
-add_subdirectory(lib/SimpleBLE/simplebluez)
+add_subdirectory(lib/SimpleBLE/simplebluez EXPORT)
 add_subdirectory(global)
 
 find_package(oatpp 1.3.0 REQUIRED)
@@ -80,6 +86,8 @@ add_executable(${PROJECT_NAME}
     main.cpp
 )
 
+target_link_directories(${PROJECT_NAME} PRIVATE dataAccess)
+
 # 链接库
 target_link_libraries(${PROJECT_NAME}
     #backward
@@ -93,16 +101,22 @@ target_link_libraries(${PROJECT_NAME}
     app_global
 )
 
+# 设置RPATH（运行时库搜索路径）
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    OUTPUT_NAME ${PROJECT_NAME}
+    INSTALL_RPATH "\${ORIGIN}/../lib"
+)
+
 # 在构建时将脚本复制到build 目录：
 add_custom_command(
     TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy ${SCRIPT_SOURCE_DIR}/upgrade.sh ${SCRIPT_TARGET_DIR}/upgrade.sh
+    COMMAND ${CMAKE_COMMAND} -E copy ${SCRIPT_SOURCE_DIR}/upgrade.sh ${SCRIPT_TARGET_DIR}/bin/upgrade.sh
 )
 
 # 在构建时将App config复制到build 目录：
 add_custom_command(
     TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/config.json ${APP_INI_TARGET_DIR}/config.ini
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/config.json ${APP_INI_TARGET_DIR}/bin/config.json
 )
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -114,5 +128,38 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release")
 endif()
 
 
+# 安装可执行文件和库文件
+install(TARGETS ${PROJECT_NAME}
+    RUNTIME DESTINATION bin          # 可执行文件安装目录
+    LIBRARY DESTINATION lib          # 动态库安装目录
+)
 
-# include(CPack)
+# 安装其他目标库（如果有）
+install(TARGETS smartCore dataAccess mqttServer SQLiteCpp simplebluez app_global
+    LIBRARY DESTINATION lib          # 安装到动态库目录
+)
+
+
+# 安装脚本和配置文件
+install(FILES ${CMAKE_SOURCE_DIR}/scripts/upgrade.sh DESTINATION bin)
+install(FILES ${CMAKE_SOURCE_DIR}/config.json DESTINATION bin)
+
+  # 设置包的基本信息
+  set(CPACK_PACKAGE_NAME "SmartHome")
+  set(CPACK_PACKAGE_VERSION "1.0.0")
+  set(CPACK_PACKAGE_DESCRIPTION "Smart Home Control System")
+  set(CPACK_PACKAGE_FILE_NAME "${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}")
+
+  # 选择打包格式，例如 .tar.gz, .deb 等
+  set(CPACK_GENERATOR "TGZ")
+
+  # 配置安装时包含的文件
+set(CPACK_INCLUDE_FILES
+${CMAKE_BINARY_DIR}/bin/${PROJECT_NAME}   # 可执行文件
+${CMAKE_BINARY_DIR}/bin/upgrade.sh        # 升级文件
+${CMAKE_BINARY_DIR}/bin/config.json       # 配置文件
+${CMAKE_BINARY_DIR}/lib/*.so              # 动态库文件
+)
+
+# 包含 CPack 模块
+include(CPack)

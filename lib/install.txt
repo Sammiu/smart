@@ -61,6 +61,19 @@
 7. sudo ldconfig
 
 
+# 安装 mosquitto 库
+1. sudo apt install mosquitto mosquitto-clients
+
+# 开启服务
+sudo systemctl start mosquitto
+
+# 开机启动
+sudo systemctl enable mosquitto
+
+# 检查服务状态
+sudo systemctl status mosquitto
+
+
 # 制作启动 systemed service 
 #------------------------------------ begin --------------------------------
 
@@ -77,28 +90,43 @@ User=sam
 [Install]
 WantedBy=multi-user.target
 
+# 创建service文件 并上面的配置写入到文件中
+sudo nano smarthome.service
+
 # 重新加载 systemd 配置
 sudo systemctl daemon-reload
 
 # 启用服务
-sudo systemctl enable smart.service
+sudo systemctl enable smarthome.service
 
 # 启动服务
-sudo systemctl start smart.service
+sudo systemctl start smarthome.service
 
 # 检查服务状态
-sudo systemctl status smart.service
+sudo systemctl status smarthome.service
 
 # 重启服务
-sudo systemctl restart smart.service
+sudo systemctl restart smarthome.service
 
 # 停止服务
-sudo systemctl stop smart.service
+sudo systemctl stop smarthome.service
 
 # 禁用服务：防止服务在系统启动时自动启动。
-sudo systemctl disable smart.service
+sudo systemctl disable smarthome.service
 
 #------------------------------------- end ---------------------------------
+# 配置 sudo 免输入管理员密码
+sam  ALL=(ALL) NOPASSWD: /sbin/ip
+# 配置 upgrade.sh 在升级时用到sudo 免输入管理员密码
+sam  ALL=(ALL) NOPASSWD: /home/sam/program/smart/upgrade.sh, /bin/mkdir, /bin/chown
 
 # 配置 upgrade.sh 在停止，启动时用到sudo 免输入管理员密码
-sam ALL=(ALL) NOPASSWD: /bin/systemctl stop smart.service, /bin/systemctl start smart.service, /bin/systemctl restart smart.service
+sam ALL=(ALL) NOPASSWD: /bin/systemctl stop smarthome.service, /bin/systemctl start smarthome.service, /bin/systemctl restart smarthome.service
+
+# 配置 dmidecode 在获取主板UUID时用到sudo 免输入管理员密码
+sam ALL=(ALL) NOPASSWD: /usr/sbin/dmidecode
+
+
+#----------------------------- 打包 deb 包 ------------------------------
+1. cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local
+2. cmake --build build --config Release
