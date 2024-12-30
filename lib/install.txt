@@ -76,6 +76,7 @@ sudo systemctl status mosquitto
 
 # 制作启动 systemed service 
 #------------------------------------ begin --------------------------------
+# smarthome.service 的路径 /etc/systemd/system/smarthome.service
 
 [Unit]
 Description=smart home service
@@ -115,6 +116,9 @@ sudo systemctl stop smarthome.service
 sudo systemctl disable smarthome.service
 
 #------------------------------------- end ---------------------------------
+# 进入配置文件
+sudo visudo
+
 # 配置 sudo 免输入管理员密码
 sam  ALL=(ALL) NOPASSWD: /sbin/ip
 # 配置 upgrade.sh 在升级时用到sudo 免输入管理员密码
@@ -126,7 +130,22 @@ sam ALL=(ALL) NOPASSWD: /bin/systemctl stop smarthome.service, /bin/systemctl st
 # 配置 dmidecode 在获取主板UUID时用到sudo 免输入管理员密码
 sam ALL=(ALL) NOPASSWD: /usr/sbin/dmidecode
 
+#----------------------------- /dev/ttyUSB0 ----------------------------
+
+# 查看串口设备
+ls /dev/ttyUSB*
+
+# 检查设备权限
+ls -l /dev/ttyUSB*
+
+# 修改串口设备权限
+sudo chmod 666 /dev/ttyUSB0
+
+#----------------------------- nginx -----------------------------------
+
+# 重新加载配置
+sudo systemctl reload nginx
 
 #----------------------------- 打包 deb 包 ------------------------------
-1. cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local
+1. cmake -S . -B build
 2. cmake --build build --config Release

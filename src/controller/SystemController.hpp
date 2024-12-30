@@ -67,10 +67,14 @@ private:
         throw std::runtime_error("Path exists but is not a directory:" + path);
     }
 
-    void executeUpgradeScript(const std::string &installPath, const std::string &upgradePath, const std::string &upgradeFileName, const std::string &serviceName)
+    void executeUpgradeScript(const std::string &installPath,
+                              const std::string &upgradePath,
+                              const std::string &upgradeFileName,
+                              const std::string &serviceName,
+                              const std::string &adminWebDir)
     {
         // 构建命令字符串，传递参数给脚本
-        std::string command = installPath + "upgrade.sh " + installPath + " " + upgradePath + " " + upgradeFileName + " " + serviceName + "";
+        std::string command = installPath + "upgrade.sh " + installPath + " " + upgradePath + " " + upgradeFileName + " " + serviceName + "" + " " + adminWebDir + "";
         std::ofstream logFile(smart::global::Env::getInstallPath() + "log.txt", std::ios::app);
         try
         {
@@ -125,6 +129,7 @@ public:
         try
         {
             auto config = smart::global::Env::getConfig();
+            std::string adminWebDir = config["upgrade"]["adminWebDir"];
             std::string tmpDir = config["upgrade"]["tmpDir"];
             std::string fileName = config["upgrade"]["fileName"];
             // 1. 创建临时升级文件
@@ -137,7 +142,7 @@ public:
             // 2. 调用升级脚本
             std::string installPath = smart::global::Env::getInstallPath();
             std::string systemedServiceName = config["upgrade"]["systemedServiceName"];
-            executeUpgradeScript(installPath, tmpDir, fileName, systemedServiceName);
+            executeUpgradeScript(installPath, tmpDir, fileName, systemedServiceName, adminWebDir);
 
             return createDtoResponse(Status::CODE_200, resDto);
         }

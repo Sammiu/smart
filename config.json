@@ -1,13 +1,14 @@
 {
     "name": "smart home",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "versonName": 1,
     "upgrade": {
         "backupPath": "/tmp/smart/smart.db",
         "backupTmpDir": "/tmp/smart/",
-        "systemedServiceName": "smart.service",
+        "fileName": "smart.tar.gz",
+        "systemedServiceName": "smarthome.service",
         "tmpDir": "/tmp/upgrade/",
-        "fileName": "smart.tar.gz"
+        "adminWebDir": "/var/www/smart_admin"
     },
     "rfBaudrate": 9600,
     "rfPortName": "/dev/ttyUSB0"

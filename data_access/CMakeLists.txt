@@ -22,7 +22,6 @@ source_group(src FILES ${dataAccess_DAL})
 
 add_library(${PROJECT_NAME} SHARED ${dataAccess_DAL})
 add_library(lib::dataAccess ALIAS ${PROJECT_NAME})
-# add_library(lib::utils ALIAS ${PROJECT_NAME})
 
 
 message("${PROJECT_NAME} - ${CMAKE_CURRENT_SOURCE_DIR}/include")

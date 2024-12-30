@@ -11,9 +11,6 @@ source_group(sourceFiles)
 add_library(${PROJECT_NAME} SHARED ${sourceFiles})
 add_library(lib::mqttServer ALIAS ${PROJECT_NAME})
 
-find_package(eclipse-paho-mqtt-c REQUIRED)
-find_package(PahoMqttCpp 1.4.0 REQUIRED)
-
 message("${PROJECT_NAME} - ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src")
 
 target_include_directories(${PROJECT_NAME} 

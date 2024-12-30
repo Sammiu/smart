@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 # 指定可执行文件和库文件的输出目录
 if (CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 endif()
 
@@ -28,18 +28,9 @@ set(SCRIPT_TARGET_DIR ${CMAKE_SOURCE_DIR}/build)
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     set(CMAKE_CXX_FLAGS "-g -Wall -fPIC ${CMAKE_CXX_FLAGS}")
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
-    set(CMAKE_CXX_FLAGS "-O3 -Wall -fPIC ${CMAKE_CXX_FLAGS}")
-    set(CMAKE_EXE_LINKER_FLAGS "-s ${CMAKE_EXE_LINKER_FLAGS}")
-endif()
-
-# 在 Release 模式下，通常不需要调试信息。可以通过以下方式确保移除了调试信息：
-if(CMAKE_BUILD_TYPE STREQUAL "Release")
     set(CMAKE_CXX_FLAGS "-O3 -Wall -fPIC -DNDEBUG ${CMAKE_CXX_FLAGS}")
-endif()
-
-# 链接时，进一步优化可执行文件的大小
-if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    set(CMAKE_EXE_LINKER_FLAGS "-s -Wl,--gc-sections ${CMAKE_EXE_LINKER_FLAGS}")
+    set(CMAKE_EXE_LINKER_FLAGS "-s ${CMAKE_EXE_LINKER_FLAGS}")
+    set(CMAKE_EXE_LINKER_FLAGS "-s -Wl,--gc-sections ${CMAKE_EXE_LINKER_FLAGS}") # 链接时，进一步优化可执行文件的大小
 endif()
 
 
@@ -54,7 +45,6 @@ add_subdirectory(global)
 find_package(oatpp 1.3.0 REQUIRED)
 find_package(nlohmann_json 3.11.3 REQUIRED)
 
-
 # 确保目标目录存在
 file(MAKE_DIRECTORY ${SCRIPT_TARGET_DIR})
 
@@ -66,14 +56,12 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/src/service
     ${CMAKE_SOURCE_DIR}/src/controller
     ${CMAKE_SOURCE_DIR}/src/util
-    #${CMAKE_SOURCE_DIR}/lib/backward-cpp
 )
 
 # 添加可执行文件
 add_executable(${PROJECT_NAME}
     src/device/WirelessIR.cpp
     src/device/WirelessRF.cpp
-
     src/service/CategoryService.cpp
     src/service/DeviceService.cpp
     src/service/FeatDefService.cpp
@@ -86,11 +74,13 @@ add_executable(${PROJECT_NAME}
     main.cpp
 )
 
+# 添加动态库路径
+link_directories(/usr/local/lib)
+
 target_link_directories(${PROJECT_NAME} PRIVATE dataAccess)
 
 # 链接库
 target_link_libraries(${PROJECT_NAME}
-    #backward
     nlohmann_json::nlohmann_json
     oatpp::oatpp
     smartCore
@@ -104,60 +94,59 @@ target_link_libraries(${PROJECT_NAME}
 # 设置RPATH（运行时库搜索路径）
 set_target_properties(${PROJECT_NAME} PROPERTIES
     OUTPUT_NAME ${PROJECT_NAME}
-    INSTALL_RPATH "\${ORIGIN}/../lib"
+    INSTALL_RPATH "\${ORIGIN}/lib"
+    BUILD_RPATH "\${ORIGIN}/lib"
 )
 
 # 在构建时将脚本复制到build 目录：
 add_custom_command(
     TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy ${SCRIPT_SOURCE_DIR}/upgrade.sh ${SCRIPT_TARGET_DIR}/bin/upgrade.sh
+    COMMAND ${CMAKE_COMMAND} -E copy ${SCRIPT_SOURCE_DIR}/upgrade.sh ${SCRIPT_TARGET_DIR}/upgrade.sh
 )
 
 # 在构建时将App config复制到build 目录：
 add_custom_command(
     TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/config.json ${APP_INI_TARGET_DIR}/bin/config.json
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/config.json ${APP_INI_TARGET_DIR}/config.json
 )
-
-if(CMAKE_BUILD_TYPE STREQUAL "Release")
-    # 在生成二进制文件后，进一步使用 strip 命令移除符号表可以显著减少文件大小：
-    # add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    #     COMMAND ${CMAKE_STRIP} ${PROJECT_NAME}
-    #     COMMENT "Stripping symbols from ${PROJECT_NAME}"
-    # )
-endif()
 
 
 # 安装可执行文件和库文件
 install(TARGETS ${PROJECT_NAME}
-    RUNTIME DESTINATION bin          # 可执行文件安装目录
+    RUNTIME DESTINATION ./          # 可执行文件安装目录
     LIBRARY DESTINATION lib          # 动态库安装目录
 )
 
 # 安装其他目标库（如果有）
-install(TARGETS smartCore dataAccess mqttServer SQLiteCpp simplebluez app_global
+install(TARGETS
+    smartCore
+    dataAccess 
+    mqttServer 
+    SQLiteCpp 
+    simplebluez 
+    app_global
     LIBRARY DESTINATION lib          # 安装到动态库目录
 )
 
 
 # 安装脚本和配置文件
-install(FILES ${CMAKE_SOURCE_DIR}/scripts/upgrade.sh DESTINATION bin)
-install(FILES ${CMAKE_SOURCE_DIR}/config.json DESTINATION bin)
+install(DIRECTORY ${CMAKE_BINARY_DIR}/www DESTINATION ./)
+install(FILES ${CMAKE_SOURCE_DIR}/scripts/upgrade.sh DESTINATION ./)
+install(FILES ${CMAKE_SOURCE_DIR}/config.json DESTINATION ./)
 
   # 设置包的基本信息
   set(CPACK_PACKAGE_NAME "SmartHome")
   set(CPACK_PACKAGE_VERSION "1.0.0")
   set(CPACK_PACKAGE_DESCRIPTION "Smart Home Control System")
-  set(CPACK_PACKAGE_FILE_NAME "${CMAKE_PROJECT_NAME}-${CMAKE_PROJECT_VERSION}")
+  set(CPACK_PACKAGE_FILE_NAME "smart")
 
   # 选择打包格式，例如 .tar.gz, .deb 等
   set(CPACK_GENERATOR "TGZ")
 
   # 配置安装时包含的文件
 set(CPACK_INCLUDE_FILES
-${CMAKE_BINARY_DIR}/bin/${PROJECT_NAME}   # 可执行文件
-${CMAKE_BINARY_DIR}/bin/upgrade.sh        # 升级文件
-${CMAKE_BINARY_DIR}/bin/config.json       # 配置文件
+${CMAKE_BINARY_DIR}/${PROJECT_NAME}   # 可执行文件
+${CMAKE_BINARY_DIR}/smart_admin           # 管理后台动web
 ${CMAKE_BINARY_DIR}/lib/*.so              # 动态库文件
 )
 
